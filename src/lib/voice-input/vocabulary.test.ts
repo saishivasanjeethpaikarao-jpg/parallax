@@ -17,7 +17,8 @@ describe("voiceVocabulary", () => {
 
 describe("mendTranscript", () => {
   it("fixes spacing and case of names it hears exactly", () => {
-    expect(mendTranscript("What if Duskbot could do it?", terms)).toBe("What if Parallax could do it?");
+    // the product is Parallax now, so the name the dictionary carries is the one a transcript gets mended to
+    expect(mendTranscript("What if parallax could do it?", terms)).toBe("What if Parallax could do it?");
     expect(mendTranscript("Push it to git hub.", terms)).toBe("Push it to GitHub.");
     expect(mendTranscript("move the figma review", terms, known)).toBe("move the Figma review");
     expect(mendTranscript("ask juno's opinion", terms)).toBe("ask Juno's opinion");
