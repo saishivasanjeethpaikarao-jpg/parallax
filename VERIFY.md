@@ -424,7 +424,9 @@ Tests: the paid-state tests that asserted those strings were rewritten to assert
 
 11 tests in `src/lib/cloud-connect.test.ts` cover the code forms, the refusals, the order, the token-not-key rule and the no-bot-yet case. Lint and typecheck clean.
 
-Not done: the screen that uses it. The account card's Add a cloud still opens the old connect sheet, and nothing yet calls `connectToCloud`. That is the next step, and it needs a rendered screen to be called done, which this environment cannot show.
+`src/components/ConnectOwnCloudSheet.tsx` is the screen's body: one box for the code the machine printed, or the address and the key typed separately, then Connect, then the three checks in the order they happen with the machine's own words on each. It hands the caller the session token only when all three pass, and never the key. 5 tests cover the address-and-key path, one code carrying both, a refusal shown in the machine's words with the button left usable, what it says before calling anybody, and a result without a token never counting as connected.
+
+Still not done: nothing opens this sheet yet. The account card's "Add a cloud" action is not even wired (`CloudAccountSettings` takes an `onAddCloud` that no caller passes), and the surfaces that do offer a cloud still open the old plan-and-checkout dialog through `openCloudAdd`. Connecting the sheet to that action is the next piece, and none of it can be called done on a screen here.
 
 ## The machine-side service
 
