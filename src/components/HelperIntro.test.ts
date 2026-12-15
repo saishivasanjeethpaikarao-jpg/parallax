@@ -114,8 +114,8 @@ afterEach(async () => {
 
 describe("what Dusk says first", () => {
   it("as the Chief: one message, who it is and that it wants one real job, never by the person's name", () => {
-    expect(introLine({ name: "Dusk", chief: true })).toBe("Hi! I'm Dusk. Hand me one real job and I'll get it done.");
-    expect(introLine({ name: "Dusk", chief: true, person: "Ada" })).toBe("Hi! I'm Dusk. Hand me one real job and I'll get it done.");
+    expect(introLine({ name: "Dusk", chief: true })).toBe("Hi! I'm Dusk. Give me a job and I'll take it from there.");
+    expect(introLine({ name: "Dusk", chief: true, person: "Ada" })).toBe("Hi! I'm Dusk. Give me a job and I'll take it from there.");
   });
 
   it("on a cloud set up from the computer: the Chief greets the person by name and says what came along", () => {
@@ -142,7 +142,7 @@ describe("in the chat (Simple mode)", () => {
   it("says one message as the chat's own bubble, then the starter card, then chips for only what is missing", async () => {
     f.services = { gmail: { connected: false } };
     await show();
-    expect(lines()).toEqual(["Hi! I'm Dusk. Hand me one real job and I'll get it done."]);
+    expect(lines()).toEqual(["Hi! I'm Dusk. Give me a job and I'll take it from there."]);
     const first = host.querySelector<HTMLElement>('[data-helper-line="0"]')!;
     expect(first.dataset.chatBubble, "the chat's own Simple bubble").toBe("simple");
     expect(first.className).toContain(SIMPLE_BOT_BUBBLE);

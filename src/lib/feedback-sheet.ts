@@ -107,7 +107,7 @@ async function sendTo(text: string, data: string[], email: string | undefined, f
   try {
     return await api<{ id: string }>(FEEDBACK_PATH, { method: "POST", timeoutMs: 30_000, body: JSON.stringify({ text, ...(data.length ? { images: data } : {}), ...(email ? { email } : {}) }) });
   } catch (failed) {
-    if (refusedByServer(failed)) throw failed;
-    try { return await sendFeedbackDirect(text, data, email, fetch, from); } catch { throw failed; }
+    // nothing here reaches anyone else's server: feedback stays on this machine
+    throw failed;
   }
 }

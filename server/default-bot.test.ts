@@ -46,7 +46,7 @@ describe("Dusk, every person's helper", () => {
     const after = store.messagesFor(dusk.threadId);
     const rewritten = after.find((message) => message.id === intro.id)!;
     expect(rewritten.text).toBe(helperIntroMessage({ name: "Parallax", chiefOfStaff: true }).text);
-    expect(rewritten.card?.title).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done.");
+    expect(rewritten.card?.title).toBe("Hi! I'm Parallax. Give me a job and I'll take it from there.");
     expect(after.find((message) => message.id === typed.id)?.text).toBe("is MausBot your old name?");
     expect(renameLegacyDefaultBots(store)).toBe(0);
   });
@@ -65,7 +65,7 @@ describe("Dusk, every person's helper", () => {
     expect(store.bot(later.id)?.name).toBe("Dusk");
     const rewritten = store.messagesFor(dusk.threadId).find((message) => message.id === intro.id)!;
     expect(rewritten.text).toBe(helperIntroMessage({ name: "Parallax", chiefOfStaff: true }).text);
-    expect(rewritten.card?.title).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done.");
+    expect(rewritten.card?.title).toBe("Hi! I'm Parallax. Give me a job and I'll take it from there.");
   });
 
   it("renames an unmarked first bot still called MausBot, so the next start adopts it, but not a later bot someone named so", () => {
@@ -155,7 +155,7 @@ describe("Dusk, every person's helper", () => {
     const maus = boot(store)!;
     expect(store.bot(maus.id)?.chiefOfStaff).toBe(true);
     expect(briefChief(store)?.id).toBe(maus.id);
-    expect(intros(store, maus)[0]?.text).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done. What should we start with?");
+    expect(intros(store, maus)[0]?.text).toBe("Hi! I'm Parallax. Give me a job and I'll take it from there. What should we start with?");
   });
 
   it("makes an adopted Dusk the Chief when its place has none left", () => {

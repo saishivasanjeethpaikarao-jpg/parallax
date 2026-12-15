@@ -1664,7 +1664,7 @@ describe("Store", () => {
     const chief = store.bots[0]!;
     expect(chief).toMatchObject({ name: "Parallax", color: "chrome", chiefOfStaff: true, defaultBot: {} });
     expect(store.messagesFor(chief.threadId).map((message) => [message.kind, message.helperIntro, message.card?.options.length])).toEqual([["options", true, 3]]);
-    expect(store.messagesFor(chief.threadId)[0]!.text).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done. What should we start with?");
+    expect(store.messagesFor(chief.threadId)[0]!.text).toBe("Hi! I'm Parallax. Give me a job and I'll take it from there. What should we start with?");
     const later = Array.from({ length: 25 }, () => store.createBot());
     expect(later.map((bot) => bot.color)).not.toContain("silver");
     expect(later.map((bot) => bot.color)).not.toContain("chrome");

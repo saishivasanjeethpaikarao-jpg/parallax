@@ -117,7 +117,7 @@ export function createDefaultBot(store: DefaultBotStore, options: { person?: str
 }
 
 /** The helper's earlier names, oldest first. */
-export const LEGACY_DEFAULT_BOT_NAMES = ["MausBot", "Dusk"] as const;
+export const LEGACY_DEFAULT_BOT_NAMES = ["MausBot", "Dusk", "dusk bot"] as const;
 export const LEGACY_DEFAULT_BOT_NAME = LEGACY_DEFAULT_BOT_NAMES[0];
 
 const legacyName = (bot: Pick<BotRecord, "name">): string | undefined => LEGACY_DEFAULT_BOT_NAMES.find((name) => bot.name.trim() === name);

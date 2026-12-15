@@ -153,7 +153,7 @@ export function BotFace({ spec, size, surface = "light", tile = true, mood = "id
   // a face whose fill matches the surface would vanish, so it swaps to the other surface's colour
   const fill = spec.colour === background ? (paper ? FACE_SURFACE_DARK : FACE_SURFACE_LIGHT) : spec.colour;
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-bot-face={spec.shape} style={{ width: size, height: size }} className={className}>
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-bot-face={spec.shape} data-mood={mood} style={{ width: size, height: size }} className={className}>
       {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={background} /> : null}
       {head(spec.shape, fill)}
       {features(MOOD_EYES[mood] ?? spec.eyes, spec.mouth, spec.shape, gaze)}
