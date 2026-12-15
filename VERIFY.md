@@ -52,6 +52,15 @@ pnpm build                         # vite build + the packaged pieces
 - `vite.config.ts`: the dev server no longer watches the non-UI folders. The dev
   server starts and paints on this box, so this one is seen working.
 
+## Queued features, designed but not built
+
+- Plugin suggestions shelf: docs/plugin-suggestions.md. Groups by intent, one plain sentence per card, a key badge on
+  every card, one tap to add, and an empty state that names the two real routes (the owner's own Composio key, or a
+  self-hosted MCP server) because the managed broker is gone by design.
+- Accounts slice two: a session resolves to an account, `request-auth.ts` stops answering owner per request, bots and
+  memory gain an accountId, the phone pairs to an account, and the cloud card plus `universalSignInLink` are deleted
+  with their tests.
+
 ## Known follow-ups, not yet changes
 
 - Accounts slice one is only the store: `server/accounts.ts` plus its tests. Nothing resolves a session to an account
