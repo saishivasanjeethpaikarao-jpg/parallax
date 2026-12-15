@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  FREE_CHAIN_HOPS, hopRefused, sendThroughHops, skippedHops, skippedLine, usableHops, type FreeChainHop,
+  FREE_CHAIN_HOPS, hopRefused, sendThroughHops, skippedHops, skippedLine, usableHops,
 } from "./free-chain.ts";
 
 const turn = { threadId: "th-1", text: "hello" } as Parameters<typeof sendThroughHops>[2];
@@ -11,9 +11,6 @@ const counts = (turnId: string) => {
   const seen: string[] = [];
   return { seen, adapter: { sendTurn: async () => { seen.push(turnId); return { turnId }; } } };
 };
-
-const hop = (label: string, url = "https://fixture.test/v1", keyEnv = `${label.toUpperCase()}_KEY`, model = `${label}-model`): FreeChainHop =>
-  ({ id: "google", label, url, keyEnv, model });
 
 describe("the free brain chain", () => {
   it("moves to the next hop when the first is rate limited, and remembers where it landed", async () => {

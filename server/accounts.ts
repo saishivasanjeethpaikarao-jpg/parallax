@@ -15,7 +15,7 @@ export const ACCOUNTS_FILE = "accounts.json";
 const accountSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{6,64}$/u),
   name: z.string().min(1).max(80),
-  role: z.enum(["owner", "member"]),
+  role: z.enum(["admin", "user"]),
   /** The password they chose, salted and stretched with scrypt. The password itself is never stored and never logged. */
   password: z.object({ salt: z.string().regex(/^[0-9a-f]{32}$/u), hash: z.string().regex(/^[0-9a-f]{64}$/u) }),
   createdAt: z.number(),
@@ -81,7 +81,7 @@ export class Accounts {
     const role: AccountRole = data.accounts.some((account) => account.role === "admin") ? "user" : "admin";
     const salt = randomBytes(16).toString("hex");
     const id = `${name.toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "").slice(0, 40) || "person"}-${randomBytes(3).toString("hex")}`;
-    const account = { id, name, role, password: { salt, hash: stretch(input.password, salt) }, createdAt: this.now() } as const;
+    const account: z.infer<typeof accountSchema> = { id, name, role, password: { salt, hash: stretch(input.password, salt) }, createdAt: this.now() };
     this.write({ version: 1, accounts: [...data.accounts, account] });
     mkdirSync(this.dataDir(id), { recursive: true, mode: 0o700 });
     return { id, name, role, createdAt: account.createdAt };
