@@ -46,13 +46,13 @@ describe("live motion", () => {
     expect(liveMotionActive()).toBe(false);
   });
   it("shares one viewport observer, pauses only hidden faces, and cleans up after the last face", async () => {
-    let report: IntersectionObserverCallback | undefined;
+    let report: ((entries: IntersectionObserverEntry[]) => void) | undefined;
     const observe = vi.fn();
     const unobserve = vi.fn();
     const disconnect = vi.fn();
     const constructors = vi.fn();
     vi.stubGlobal("IntersectionObserver", class {
-      constructor(callback: IntersectionObserverCallback) { report = callback; constructors(); }
+      constructor(callback: (entries: IntersectionObserverEntry[]) => void) { report = callback; constructors(); }
       observe = observe;
       unobserve = unobserve;
       disconnect = disconnect;
@@ -63,7 +63,11 @@ describe("live motion", () => {
     const stopFirst = observeFaceMotion(first), stopSecond = observeFaceMotion(second);
     expect(constructors).toHaveBeenCalledOnce();
     expect(observe).toHaveBeenCalledTimes(2);
-    report!([{target: first, isIntersecting: false}, {target: second, isIntersecting: true}] as IntersectionObserverEntry[], {} as IntersectionObserver);
+    const entry = (target: SVGSVGElement, isIntersecting: boolean): IntersectionObserverEntry => ({
+      target, isIntersecting, time: 0, rootBounds: null,
+      boundingClientRect: new DOMRect(), intersectionRect: new DOMRect(), intersectionRatio: Number(isIntersecting),
+    });
+    report!([entry(first, false), entry(second, true)]);
     expect(first.hasAttribute("data-face-offscreen")).toBe(true);
     expect(second.hasAttribute("data-face-offscreen")).toBe(false);
     stopFirst();
