@@ -620,3 +620,38 @@ verified, and the runner is where it runs:
 `SettingsModal` now calls `useOwnCloud()` and passes the connection down as a prop rather than reading it inside
 `CloudAccountSettings`: that card's tests replace React's hooks with a counting stand-in, so a hook added inside it
 shifted every index and broke 45 of its 56 tests. The prop keeps that card's contract and its tests intact (56 pass).
+
+## The build that carries the connect fix: ci-2026-12-15-2230
+
+https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-2026-12-15-2230 (run 49596565670, head
+150534546). Windows, Linux and Android green; the report job wrote the hashes; the Android job also installed and
+launched the APK on an emulator.
+
+```
+f58c392a6ea34227edcd560d30c74e7b58bc09da1afb8150c976bd718cf32dfc  Parallax-0.2.46-amd64.deb
+6cccb6aab3999445ac216aad92adb395eb163221bd15cf1c16a73610ad9b2cef  Parallax-0.2.46-setup.exe
+2ac0d177f90f9d2b7d083939eb3dde6f2a65e75145e4cc4a09032fa51e149921  Parallax-0.2.46-x86_64.AppImage
+3ea1e01df1743ab621d38c9c64042c40f6e669079aff4213e51421f477099972  Parallax-1.2-test.apk
+```
+
+The build before it, ci-2026-12-15-2209, has the broken connect flow described above and should not be used.
+
+## Four source guards the earlier CI never reached
+
+The `CI` workflow on main was red at its first test step for days of pushes, because that step runs four suites together
+and the first failure hid the rest. Once the first was fixed (a docs index line for the sweep recipe), three more showed:
+
+- `src/components/ConnectOwnCloudSheet.tsx`, `src/components/OwnCloudMachineCard.tsx`, `src/components/RunAsCloudPanel.tsx`
+  and `src/mobile/sheets/RunAsCloudPage.tsx` put a caught error's own words on screen. All four now go through
+  `friendlyError` (`src/lib/plain-error.ts`), which is what that guard asks for.
+- `src/lib/cloud-connect.ts` and `electron/own-cloud.mjs` had check details starting lowercase ("it answered, but not as
+  a Parallax machine"). They are UI text now shown by the sheet and the card, so each starts with a capital, and the em
+  dash in the key refusal became a colon.
+- `cloudOwn.typeOnOther` capitalised menu names inside a sentence; it reads "Parallax, settings, your cloud, add a
+  cloud" now.
+- `electron/main.mjs` had grown past its 3,800-line ratchet and `electron/preload.cjs` past 1,000. The four own-cloud
+  channels moved into `installOwnCloudChannels` in `electron/own-cloud.mjs` (main.mjs is back to 3,798) and the preload
+  bridge is one line (1,000).
+
+Run here after the fixes: the four guard suites, 69 tests with CloudAccountSettings, all pass. The node tests for
+`electron/own-cloud.mjs` still pass (10). None of this is in the release above; it is in 63b63a7cd.
