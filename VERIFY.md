@@ -235,3 +235,13 @@ The gate stays honest rather than silenced. `node scripts/generate-locale.mjs --
 The rebrand's name guard in `src/locales/brand-name.test.ts` now checks what it is for: that the name it replaced is gone from the words a person reads, in any casing, and that the new one is spelled one way. Upstream's version of that test required a lowercase name, which the rebrand rewrote the words for without rewriting the rule.
 
 Two identifiers keep the old name on purpose: the install path `/opt/dusk-bot/duskbot` and the `duskbot-browser` AppArmor profile. Installers, the AppArmor policy and the uninstall script all address them by that name, and renaming them to tidy the brand would break installs and leave a stale profile behind. They are not strings a person reads.
+
+## The repo gate, as of caddb4c88
+
+The `typecheck + lint` job in CI is green end to end for caddb4c88: locale catalogs, lint, the source guards, the size ratchet, the app typecheck, the Electron check, the dashboard and phone typechecks, and both production builds. The composio broker check and the macOS smokes pass in the same run.
+
+Two things were wrong in it, both now fixed and worth knowing about:
+- The bundle build needs `--max-old-space-size=4096`. The packaging workflow set it and CI did not, so `vite build` died of heap exhaustion on the CI runner while the identical command passed on the packaging runner, and GitHub reported a bare exit code 1. Both CI build steps set it now.
+- The size ratchet fails a file that grows past its listed line count. `electron/main.mjs` and `src/components/Sidebar.tsx` were both over, and both were fixed by moving code into their own modules (`electron/quick-panel-main.mjs`, `electron/utility-server-stop.mjs`, `src/components/sidebar-labels.ts`), never by raising the numbers.
+
+Dictation into the focused app is designed but not built: `docs/design/dictation.md` has the engine order, where the words go on each platform, the budget to measure against, and what only a real desktop can prove.
