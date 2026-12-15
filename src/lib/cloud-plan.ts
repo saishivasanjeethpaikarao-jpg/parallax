@@ -53,6 +53,9 @@ export function cloudPlanView(account: CloudAccountState | null | undefined): Cl
 }
 
 export function buyOfferAllowed(view: CloudPlanView): boolean {
+  // the cloud here is a machine the owner runs himself: nothing is bought, no plan is upgraded and there is no trial.
+  // every buy surface asks this one question, so turning them back on is the OWN_CLOUD_ONLY line above.
+  if (OWN_CLOUD_ONLY) return false;
   return view.kind === "signed-out" || view.kind === "free";
 }
 

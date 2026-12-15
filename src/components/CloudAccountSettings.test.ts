@@ -89,7 +89,8 @@ it("a late initial snapshot cannot replace a newer revoked state", async () => {
 
 const all = (html: string, texts: string[]) => texts.forEach(text => expect(html).toContain(text));
 const none = (html: string, texts: string[]) => texts.forEach(text => expect(html).not.toContain(text));
-const BUY = ["Start free trial", "Add a cloud", "Get Pro", "No plan yet"];
+// the buy surfaces: adding a cloud is no longer one of them, it is how a person connects a machine of their own
+const BUY = ["Start free trial", "Get Pro", "No plan yet"];
 const ALARM = ["cannot currently be verified", "unavailable until", "expired or was revoked"];
 const button = (label: string) => render().nodes.find(node => node.type === "button" && node.props.children === label);
 
@@ -520,22 +521,20 @@ it("an ended trial is one message: what happens to the files, and Subscribe to k
   none(html, ["Subscribe again on your plan page", "Your plan is not active right now", ...BUY]);
   expect(button("Subscribe to keep it")).toBeTruthy();
 });
-it("signed out or with no plan, the Add a Cloud button names the trial only when the Admin offers one, with its money-back", async () => {
+it("signed out or with no plan, Add a cloud is offered plainly, with no trial, price or money-back anywhere", async () => {
   const onAddCloud = vi.fn();
   const offer = vi.fn().mockResolvedValue({ plans: [{ tier: "pro", amount: 4900, trialDays: 7 }], recommended: "pro", refundDays: 14 });
   (bridge as CloudAccountBridge).offer = offer;
   await ready({ status: "signed-out" });
   render({ onAddCloud }); f.effects.at(-1)!(); await flush();
-  expect(offer).toHaveBeenCalledExactlyOnceWith();
-  let html = render({ onAddCloud }).html;
-  all(html, [">Start free trial<", "14-day money-back on every plan.", "Sign in to your cloud plan"]);
-  expect(html.indexOf("Start free trial")).toBeLessThan(html.indexOf("Sign in to your cloud plan"));
-  render({ onAddCloud }).nodes.find(node => node.type === "button" && node.props.children === "Start free trial")!.props.onClick!();
+  const html = render({ onAddCloud }).html;
+  all(html, [">Add a cloud<"]);
+  none(html, ["Start free trial", "money-back", "Free for", "$49", "Compare plans"]);
+  render({ onAddCloud }).nodes.find(node => node.type === "button" && node.props.children === "Add a cloud")!.props.onClick!();
   expect(onAddCloud).toHaveBeenCalledOnce();
-  offer.mockResolvedValue({ plans: [{ tier: "pro", amount: 4900 }], recommended: "pro" });
   push(free); render({ onAddCloud }); f.effects.at(-1)!(); await flush();
-  html = render({ onAddCloud }).html;
-  expect(html).toContain(">Add a cloud<"); none(html, ["free trial", "money-back"]);
+  expect(render({ onAddCloud }).html).toContain(">Add a cloud<");
+  none(render({ onAddCloud }).html, ["free trial", "money-back"]);
   offer.mockClear(); push(pro); render({ onAddCloud }); f.effects.at(-1)!(); await flush();
   expect(offer).not.toHaveBeenCalled(); none(render({ onAddCloud }).html, BUY);
 });

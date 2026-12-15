@@ -342,3 +342,21 @@ Still pointing at their hosts, each its own piece, not fixed here:
 - `electron/artifacts-window.mjs`, `electron/account-fetch.mjs`: comments and a cookie partition named for their artifact site.
 - `shared/release-notes.ts` `CHANGELOG_URL`: still their changelog URL as the renderer's fallback; the server side now prefers the feed.
 - `deploy/docker-compose.yml` and `server/cloud-home-start.ts`: their container image and internal 8799. Nothing in this fork starts them, and the compose file publishes no host port for it.
+
+## Nothing to buy: the offer surfaces are off
+
+`OWN_CLOUD_ONLY` in `src/lib/cloud-plan.ts` now answers `buyOfferAllowed` with false, and every buy surface asks that one question. What a person sees today:
+
+- The corner card after the update: gone, for every account state, on every day, over nothing. Its ten tests now assert it never appears, keeps no day count and loads no offer.
+- The sidebar's cloud card: gone, with no `Get dusk cloud` button, no hide control and no `upsell_shown` count. Its tests assert the same for a new person, an invested one, a heavy workload and a routine-heavy day.
+- The Pro settings card's offer row: gone, with no price, no trial, no money-back and no `Compare plans`; `proOfferAvailable` is false for every state.
+- `cloudUpsellAllowed` is false wherever it used to be true, so the inline and dialog upsells are quiet too.
+
+What stays, because it is how a machine of the owner's own gets connected: `Add a cloud` in Cloud account settings, now offered in every state with no trial or price beside it, and pressing it opens the same connect sheet as before. Its button no longer disappears when the buy offer is off, which the tests now pin.
+
+Two things worth knowing:
+
+- The slept-pause notice (`ASLEEP_NOTICE`, "a bot paused while this Mac slept") was only ever shown inside the cloud offer card. With the offer off it is silent. It carries information a person needs, so it needs a home of its own with no cloud call to action; that is its own change, and until then the app says nothing about a bot that paused while the machine slept.
+- The cloud usage meter is untouched: `CloudUsageCard`, `PlanUsage`, `UsagePane`, `BotLimitPopup` and the room and disk cards still render their meters and upgrade buttons. That is the next step of `docs/design/cloud-own.md`, and it is a bigger surface than the offers because the same components carry the local bot limits.
+
+Tests: 125 in AppNotices, CloudUpsell, CloudAccountSettings, ProIntroduction and cloud-plan; 6 in cloud-upsell; 82 in CloudAddDialog, CallView.live-mode and cloud-plan's own; typecheck and lint clean; the file-size ratchet passes. No test was deleted or skipped: each one that asserted an offer now asserts the offer is gone, keeping its own scenario. Nothing here was seen on a screen: there is no display in this environment, so this is test evidence, not a rendered screen. The design note's rendered screens in `docs/design/cloud-own.html` are the reference for what the connect state should look like when the copy step lands.

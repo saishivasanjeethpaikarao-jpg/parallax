@@ -66,6 +66,12 @@ shows the machine as unreachable rather than hanging on a spinner.
 
 - Transfer is off (`OWN_CLOUD_ONLY` in `src/lib/cloud-plan.ts`), which takes the transfer block out of Settings
   and the "More" group with it. SettingsModal's tests assert the new shape; 114 of them pass.
-- Buy, the usage meter and the account copy are next, and each needs the tests that encode the paid flow updated
-  in the same change: `CloudUpsell`'s offer, `ProIntroduction`'s plan row, `CloudAccountSettings`' signed-out
-  sign-in button, and the trial notices in `AppNotices`. Doing them one at a time keeps the tree green.
+- Buy is off: `buyOfferAllowed` is false under `OWN_CLOUD_ONLY`, which silences the corner trial card, the
+  sidebar's cloud card, the Pro settings card's offer row and every inline upsell. `Add a cloud` stays, in every
+  state, with no trial or price beside it, because that is the connect action rather than a purchase. Twenty-two
+  tests that asserted the offers now assert their absence, each keeping its own scenario.
+- The slept-pause notice lived inside the offer card and is now silent; it needs a home of its own, with no cloud
+  call to action, in its own change.
+- The usage meter is next (`CloudUsageCard`, `PlanUsage`, `UsagePane`, `BotLimitPopup`, the room and disk cards),
+  then the account copy: "not connected yet" with the connect action where their sign-in is today. The meter is
+  the bigger half because those components also carry the local bot limits.

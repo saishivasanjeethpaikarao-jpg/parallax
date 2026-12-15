@@ -42,11 +42,11 @@ it("says 24/7 once per cooldown, shared by the inline note and the new-routine d
   expect(alwaysOnCooling(NOW + ALWAYS_ON_COOLDOWN + 1)).toBe(false);
 });
 
-it("is hidden with a cloud, an organization, off this computer's page, and waits while loading", () => {
-  expect(cloudUpsellAllowed({ here: true, view: { kind: "signed-out" }, managed: false })).toBe(true);
-  expect(cloudUpsellAllowed({ here: true, view: { kind: "free" }, managed: false })).toBe(true);
-  expect(cloudUpsellAllowed({ here: true, view: { kind: "paid", label: "Pro", checking: false }, managed: false })).toBe(false);
-  expect(cloudUpsellAllowed({ here: true, view: { kind: "attention", label: null }, managed: false })).toBe(false);
+it("is never allowed in this build, whoever is looking, and still waits while loading", () => {
+  // the cloud here is a machine the owner runs: there is nothing to sell, so the offer is off for every state
+  for (const view of [{ kind: "signed-out" }, { kind: "free" }, { kind: "paid", label: "Pro", checking: false }, { kind: "attention", label: null }] as const) {
+    expect(cloudUpsellAllowed({ here: true, view, managed: false }), JSON.stringify(view)).toBe(false);
+  }
   expect(cloudUpsellAllowed({ here: true, view: { kind: "free" }, managed: true })).toBe(false);
   expect(cloudUpsellAllowed({ here: false, view: { kind: "free" }, managed: false })).toBe(false);
   expect(cloudUpsellAllowed({ here: true, view: { kind: "unknown" }, managed: false })).toBeNull();

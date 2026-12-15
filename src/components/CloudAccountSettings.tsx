@@ -5,7 +5,7 @@ import type { CloudMachine, CloudTrial } from "../../electron/cloud-home.mjs";
 import { planTeam, teamPlan } from "../../electron/cloud-team-plan.mjs";
 import { moveLine } from "@/lib/cloud-send";
 import { activeLocale, t } from "@/lib/i18n";
-import { buyOfferAllowed, cloudPlanLabel, cloudPlanLine, cloudPlanView, cloudTrialView, moneyBackLine, offerTrialDays, trialRunning, type CloudPlanView } from "@/lib/cloud-plan";
+import { buyOfferAllowed, OWN_CLOUD_ONLY, cloudPlanLabel, cloudPlanLine, cloudPlanView, cloudTrialView, moneyBackLine, offerTrialDays, trialRunning, type CloudPlanView } from "@/lib/cloud-plan";
 import { useCloudOffer } from "@/lib/use-cloud-offer";
 import type { LocaleKey } from "@/locales";
 import { AccountsSheet, CloudSignOutConfirm } from "./AccountMenu";
@@ -243,7 +243,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const [moveNotice] = useCloudSendNotice(bridge ? window.duskDesktop?.cloudSendPage : undefined);
   const move = moveNotice?.move ? moveLine(moveNotice.move, "local") : null;
   const moving = move && move.kind !== "done" ? move.text : null;
-  const offer = useCloudOffer(Boolean(account) && buyOfferAllowed(cloudPlanView(account)), account?.offer);
+  const offer = useCloudOffer(!OWN_CLOUD_ONLY && Boolean(account) && buyOfferAllowed(cloudPlanView(account)), account?.offer);
   if (!bridge) {
     const plan = window.duskDesktop?.remoteClient?.active || !cloudHome ? undefined : window.duskDesktop?.cloudPlan;
     return <>
@@ -260,9 +260,11 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const machine: CloudMachine | undefined = onTeamPlan ? team?.machine ?? setUp : account?.status === "connected" ? account.machine ?? setUp : undefined;
   const enrollment = account?.status === "connecting" ? account.enrollment : undefined;
   const moneyBack = moneyBackLine(offer);
-  const addCloudButton = onAddCloud && buyOfferAllowed(view) && <div className="flex flex-col items-start gap-1">
-    <button type="button" disabled={busy} className="ui-button ui-button-primary" onClick={onAddCloud}>{t(offerTrialDays(offer) !== null ? "cloudBuy.card.startTrial" : "cloudAccount.upgrade")}</button>
-    {moneyBack && <p className="text-[12px] text-ink-secondary">{moneyBack}</p>}
+  // adding a cloud is connecting a machine of the owner's own, which this build always allows; what it never does is
+  // name a trial, a price or a money-back, because nothing is bought here
+  const addCloudButton = onAddCloud && (OWN_CLOUD_ONLY || buyOfferAllowed(view)) && <div className="flex flex-col items-start gap-1">
+    <button type="button" disabled={busy} className="ui-button ui-button-primary" onClick={onAddCloud}>{t(OWN_CLOUD_ONLY || offerTrialDays(offer) === null ? "cloudAccount.upgrade" : "cloudBuy.card.startTrial")}</button>
+    {!OWN_CLOUD_ONLY && moneyBack && <p className="text-[12px] text-ink-secondary">{moneyBack}</p>}
   </div>;
   return <>
     <Card title={t("settings.section.cloudAccount")}>

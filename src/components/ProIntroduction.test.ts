@@ -1,4 +1,3 @@
-import { LEGACY } from "../../electron/legacy-names.mjs";
 import { Children, createElement, isValidElement, type EffectCallback, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -48,30 +47,23 @@ const press = (label: string, Component = ProSettingsCard) => {
   expect(button, label).toBeTruthy(); button!.props.onClick!();
 };
 
-it("for someone who may buy: what Cloud does, the Admin's lowest price and money-back; Start free trial and Compare plans both open the sheet, never the website", async () => {
+it("offers no plan, no price and no trial to someone signed out, and never sends them to a website to buy", async () => {
   const html = await card(signedOut);
-  for (const text of ["dusk cloud", "Keeps your bots and routines running, even when this computer is off.", "dusk cloud plans from $15/month + tax where applicable.",
-    "14-day money-back on every plan.", "Parallax on this computer stays free for noncommercial use.", "Compare plans", "Start free trial", "Sign in to your cloud plan"]) expect(html).toContain(text);
-  for (const gone of [LEGACY.envPrefixes[0].slice(0, -1), "$89", "launch price", "New features first", "Get Pro", `${LEGACY.product} Pro`, `${LEGACY.product} Cloud`, "Parallax Pro", "Parallax Cloud"]) expect(html).not.toContain(gone);
-  press("Start free trial");
-  expect(f.dispatch).toHaveBeenCalledWith({ type: "openCloudAdd", source: "app_settings" });
-  f.dispatch.mockClear();
-  press("Compare plans"); await flush();
-  expect(f.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "openCloudAdd", source: "app_settings" });
+  for (const text of ["dusk cloud plans from", "money-back", "Start free trial", "Compare plans", "$15", "$49", "Sign in to your cloud plan"]) {
+    expect(html, text).not.toContain(text);
+  }
+  expect(bridge.offer, "nothing to load an offer for").not.toHaveBeenCalled();
   expect(openExternal).not.toHaveBeenCalled();
-  press("Sign in to your cloud plan");
-  expect(f.dispatch).toHaveBeenCalledWith({ type: "openCloudAdd", source: "app_settings", signIn: true });
-  expect(html).toMatch(/class="ui-button ui-button-primary"[^>]*>Start free trial</);
 });
 
-it("without a trial it says Add a Cloud; signed in, no sign-in link; without the Admin's numbers, no price and no money-back", async () => {
+it("shows no Add a Cloud offer row either, with or without an offer from the Admin", async () => {
   offer = { plans: PLANS.map(({ trialDays: _days, ...rest }) => rest), recommended: "pro" };
-  const html = await card(plan());
-  expect(html).toContain(">Add a cloud<"); expect(html).not.toContain("Start free trial");
-  expect(html).not.toContain("sign in to your cloud plan"); expect(html).not.toContain("money-back");
+  let html = await card(plan());
+  expect(html).not.toContain("Add a cloud"); expect(html).not.toContain("Start free trial");
+  expect(html).not.toContain("money-back"); expect(html).not.toContain("plans from");
   offer = null;
-  const unknown = await card(plan());
-  expect(unknown).toContain(">Add a cloud<"); expect(unknown).not.toContain("plans from");
+  html = await card(plan());
+  expect(html).not.toContain("Add a cloud"); expect(html).not.toContain("plans from");
 });
 
 it("someone with a plan sees that plan and the way to it, never an offer, and Cloud is never asked", async () => {
@@ -93,7 +85,7 @@ it("someone with a plan sees that plan and the way to it, never an offer, and Cl
   expect(f.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "cloudAccount" });
 });
 
-it("never offers a plan to anyone who pays, may pay, or whose state is unknown; and never in a browser or on another server", async () => {
+it("never offers a plan to anyone at all; and never in a browser or on another server", async () => {
   const nobodyToSell: Array<CloudAccountState | null> = [
     null, { status: "signed-out", message: "restoring" }, { status: "signed-out", message: "restore-removed" }, { status: "connecting" },
     plan({ entitlement: paid("max") }), plan({ entitlement: paid("personal"), checking: true }), plan({ entitlement: paid("pro", "inactive") }),
@@ -103,7 +95,8 @@ it("never offers a plan to anyone who pays, may pay, or whose state is unknown; 
     { status: "reauth-required", message: "expired", lastPlan: { active: true } }, { status: "reauth-required" },
   ];
   for (const state of nobodyToSell) expect(proOfferAvailable(state), JSON.stringify(state)).toBe(false);
-  expect(proOfferAvailable(signedOut)).toBe(true); expect(proOfferAvailable(plan())).toBe(true);
+  expect(proOfferAvailable(signedOut), "no plan is offered to anyone in this build").toBe(false);
+  expect(proOfferAvailable(plan())).toBe(false);
   vi.stubGlobal("window", { duskDesktop: { remoteClient: { active: true }, cloudAccount: bridge } });
   expect(await card(signedOut)).toBe("");
   vi.stubGlobal("window", {});
