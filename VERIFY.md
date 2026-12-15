@@ -245,3 +245,19 @@ Two things were wrong in it, both now fixed and worth knowing about:
 - The size ratchet fails a file that grows past its listed line count. `electron/main.mjs` and `src/components/Sidebar.tsx` were both over, and both were fixed by moving code into their own modules (`electron/quick-panel-main.mjs`, `electron/utility-server-stop.mjs`, `src/components/sidebar-labels.ts`), never by raising the numbers.
 
 Dictation into the focused app is designed but not built: `docs/design/dictation.md` has the engine order, where the words go on each platform, the budget to measure against, and what only a real desktop can prove.
+
+## Icons: cut from the owner's drawing
+
+Every icon in the app now comes from the owner's own drawing, the hand-painted sprout, and from nothing else. `scripts/parallax-icons.py` takes that file, measures the drawing against its cream field, crops it square with a little air, and scales it with a Lanczos filter. It never redraws, retraces, tidies or recolours, so the brush edge and the uneven line are the same pixels at 1024 as at 16.
+
+    python3 scripts/parallax-icons.py path/to/the-drawing.jpg
+
+What it writes: `build/icon-1024.png` and the full `build/icon.iconset`, `build/icon.ico` at 16, 24, 32, 48, 64, 128 and 256, `build/icon.icns` (written here because no ICNS encoder is installed on the build machine), `electron/resources/app-icon.png` for the window and the unread badge, `docs/store/play/icon-512.png`, the Android launcher icons for all five densities, the iOS app icon, both dashboard/artifact favicons and the site's `favicon.ico`.
+
+Android: the adaptive icon keeps the whole face inside the 66dp safe circle on a cream background layer, because the drawing is not edge-safe. The foreground is the drawing with only the field around it made transparent, so the interior cream stays. Verified by compositing the two layers, cropping what a launcher shows and drawing the safe circle on top: the leaves and body sit inside it with room to spare. The `monochrome` layer is gone, along with the upstream vector it pointed at: the drawing is a bitmap, and a themed icon built from someone else's artwork is worse than no themed icon.
+
+The tray now shows the same drawing: a black-on-transparent silhouette for the macOS template image, and the colour face for Windows.
+
+The iOS dark and tinted icons are the same drawing rather than a recolour, which is what "do not recolour" asks for.
+
+Not proved here: how a phone's launcher masks and shades the adaptive icon on the device, and how the tray reads on a real menu bar. Both need the owner's eyes, and the launcher is the first thing to look at after installing.
