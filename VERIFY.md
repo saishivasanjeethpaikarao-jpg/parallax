@@ -715,3 +715,38 @@ Still red, and not touched:
 - Five of upstream's dark skins fail the frame-on-app pair (1.02 to 1.04 against 1.05). Raising `--frame-shade` fixed
   the pair and pulled a derived token on the phone's midnight skin under 3:1, so the attempt was backed out whole. It
   needs its own pass with the phone skin in view.
+
+## The sweep: twenty failing suites, and what each one was
+
+Of the twenty files the first CI run named, two were the code and eighteen were tests that encoded the previous
+product's world. Every test change carries its reason beside it.
+
+The code, both of them things a person meets:
+
+- `shared/app-prefs.ts` offered a bot thirteen skins this build does not have (the previous product's), so a bot told
+  "set the theme to midnight" was told yes and nothing happened. It offers system, parallax and parallax-ink.
+- `shared/notes-markdown.ts` read only "SETUP INSTRUCTIONS FOR PARALLAX". A notes file exported by the build before the
+  rename says "FOR DUSK BOT", so importing your own notes brought the bots in and silently dropped the setup block. Both
+  headings are accepted now.
+
+The tests, each updated to what the fork deliberately does:
+
+- Eleven suites seeded `~/.duskbot` and then asked the server for what they had written there. This build reads
+  `~/.parallax`, so the server answered from an empty config: that was the email sign-in capability reading false and the
+  404s and 409s. `server/{branching,claude-account-api,decision-log-wiring,email-signin,index,post-to-room,steer-e2e,vps-routing,bot-folder,browser-codex-path.integration,cli-probe-env}.test.ts`, 119 fixtures.
+- `shared/mobile-link.test.ts`: the QR is `duskbot://pair?m=…&c=…`, not a page on somebody's website, and it carries no
+  account sign-in.
+- `server/headless/main.test.ts`: the usage line printed `--port 8799`, a number the server never listened on; it prints
+  18799.
+- `server/drivers/agents-catalog-wire.test.ts`: every shipped profile's bytes changed with the rename, so the sha256 pins
+  were regenerated through the file's own `UPDATE_AGENTS_CATALOG_GOLDENS=1`.
+- `src/lib/voice-input/vocabulary.test.ts`: the dictionary carries Parallax now, so the transcript mends "parallax".
+- `src/components/ChromeRail.test.ts`: the rail wears one of this fork's two skins, not "midnight".
+- `server/parallax-machine.test.ts`: my own check details were capitalised for the UI-text guard and this test still
+  expected lowercase.
+
+Run here, green: bot-folder and cli-probe-env (11), email-signin and vps-routing (28), notes-markdown with
+assistant-notes (20), mobile-link (13), headless/main (6), agents-catalog-wire (40), vocabulary (4), parallax-machine
+(10), app-prefs (1), PairPage (8), the monochrome icon (3). Not run here and left to the runner: `server/index`,
+`steer-e2e`, `branching`, `decision-log-wiring`, `post-to-room`, `claude-account-api`, `browser-codex-path`, and
+`src/components/ChromeRail` (the DOM suite cannot bundle the server's SQLite module on this box).
