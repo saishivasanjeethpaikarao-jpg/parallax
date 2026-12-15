@@ -375,3 +375,12 @@ The meters describe real limits, so they stay and read the same. What sold capac
 Tests: 122 across CloudUsageMeter, PlanUsage, BotLimitPopup, CloudDiskCard, CloudRoomCard, RoomPanel, UsageDisplayRow and SidebarProfileMenu. Every test that asserted an upgrade, a price or a confirm now asserts the meter stays and the offer is gone; none deleted or skipped. Three new English strings (`botLimit.titleOwn`, `botLimit.titleTooManyOwn`, `botLimit.bodyOwn`), the locale check passes, and the two changed `notices.asleep` strings are on the stale list.
 
 Still their plan vocabulary in this area: the card and pane titles still say "plan", and the meter kinds are named for their allowances. That is the account-copy step, next.
+
+## Four real failures, fixed to what the code should do
+
+Found by walking the suite, all present before this work and confirmed by stashing:
+
+1. `shared/your-computer.ts` `isThisComputerNotReady` lowered the line and then compared it to a capitalised literal, so the second branch could never match. A "Parallax can't use this computer yet — ..." line therefore did not count as a not-ready line, and the macOS Settings and relaunch actions were never offered for it. This was a code bug, fixed by lowering both sides; `ChatView.controls` and the `your-computer` tests pass, and the actions now appear for a named permission failure.
+2. The header pill test compared the whole pill markup between a working and an idle bot. The bot's own face is meant to differ (it draws the working mood), so the test was stale: it now compares the pill with the face drawing set aside and asserts the face shows `working` while the bot works. The claim the test makes — no working dots, one width, a screen-reader status — is unchanged.
+3. `ServerPairingCard`'s chat-only explanation renders "run `Parallax pair`"; the test still asked for the old product's command. The copy is right, the test was stale.
+4. `TaskPicker`'s case-insensitive test queried the old product name against a fixture titled "Parallax Update", so it could never match. The filter was right; the test was stale.

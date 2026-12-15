@@ -201,7 +201,15 @@ describe("header name", () => {
         return markup.slice(start, markup.indexOf("data-chathead-status", start));
       };
       expect(pillOf(busyMarkup)).not.toContain("animate-status-pulse");
-      expect(pillOf(busyMarkup)).toBe(pillOf(idleMarkup));
+      // The bot's own face is meant to change while it works (data-mood="working"); what must not change is the pill
+      // around it, which is what this test is about: same markup, same width, no working dots.
+      const steady = (markup: string) => pillOf(markup).replace(/<svg[\s\S]*?<\/svg>/, "<svg/>");
+      expect(steady(busyMarkup)).toBe(steady(idleMarkup));
+      // the face is the one thing that may differ: on this computer it draws the working mood while the bot works
+      if (!remote) {
+        expect(pillOf(busyMarkup)).toContain('data-mood="working"');
+        expect(pillOf(idleMarkup)).toContain('data-mood="idle"');
+      }
       expect(busyMarkup).toMatch(/<span role="status" class="sr-only" data-chathead-status="true">Working<\/span>/);
       expect(idleMarkup).toMatch(/<span role="status" class="sr-only" data-chathead-status="true"><\/span>/);
       if (remote) expect(busyMarkup).toContain('title="Stop this turn"');

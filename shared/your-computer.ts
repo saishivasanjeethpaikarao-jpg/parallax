@@ -36,9 +36,10 @@ export function permissionHolder(reason: string): string {
   return reason.includes(`required for ${COMPUTER_HELPER_APP}`) ? COMPUTER_HELPER_APP : "Parallax";
 }
 
-/** Also matches lines saved before the separator changed. */
+/** Also matches lines saved before the separator changed. Both sides are lowered, because the line is lowered: a
+ * capitalised literal here could never match, which silently took the macOS Settings and relaunch actions away. */
 export function isThisComputerNotReady(line: string): boolean {
-  return line.startsWith(THIS_COMPUTER_NOT_READY) || line.toLowerCase().startsWith("Parallax can't use this computer yet \u2014 ");
+  return line.startsWith(THIS_COMPUTER_NOT_READY) || line.toLowerCase().startsWith("parallax can't use this computer yet \u2014 ");
 }
 
 /** A failed turn's line when the server it ran on was not started by the desktop app, so it was never handed this computer. */
