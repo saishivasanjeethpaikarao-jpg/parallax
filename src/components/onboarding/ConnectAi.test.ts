@@ -63,7 +63,7 @@ const otherWays = async () => {
 const cards = () => [...document.body.querySelectorAll<HTMLElement>("[data-funnel-ai]:not([data-missing])")].map((card) => card.dataset.funnelAi);
 /** Every card shown, the ones the server doesn't list included. */
 const allCards = () => [...document.body.querySelectorAll<HTMLElement>("[data-funnel-ai]")].map((card) => card.dataset.funnelAi);
-const EIGHT = ["chatgpt", "claude", "grok", "antigravity", "cursor", "copilot", "openrouter", "local"];
+const EIGHT = ["free", "chatgpt", "claude", "grok", "antigravity", "cursor", "copilot", "openrouter", "local"];
 const press = async (selector: string) => {
   const target = document.body.querySelector<HTMLElement>(selector)!;
   await act(async () => { target.click(); });

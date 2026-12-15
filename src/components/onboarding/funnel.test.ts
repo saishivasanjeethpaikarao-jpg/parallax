@@ -29,7 +29,7 @@ describe("the funnel's steps", () => {
   });
 
   it("always has the grid's eight AIs, in the Connect an AI dialog's order", () => {
-    expect(AI_TILES.map((tile) => tile.id)).toEqual(["chatgpt", "claude", "grok", "antigravity", "cursor", "copilot", "openrouter", "local"]);
+    expect(AI_TILES.map((tile) => tile.id)).toEqual(["free", "chatgpt", "claude", "grok", "antigravity", "cursor", "copilot", "openrouter", "local"]);
   });
 
   it("asks to sign in right after Get started, before the AI choice, for anyone not signed in yet", () => {

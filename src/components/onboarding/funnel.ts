@@ -96,10 +96,12 @@ interface AiTileInstance {
   snapshot: { state: string; authenticated?: boolean; freeFallback?: boolean; authenticationUnavailableReason?: string };
 }
 
-export type AiTileId = "chatgpt" | "claude" | "grok" | "antigravity" | "cursor" | "copilot" | "openrouter" | "local";
+export type AiTileId = "free" | "chatgpt" | "claude" | "grok" | "antigravity" | "cursor" | "copilot" | "openrouter" | "local";
 
 /** The grid's AIs, by what people call them, and the instances that are each one (the first listed wins). */
 const TILES: ReadonlyArray<{ id: AiTileId; label: string; ids: readonly string[]; drivers: readonly string[] }> = [
+  // first, because it is the only one that needs no account and no subscription: Gemini, then NVIDIA NIM, then Groq
+  { id: "free", label: "Free brain", ids: ["freechain"], drivers: ["free-chain"] },
   { id: "chatgpt", label: "ChatGPT", ids: ["chatgpt", "codex"], drivers: ["codex"] },
   { id: "claude", label: "Claude", ids: ["claude"], drivers: [] },
   { id: "grok", label: "Grok", ids: ["grok", "xaiApi"], drivers: ["grokAgent"] },
@@ -110,7 +112,7 @@ const TILES: ReadonlyArray<{ id: AiTileId; label: string; ids: readonly string[]
   { id: "local", label: "Local model", ids: ["openaiCompat"], drivers: [] },
 ];
 
-/** The grid's eight AIs, in order, by name: the first run always shows all eight, whatever the server lists. */
+/** The grid's AIs, in order, by name: the first run shows the ones this build can connect, whatever the server lists. */
 export const AI_TILES: ReadonlyArray<{ id: AiTileId; label: string }> = TILES.map(({ id, label }) => ({ id, label }));
 
 /** Whether an instance is this card's AI (by its id, else its driver). */

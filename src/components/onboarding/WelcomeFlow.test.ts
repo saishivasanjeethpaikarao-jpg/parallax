@@ -162,7 +162,7 @@ describe("connecting an AI", () => {
     expect(step()).toBe("ai");
     expect(title()).toBe("Connect your AI");
     expect([...document.body.querySelectorAll<HTMLElement>("[data-funnel-ai]")].map((tile) => tile.dataset.funnelAi), "all eight, whatever the server lists")
-      .toEqual(["chatgpt", "claude", "grok", "antigravity", "cursor", "copilot", "openrouter", "local"]);
+      .toEqual(["free", "chatgpt", "claude", "grok", "antigravity", "cursor", "copilot", "openrouter", "local"]);
     expect(f.api.mock.calls.some(([, init]) => init?.method === "PATCH"), "nothing found here: nothing marked").toBe(false);
     f.api.mockImplementation(async (path: string) => {
       if (path === "/api/instances?fresh=1") return { instances: f.state.instances };
@@ -200,7 +200,7 @@ describe("connecting an AI", () => {
     await show({ initialBeat: "ai" });
     expect(title()).toBe("Connect your AI");
     expect([...document.body.querySelectorAll<HTMLElement>("[data-funnel-ai]")].map((tile) => tile.dataset.funnelAi), "the connected ones lead")
-      .toEqual(["chatgpt", "cursor", "claude", "grok", "antigravity", "copilot", "openrouter", "local"]);
+      .toEqual(["chatgpt", "cursor", "free", "claude", "grok", "antigravity", "copilot", "openrouter", "local"]);
     const connected = [...document.body.querySelectorAll<HTMLElement>("[data-funnel-ai][data-connected]")].map((tile) => tile.dataset.funnelAi);
     expect(connected).toEqual(["chatgpt", "cursor"]);
     expect(document.body.querySelector("[data-funnel-ai=cursor]")?.tagName, "a connected AI is not a button").toBe("DIV");
