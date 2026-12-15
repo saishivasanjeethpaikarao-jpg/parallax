@@ -42,9 +42,9 @@ shapes = {}
 
 shapes["sprout"] = dict(
     colour="#1E6F70", body=ring(50, 58, 27, 16, [(3, 2.1), (5, 1.3), (7, 0.6)], 0.4, (1.02, 0.98)),
-    extras=[("leaf", [(39.0, 30.5), (30.0, 24.0), (27.5, 15.0), (36.5, 14.5), (41.5, 22.0)]),
-            ("leaf", [(51.5, 30.0), (57.0, 19.5), (66.0, 16.5), (66.0, 24.5), (58.0, 30.5)]),
-            ("stem", [(48.0, 32.0), (50.0, 25.0)])])
+    extras=[("leaf", [(41.0, 32.0), (25.0, 26.0), (17.0, 11.0), (33.0, 9.0), (44.0, 19.0)]),
+            ("leaf", [(50.0, 31.0), (60.0, 12.0), (77.0, 9.0), (78.0, 21.0), (61.0, 30.0)]),
+            ("stem", [(46.0, 33.0), (49.0, 23.0)])])
 shapes["cloud"] = dict(
     colour="#E7B04A", body=[(26,64),(22,54),(27,44),(37,41),(42,32),(53,31),(61,37),(72,40),(78,50),(74,61),(63,66),(44,68)],
     extras=[])
@@ -58,7 +58,7 @@ shapes["pebble"] = dict(
     colour="#6C8A4E", body=[(30,38),(42,31),(58,31),(70,38),(76,52),(74,64),(62,72),(44,73),(31,66),(25,53)],
     extras=[])
 shapes["flower"] = dict(
-    colour="#C9622F", body=ring(50, 52, 23, 30, [(6, 2.6), (2, 0.7)], 0.3, (1.0, 1.0)), extras=[])
+    colour="#C9622F", body=ring(50, 52, 22, 60, [(6, 3.0), (2, 0.5)], 0.3, (1.0, 1.0)), extras=[])
 shapes["oval"] = dict(
     colour="#C98A93", body=ring(50, 52, 26, 16, [(2, 1.5), (3, 1.0), (5, 0.5)], 1.1, (0.84, 1.16)),
     extras=[])
@@ -78,13 +78,13 @@ def body_paths(pts):
     for i, (x, y) in enumerate(pts):
         dx, dy = x-cx, y-cy
         a = math.atan2(dy, dx)
-        k = 0.865 + 0.022*math.sin(3*a + 0.9) + 0.014*math.sin(5*a + 2.1) + 0.008*math.sin(7*a + 4.0)
-        inner_pts.append((cx + dx*k + 0.6, cy + dy*k - 0.4))
+        k = 0.90 + 0.022*math.sin(3*a + 0.9) + 0.014*math.sin(5*a + 2.1) + 0.008*math.sin(7*a + 4.0)
+        inner_pts.append((cx + dx*k + 1.4, cy + dy*k + 1.2))
     return outer, catmull(inner_pts)
 
 EYE_PTS = [(37.0, 49.0, 3.5), (64.0, 49.0, 3.5)]
 MOUTH_PTS = [(44.0, 61.0), (50.0, 66.0), (56.0, 61.0)]
-INSET = 4.0
+INSET = 0.5
 
 def fit(points, extras):
     """Scale and centre so the whole drawing, ink included, sits INSET from the edge of the 100 grid. A face fills its
