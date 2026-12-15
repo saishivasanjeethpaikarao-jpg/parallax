@@ -437,6 +437,15 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## One labelled face per bot, and a face that says what it is doing
+
+Three real failures in `src/components/RoomWorkingLines.test.ts` (shard 8 of the sweep). Both were the component, not the assertions:
+
+- Every bot face counted twice in the accessibility tree. `InkBotFace` drew its svg with `role="img"` and `aria-hidden="true"` at the same time, inside the labelled `role="img"` span `BotAvatar` puts round it, so each face was one named image wrapping one unnamed one. The svg keeps `aria-hidden` and loses the role: the wrapper's name is the only one a screen reader hears.
+- A face no longer said which state it was in. The working line still gives each answering face its own quiet wait (the mascot beat, then the real state, from `lifeMarkState`), but the ink face only carried `data-mood`, which reads the same for listening and thinking. `InkBotFace` now takes the state and keeps it on the element as `data-state`; the header pill's markup is untouched because the state rides on the svg, which that test already ignores.
+
+`src/components/RoomWorkingLines.test.ts` 10 pass, plus `Avatar`, `BotFaces` and `ChatView.controls` 81 pass together. Lint and typecheck clean. Shard 8 is green; shards 9-16 are not run yet.
+
 ## `parallax machine`: the command that starts it
 
 `server/cli-machine.ts` is the command a person runs on the computer that will act as their cloud: `parallax machine`, with `--machine-port N` and `--machine-name X`. It starts `startParallaxMachine`, prints the address and the key once, says what to type where, and then stays up until Ctrl-C, because the service has to be running for the desktop to reach it. It reads the bots on this computer from its own Parallax server when that server is running, and shows none when it is not.

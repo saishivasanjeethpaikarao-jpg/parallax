@@ -274,6 +274,7 @@ export function BotAvatar({
           size={size}
           tile="disc"
           seed={bot.id}
+          state={state}
           mood={motionActive && !reducedMotion && (reacting || momentMood) ? reacting ? "happy" : momentMood! : moodForState(state)}
           gaze={gaze}
         />

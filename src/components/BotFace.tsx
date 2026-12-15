@@ -172,7 +172,7 @@ export function BotFace({ spec, size, surface = "light", tile = true, mood = "id
  * It is alive in the smallest way that reads: it breathes, and it blinks on its own rhythm. The rhythm is seeded from
  * the bot, so two bots wearing the same face do not blink together, and it stops dead when the window is not focused or
  * the person asked for less motion. */
-export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", className, seed }: {
+export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", className, seed, state }: {
   face: InkFace;
   size: number;
   mood?: FaceMood;
@@ -181,6 +181,8 @@ export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", cla
   className?: string;
   /** the bot, so its blink has its own rhythm; the face id alone would make every bot with that face blink together */
   seed?: string;
+  /** the state the face is standing in, kept on the element so a surface can tell one face's wait from another's */
+  state?: string;
 }) {
   const live = useLiveMotion();
   const reduced = usePrefersReducedMotion();
@@ -198,7 +200,7 @@ export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", cla
     else rest.push(shape);
   }
   return (
-    <svg ref={svg} width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-ink-face={face.id} data-mood={mood}
+    <svg ref={svg} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" data-ink-face={face.id} data-mood={mood} data-state={state}
       data-live={live ? "on" : "off"} style={{ width: size, height: size, ...rhythm } as CSSProperties} className={`bot-face-live ${className ?? ""}`}>
       {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={FACE_SURFACE_LIGHT} /> : null}
       {rest.map((shape, index) => {
