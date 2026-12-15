@@ -17,9 +17,9 @@ const signIn = vi.hoisted(() => ({ open: vi.fn() }));
 vi.mock("@/lib/sign-in-sheet", () => ({ openSignIn: signIn.open, closeSignIn: vi.fn(), useSignInOpen: () => null }));
 import { CloudSignOutConfirm } from "./AccountMenu";
 import { CloudAccountSettings, CloudPlanOnCloud, TeamPeopleCard, cloudLinkAction, cloudPlanLabel } from "./CloudAccountSettings";
-type Node = ReactElement<{ children?: ReactNode; onClick?: () => void }>;
+type Node = ReactElement<{ children?: ReactNode; onClick?: () => void; "aria-expanded"?: boolean }>;
 function nodes(value: ReactNode): Node[] { if (!isValidElement(value)) return []; const node = value as Node; return [node, ...Children.toArray(node.props.children).flatMap(nodes)]; }
-function render(props?: { linkRequest?: number; cloudHome?: boolean; teamHome?: { name: string; cloudPage?: string }; onConnectPhone?: () => void; onAddCloud?: () => void; onSignIn?: () => void }) { f.index = 0; f.effects = []; let tree: ReactNode; function Capture() { tree = CloudAccountSettings(props); return tree; }
+function render(props?: { linkRequest?: number; cloudHome?: boolean; teamHome?: { name: string; cloudPage?: string }; onConnectPhone?: () => void; onAddCloud?: () => void; onSignIn?: () => void; connectSheet?: () => ReactNode }) { f.index = 0; f.effects = []; let tree: ReactNode; function Capture() { tree = CloudAccountSettings(props); return tree; }
   const html = renderToStaticMarkup(createElement(Capture)); return { html, nodes: nodes(tree) }; }
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 const click = (label: string, props: Record<string, unknown> = {}) => { const button = render(props).nodes.find(node => node.type === "button" && node.props.children === label); expect(button, label).toBeTruthy(); button!.props.onClick!(); };

@@ -6,10 +6,11 @@
 // token the machine gave back, which is what the desktop keeps.
 import { useState } from "react";
 
-import { connectToCloud, parseConnectCode, type ConnectOutcome, type CloudTarget } from "@/lib/cloud-connect";
+import { connectToCloud, parseConnectCode, type ConnectOutcome, type ConnectStepId, type CloudTarget } from "@/lib/cloud-connect";
+import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
 
-const CHECK_LABEL: Record<string, string> = { reachable: "cloudConnect.checkReachable", key: "cloudConnect.checkKey", bot: "cloudConnect.checkBot" };
+const CHECK_LABEL: Record<ConnectStepId, LocaleKey> = { reachable: "cloudConnect.checkReachable", key: "cloudConnect.checkKey", bot: "cloudConnect.checkBot" };
 
 export function ConnectOwnCloudSheet({ onConnected, connect = connectToCloud }: {
   onConnected?: (connected: { origin: string; name: string; token: string }) => void;
@@ -63,7 +64,7 @@ export function ConnectOwnCloudSheet({ onConnected, connect = connectToCloud }: 
         {outcome.steps.map((step) => (
           <li key={step.id} data-connect-own-step={step.id} data-ok={step.ok ? "true" : "false"} className={step.ok ? "text-[13px] text-ink" : "text-[13px] text-danger"}>
             <span aria-hidden="true" className="me-1.5">{step.ok ? "✓" : "×"}</span>
-            <span className="font-medium">{t(CHECK_LABEL[step.id] ?? "cloudConnect.checkReachable")}</span>
+            <span className="font-medium">{t(CHECK_LABEL[step.id])}</span>
             {step.detail ? <span className="text-ink-secondary"> — {step.detail}</span> : null}
           </li>
         ))}

@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ConnectOutcome } from "@/lib/cloud-connect";
+import type { CloudTarget, ConnectOutcome } from "@/lib/cloud-connect";
 import { loadLocale } from "@/lib/i18n";
 import { ConnectOwnCloudSheet } from "./ConnectOwnCloudSheet";
 
@@ -15,7 +15,7 @@ const hosts: Array<{ host: HTMLElement; root: ReturnType<typeof createRoot> }> =
 afterEach(() => { for (const { host, root } of hosts.splice(0)) { flushSync(() => root.unmount()); host.remove(); } });
 
 const draw = (outcome: ConnectOutcome, onConnected = vi.fn()) => {
-  const connect = vi.fn(async () => outcome);
+  const connect = vi.fn(async (_target: CloudTarget) => outcome);
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);

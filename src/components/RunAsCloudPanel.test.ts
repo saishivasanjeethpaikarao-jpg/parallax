@@ -23,8 +23,8 @@ function draw({ read, start, stop }: {
   document.body.append(host);
   const root = createRoot(host);
   flushSync(() => root.render(createElement(RunAsCloudPanel, {
-    read: read ?? (async () => ({ running: false })),
-    start: start ?? (async () => ({ address: "http://192.168.1.24:18899", key: "k-abcdefghijklmnop", name: "Sai laptop" })),
+    read: read ?? (async () => ({ running: false as const })),
+    start: start ?? (async (_options?: { name?: string }) => ({ address: "http://192.168.1.24:18899", key: "k-abcdefghijklmnop", name: "Sai laptop" })),
     stop: stop ?? (async () => {}),
   })));
   hosts.push({ host, root });
