@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parallax notch directions</title>
+<style>
+  :root {
+    --cream: #faf3e3;
+    --cream-2: #f3e9d5;
+    --ink: #14171a;
+    --ink-2: #3d444b;
+    --ink-3: #6b7480;
+    --teal: #2f7f8f;
+    --teal-soft: #7fb3bd;
+    --paper: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0f1113; color: var(--cream);
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+  .sheet { width: 1240px; padding: 44px 52px 52px; }
+  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+  .num { font: 600 13px/1 ui-monospace, monospace; color: var(--teal-soft); letter-spacing: .16em; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -0.01em; font-weight: 600; }
+  .why { color: #9aa4ae; font-size: 15px; line-height: 1.5; margin: 0 0 30px; max-width: 900px; }
+  .state { margin-bottom: 26px; }
+  .label { font: 500 11px/1 ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: #6d7681; margin-bottom: 10px; }
+  .stage { background: linear-gradient(#191c1f, #121517); border-radius: 14px; padding: 26px; display: flex; justify-content: center; }
+
+  /* ---------- 1. the sprout dock ---------- */
+  .dock-sprout { position: relative; width: 420px; height: 128px; }
+  .dock-sprout .edge { position: absolute; inset: 0 0 auto 0; height: 10px; background: #000; }
+  .sprout { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 250px; height: 120px; }
+  .sprout .leaves { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 100%; opacity: .98; }
+  .sprout .face {
+    position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    width: 86px; height: 86px; border-radius: 50%; overflow: hidden;
+    background: var(--cream); box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 0 0 3px var(--ink);
+  }
+  .sprout .face img { width: 100%; height: 100%; object-fit: contain; }
+  .dock-tucked { display: flex; justify-content: center; padding-top: 18px; }
+  .line { width: 132px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, transparent, #2a2f34 18%, #2a2f34 82%, transparent); position: relative; }
+  .line::after { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 26px; transform: translateX(-50%); background: url("assets/sprout-leaves.png") center/contain no-repeat; opacity: .45; }
+
+  /* ---------- 2. the bar is a bot ---------- */
+  .bar { width: 720px; background: rgba(20,23,26,.92); border: 1px solid rgba(250,243,227,.10); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; }
+  .who { display: flex; align-items: center; gap: 11px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 0 0 2px var(--ink); }
+  .avatar img { width: 88%; height: 88%; object-fit: contain; }
+  .name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .doing { font-size: 12.5px; color: #93a0ab; margin-top: 2px; }
+  .switcher { display: flex; gap: 7px; margin-left: auto; }
+  .chip-face { width: 30px; height: 30px; border-radius: 50%; background: #23282d; display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(250,243,227,.12); }
+  .chip-face.on { background: var(--cream); box-shadow: inset 0 0 0 2px var(--teal); }
+  .chip-face img { width: 84%; height: 84%; object-fit: contain; opacity: .55; }
+  .chip-face.on img { opacity: 1; }
+  .answer-line { width: 720px; margin-top: 16px; padding: 18px 20px; background: rgba(250,243,227,.04); border-left: 2px solid var(--teal); border-radius: 0 12px 12px 0; }
+  .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 20px; line-height: 1.45; color: var(--cream); }
+  .sub { font-size: 13px; color: #8b95a0; margin-top: 8px; font-weight: 400; }
+
+  /* ---------- 3. the notebook panel ---------- */
+  .panel { width: 760px; background: var(--paper); color: var(--ink); border-radius: 20px; padding: 22px 24px 20px; box-shadow: 0 26px 60px rgba(0,0,0,.5); }
+  .panel-top { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(20,23,26,.10); }
+  .panel-top .avatar { box-shadow: inset 0 0 0 2px var(--ink); background: var(--cream-2); }
+  .panel-top .name { font-size: 16px; }
+  .panel-top .doing { color: #6d7681; }
+  .hand { font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; }
+  .q { font-family: "Iowan Old Style", Georgia, serif; font-size: 15px; color: #5c646d; margin: 16px 0 6px; }
+  .a { font-family: "Iowan Old Style", Georgia, serif; font-size: 21px; line-height: 1.5; color: var(--ink); }
+  .a em { font-style: normal; border-bottom: 2px solid var(--teal-soft); }
+  .chips { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .chip { font-size: 13.5px; padding: 7px 13px 8px; border: 1.6px solid rgba(20,23,26,.55); border-radius: 14px 16px 13px 17px / 16px 13px 17px 14px; color: var(--ink-2); background: transparent; }
+  .receipt { margin-top: 20px; display: flex; gap: 12px; align-items: flex-start; }
+  .receipt svg { flex: none; margin-top: 2px; }
+  .receipt .what { font-size: 14.5px; color: var(--ink-2); }
+  .receipt .meta { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+  .composer { margin-top: 18px; display: flex; align-items: center; gap: 12px; background: #f6efe0; border: 1.6px solid rgba(20,23,26,.16); border-radius: 16px; padding: 12px 14px; }
+  .composer .ph { font-size: 15px; color: #8a8f96; }
+  .send { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--teal); display: grid; place-items: center; }
+</style>
+</head>
+<body>
+
+<section class="sheet" id="one">
+  <div class="head"><span class="num">DIRECTION 1</span><h1>The dock is the sprout</h1></div>
+  <p class="why">His leaves hang from the top edge of the screen, taken from his own drawing rather than redrawn, with the face between them. It reads as his mark from across the room, and tucks to a hairline that keeps a ghost of the leaves so you know where it lives.</p>
+
+  <div class="state">
+    <div class="label">tucked away</div>
+    <div class="stage"><div class="dock-tucked"><div class="line"></div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="label">face mid-work</div>
+    <div class="stage">
+      <div class="dock-sprout">
+        <div class="sprout">
+          <img class="leaves" src="assets/sprout-leaves.png" alt="">
+          <div class="face"><img src="assets/sprout-face.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state">
+    <div class="label">panel</div>
+    <div class="stage">
+      <div class="panel">
+        <div class="panel-top">
+          <div class="avatar"><img src="assets/sprout-face.png" alt=""></div>
+          <div><div class="name">Sprout</div><div class="doing">Sorting the invoices · 4 minutes</div></div>
+        </div>
+        <div class="q">you asked</div>
+        <div class="a">Found three invoices that never got filed. <em>Two are already paid</em>, one is still open.</div>
+        <div class="chips"><span class="chip">File the open one</span><span class="chip">Show me all three</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state">
+    <div class="label">one action receipt</div>
+    <div class="stage">
+      <div class="panel" style="width:560px">
+        <div class="receipt">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 14.5C7 17 8.6 19.6 9.6 21.4c1.9-5.6 5.6-11 12.4-16.2" stroke="#2f7f8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div><div class="what">Filed <strong>invoice-0412.pdf</strong> in Accounts&nbsp;2026</div><div class="meta">receipt 8f2a · confirmed by the file system, not by the model</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="two">
+  <div class="head"><span class="num">DIRECTION 2</span><h1>The bar is a bot, not a box</h1></div>
+  <p class="why">Whichever bot you are talking to sits at the left with its own face and name, and the eight of his are a row away, each showing its own mood. The face is the same face and the same state as in the app, so the bar never invents a second drawing.</p>
+
+  <div class="state">
+    <div class="label">tucked away</div>
+    <div class="stage"><div class="dock-tucked"><div class="line"></div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="label">face mid-work, eight bots a tap away</div>
+    <div class="stage">
+      <div>
+        <div class="bar">
+          <div class="who"><div class="avatar"><img src="assets/sprout-face.png" alt=""></div>
+            <div><div class="name">Sprout</div><div class="doing">Reading the folder · thinking</div></div>
+          </div>
+          <div class="switcher">
+            <span class="chip-face on"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+          </div>
+        </div>
+        <div class="answer-line">
+          <div class="serif">Still going through the folder. Two files to look at when I am done.</div>
+          <div class="sub">Sprout · working for 6 minutes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state">
+    <div class="label">panel</div>
+    <div class="stage">
+      <div class="panel">
+        <div class="panel-top">
+          <div class="avatar"><img src="assets/sprout-face.png" alt=""></div>
+          <div><div class="name">Sprout</div><div class="doing">needs you</div></div>
+          <div class="switcher" style="margin-left:auto">
+            <span class="chip-face on"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+            <span class="chip-face"><img src="assets/sprout-face.png" alt=""></span>
+          </div>
+        </div>
+        <div class="q">sprout asked</div>
+        <div class="a">The folder has two files called invoice. <em>Which one should I file?</em></div>
+        <div class="chips"><span class="chip">invoice-0412.pdf</span><span class="chip">invoice-0412-final.pdf</span><span class="chip">Show me both</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state">
+    <div class="label">one action receipt</div>
+    <div class="stage">
+      <div class="panel" style="width:560px">
+        <div class="receipt">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 14.5C7 17 8.6 19.6 9.6 21.4c1.9-5.6 5.6-11 12.4-16.2" stroke="#2f7f8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div><div class="what"><strong>Sprout</strong> filed invoice-0412.pdf in Accounts 2026</div><div class="meta">receipt 8f2a · one tap given before it deleted the duplicate</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="three">
+  <div class="head"><span class="num">DIRECTION 3</span><h1>It reads like a notebook</h1></div>
+  <p class="why">The answer is set in the serif, the secondary line is lighter and smaller, the ticks on receipts are drawn by hand rather than a system glyph, and the chips are outlined rather than filled. No rounded grey pill anywhere.</p>
+
+  <div class="state">
+    <div class="label">tucked away</div>
+    <div class="stage"><div class="dock-tucked"><div class="line"></div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="label">face mid-work</div>
+    <div class="stage">
+      <div class="dock-sprout" style="height:120px">
+        <div class="sprout">
+          <img class="leaves" src="assets/sprout-leaves.png" alt="">
+          <div class="face" style="top:62px;width:78px;height:78px"><img src="assets/sprout-face.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state">
+    <div class="label">panel</div>
+    <div class="stage">
+      <div class="panel" style="background:var(--paper)">
+        <div class="panel-top" style="border-bottom:1px dashed rgba(20,23,26,.22)">
+          <div class="avatar"><img src="assets/sprout-face.png" alt=""></div>
+          <div><div class="name">Sprout</div><div class="doing">working · 6 minutes</div></div>
+          <div class="hand" style="margin-left:auto;color:#8a8f96;font-size:14px">eight bots, one tap</div>
+        </div>
+        <div class="q hand" style="font-size:16px">you asked</div>
+        <div class="a">Three invoices never got filed. Two are paid, <em>one is still open</em>.</div>
+        <div class="sub" style="font-family:'Iowan Old Style',Georgia,serif;font-size:14px;color:#6d7681;margin-top:10px">I left the paid ones where they are; nothing was deleted.</div>
+        <div class="chips"><span class="chip">File the open one</span><span class="chip">Show all three</span></div>
+        <div class="composer"><span class="ph">Ask Parallax…</span><span class="send"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13V3M8 3L3.6 7.4M8 3l4.4 4.4" stroke="#faf3e3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state">
+    <div class="label">one action receipt</div>
+    <div class="stage">
+      <div class="panel" style="width:580px">
+        <div class="receipt">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M4.6 16.2c3.2 2.4 5 4.8 6.1 7 2.2-6.4 6.6-12.4 14.6-18.4" stroke="#2f7f8f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></svg>
+          <div><div class="what" style="font-family:'Iowan Old Style',Georgia,serif;font-size:16px">Filed <em style="font-style:normal;border-bottom:2px solid #7fb3bd">invoice-0412.pdf</em> in Accounts 2026</div>
+          <div class="meta hand" style="font-size:14px">receipt 8f2a · the file system said so, not the model</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
