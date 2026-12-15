@@ -445,6 +445,14 @@ Still not proved: none of this has been seen on a screen. There is no display he
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## The typecheck this box cannot run, and the CI run that is the only one
+
+For several commits before this note, "lint and typecheck clean" was written here on the strength of a command whose exit status was never read: `node scripts/typecheck.mjs | tail -3; echo $?` reports the status of `tail`. The script asks Node for a 4 GB heap, which this machine (1,993 MB) cannot give, so `tsc` was killed before printing a line and the claim was empty.
+
+The first real typecheck was the packaging run on a GitHub runner, and it found five type errors in test files written today (a card test that could not pass the sheet it tests, check labels typed as plain strings, and three test mocks not typed to the props they fill). All five are fixed in eede69999.
+
+The rule from here: a local run of the project typecheck is not evidence on this box. `pnpm typecheck` on a runner is, and that is what the packaging workflow runs before it builds anything. Anything described as typechecked means it passed there, and nowhere else.
+
 ## The phone as a cloud: the contract, before the service
 
 `apps/mobile/src/run-as-cloud.ts` is the switch's half that can be proved without a phone: the typed contract with the native service (`state`, `start`, `stop`, `askBatteryExemption`), the one place the key comes back (the answer to `start`, shown once, never stored by this module), and the screen's own words. Those words say plainly that the phone should stay on charge and that Android will pause it otherwise, and a test holds them to that and to naming nothing for sale.
