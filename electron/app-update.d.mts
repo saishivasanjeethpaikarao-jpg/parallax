@@ -69,3 +69,8 @@ export declare function createAppUpdater(options: {
   /** where the signed update policy is read; `bucket`: this install's fixed 0 to 99 for staged rollouts */ policySources?: readonly string[]; bucket?: () => number;
   timers?: Pick<typeof globalThis, "setTimeout" | "clearTimeout">;
 }): AppUpdater;
+
+/** Where this build's own release feed is (`PARALLAX_UPDATE_FEED`, or the repository's releases). */
+export function feedBase(env?: NodeJS.ProcessEnv): string;
+/** `<base>/latest.json`: the manifest the updater reads. */
+export function manifestUrl(base?: string): string;
