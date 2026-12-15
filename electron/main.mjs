@@ -18,6 +18,8 @@ import { installVoiceInput } from "./voice-input-main.mjs";
 import { installAmbient, isAmbientWindow } from "./ambient-main.mjs";
 import { isQuickPanelWindow } from "./quick-panel-window.mjs";
 import { stopUtilityServer, utilityServerExits } from "./utility-server-stop.mjs";
+import { settleStaleServer } from "./data-dir-lease.mjs";
+import { showStartBlockedWindow } from "./start-blocked.mjs";
 import { installQuickPanel } from "./quick-panel-main.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 import { linuxDisablesGpu } from "./linux-gpu.mjs"; import { installGpuCrashFallback } from "./gpu-crash-fallback.mjs";
@@ -3384,17 +3386,23 @@ app.whenReady().then(async () => {
   }
   if (app.isPackaged) {
     try {
+      // A server that was told to quit is often a moment from gone, so give it that moment before taking the folder;
+      // if it is still there, stop it rather than telling the person to try again later.
+      const settled = await settleStaleServer(bootDataDir, { waitMs: 4000, stopStale: true });
+      if (settled) slog(`stopped a previous server (${settled.pid}) that had not exited: ${settled.stopped}`);
+    } catch (error) {
+      slog(`start blocked by a previous server: ${error?.message ?? error}`);
+      showStartBlockedWindow({ BrowserWindow, message: error?.message ?? "Parallax cannot take over its data folder yet.", logDir: LOG_DIR, dataDir: { settle: options => settleStaleServer(bootDataDir, options) }, relaunch: () => { app.relaunch(); app.exit(0); }, log: slog });
+      return;
+    }
+    try {
       // Acquire before either plaintext credential migration touches config.json.
       desktopDataDirLease = acquireDataDirLease(bootDataDir, {
         legacyDataDir: path.join(app.getPath("home"), ".opengrokbot"),
       });
       runningDataDir = bootDataDir;
     } catch (error) {
-      dialog.showErrorBox(
-        "Parallax could not start safely",
-        error?.message ?? "Another process is using this Parallax data folder.",
-      );
-      app.quit();
+      showStartBlockedWindow({ BrowserWindow, message: error?.message ?? "Another process is using this Parallax data folder.", logDir: LOG_DIR, dataDir: { settle: options => settleStaleServer(bootDataDir, options) }, relaunch: () => { app.relaunch(); app.exit(0); }, log: slog });
       return;
     }
   }
@@ -3562,11 +3570,7 @@ app.whenReady().then(async () => {
             });
             runningDataDir = desktopDataDir();
           } catch (error) {
-            dialog.showErrorBox(
-              "Parallax could not start safely",
-              error?.message ?? "Another process is using this Parallax data folder.",
-            );
-            app.quit();
+            showStartBlockedWindow({ BrowserWindow, message: error?.message ?? "Another process is using this Parallax data folder.", logDir: LOG_DIR, dataDir: { settle: options => settleStaleServer(desktopDataDir(), options) }, relaunch: () => { app.relaunch(); app.exit(0); }, log: slog });
             return;
           }
           const retried = await startServerPackaged();

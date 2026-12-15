@@ -269,3 +269,19 @@ The pairing screen no longer shows upstream's three pixel-art cats. It shows the
 The first screen now offers two ways in, scanning the computer's QR and typing a code. The cloud sign-in button is gone, along with "On dusk cloud? Log in instead" in the pairing copy, and the "Get it at dusk.bot" line went with it because this fork has no public download page to send anyone to. The sign-in and cloud screens themselves are still in the code and still reachable from Settings; sweeping those is the next piece of the phone work, not something this change claims to have finished.
 
 Two tests in `src/mobile/onboarding` fail on the committed tree, before and after this change: "a signed-out phone logs in to the desktop's account and pairs in one scan" and "a phone on another account is asked first, then switches and pairs". They are not caused by this change and they are not fixed by it. The rest of that suite passes (59 of 61).
+
+## A previous server that had not exited used to stop the app
+
+Reported by the owner on his own machine: a dialog, "Parallax could not start safely. Parallax's previous server process 22456 is still shutting down. Try again shortly."
+
+Two things were wrong. The app refused to start when a previous delegated server was still alive, and it said so through the operating system's error box with an OK button, which is a dead end for a process the person cannot see.
+
+What it does now, in `electron/data-dir-lease.mjs`:
+- `settleStaleServer(dataDir)` waits up to four seconds for the previous server to go, because a server that was told to quit is usually a moment from gone.
+- If it is still there, it stops it: `SIGTERM`, wait, then `SIGKILL`, wait. The process is only ever signalled after its recorded identity is checked against the live one (pid plus start ticks plus pid namespace), so a reused pid is never killed.
+- The lease it held is retired, and the start goes on. What it did is written to the log: `stopped a previous server (22456) that had not exited: stopped`.
+- If it still will not die, the app shows its own page rather than the system box: the reason in words, and one action, "Stop it and start Parallax again", which tries once more and relaunches. That page is `electron/start-blocked.mjs`, built on the same handoff page the other startup failures use.
+
+The guard itself is unchanged: two Parallax instances on one data folder still refuse, and the refusal now carries which process is in the way and whether stopping it was tried, so a caller can act on it instead of printing it.
+
+Proved here: 31 tests in `electron/data-dir-lease.node-test.mjs`, including a new one that spawns a real server child, kills its parent hard, and asserts the next start waits, stops the child, takes the lease and lets go of it again. 30 pass, one is the Windows-only pid-reuse case. Not proved here: the page itself on a real screen, which needs a desktop.

@@ -11,6 +11,8 @@ function escapeHtml(value) {
 
 /** Addresses the server-failure page's two buttons navigate to; main runs them and never lets the navigation through. */
 export const SERVER_PAGE_ACTIONS = Object.freeze({ retry: "https://duskbot.invalid/start-again", report: "https://duskbot.invalid/report" });
+/** The one action on the page shown when Parallax cannot take over its data folder: stop the old server and start again. */
+export const START_BLOCKED_ACTION = "https://duskbot.invalid/start-blocked-again";
 
 /** The server-failure page's button behind `url`, or null. */
 export function serverPageAction(url) {
@@ -83,5 +85,20 @@ export function windowCrashedPage(reopenUrl) {
     title: "Parallax",
     mood: "oops",
     content: `<h1>This window tripped</h1><p>The window stopped drawing, but your bots kept running. Reopen it to pick up right where you were.</p><p class="go"><a href="${escape(reopenUrl)}">Reopen window</a></p>`,
+  }));
+}
+
+/**
+ * Shown instead of the operating system's error box when Parallax cannot start on its data folder: our own page, the
+ * real reason in words, and one action that stops the previous server and starts Parallax again.
+ */
+export function buildStartBlockedPage({ message, logDir }) {
+  return dataUrl(handoffPage({
+    title: "Parallax couldn't start",
+    mood: "oops",
+    content: `<h1>Parallax couldn't start</h1><p>${escapeHtml(message)}</p>`
+      + `<p>Your bots and chats are safe. Nothing was deleted.</p>`
+      + `<p class="go"><a href="${START_BLOCKED_ACTION}">Stop it and start Parallax again</a></p>`
+      + `<p class="hint">If that does not work, restart this computer; the details are in <code>${escapeHtml(path.join(logDir, "server.log"))}</code></p>`,
   }));
 }

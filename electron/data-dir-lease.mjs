@@ -408,20 +408,78 @@ function prepareDataDir(dataDir, legacyDataDir) {
   return join(dataDir, LEASE_NAME);
 }
 
-function assertNoLiveDelegatedChild(dataDir) {
+/** A structured refusal the desktop can act on: which process, and whether stopping it was tried. */
+function leaseBlockedError(message, { code, pid, leasePath, stopped, cause } = {}) {
+  const error = leaseError(message, cause);
+  error.code = code ?? "parallax-lease-blocked";
+  if (pid !== undefined) error.pid = pid;
+  if (leasePath !== undefined) error.leasePath = leasePath;
+  if (stopped !== undefined) error.stopped = stopped;
+  return error;
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** Waits for a recorded process to go, because a server that was told to quit is often a moment from gone. */
+async function waitForOwnerExit(owner, ms) {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (!ownerIsAlive(owner)) return true;
+    await sleep(120);
+  }
+  return !ownerIsAlive(owner);
+}
+
+/** Stops a recorded process whose identity was already checked, politely first. Returns what it took. */
+async function stopRecordedProcess(owner, { graceMs = 4000, killMs = 3000 } = {}) {
+  if (!ownerIsAlive(owner)) return "already-gone";
+  try {
+    process.kill(owner.pid, "SIGTERM");
+  } catch (error) {
+    if (error?.code === "ESRCH") return "already-gone";
+  }
+  if (await waitForOwnerExit(owner, graceMs)) return "stopped";
+  try {
+    process.kill(owner.pid, "SIGKILL");
+  } catch (error) {
+    if (error?.code === "ESRCH") return "stopped";
+  }
+  return (await waitForOwnerExit(owner, killMs)) ? "killed" : "still-running";
+}
+
+/**
+ * The previous delegated server is normally gone by the time Parallax starts again; when it is not, this waits for
+ * it, and when asked, stops it. A stale child that will not die used to stop the app dead with an OS dialog, which
+ * is the worst possible answer for a process the person cannot see.
+ */
+async function settleDelegatedChild(dataDir, { waitMs = 4000, stopStale = false } = {}) {
   const childLeasePath = join(dataDir, DELEGATED_CHILD_DIR, LEASE_NAME);
   const child = readOwner(childLeasePath);
-  if (!child) return;
+  if (!child) return null;
   if (!sameMachine(child)) {
-    throw leaseError(
+    throw leaseBlockedError(
       `This Parallax data directory still has a delegated server on another machine. Delegated server lease: ${JSON.stringify(childLeasePath)}.${otherMachineAdvice(childLeasePath)}`,
+      { code: "parallax-child-elsewhere", pid: child.pid, leasePath: childLeasePath },
     );
   }
-  if (ownerIsAlive(child)) {
-    throw leaseError(
+  if (await waitForOwnerExit(child, waitMs)) return null;
+  if (!stopStale) {
+    throw leaseBlockedError(
       `Parallax's previous server process ${child.pid} is still shutting down. Try again shortly.`,
+      { code: "parallax-child-running", pid: child.pid, leasePath: childLeasePath },
     );
   }
+  const stopped = await stopRecordedProcess(child);
+  if (stopped === "still-running") {
+    throw leaseBlockedError(
+      `Parallax's previous server process ${child.pid} will not stop. It has to be closed before Parallax can start on this data folder.`,
+      { code: "parallax-child-stuck", pid: child.pid, leasePath: childLeasePath, stopped },
+    );
+  }
+  if (existsSync(childLeasePath)) {
+    unlinkExact(childLeasePath, "Parallax could not retire the stopped server's lease.");
+  }
+  return { pid: child.pid, stopped };
 }
 
 function capabilityFor(owner) {
@@ -563,6 +621,35 @@ function acquireDataDirLeaseInternal(dataDir, options = {}) {
 
 export function acquireDataDirLease(dataDir, options = {}) {
   return acquireDataDirLeaseInternal(dataDir, options);
+}
+
+/** The synchronous guard, kept for every caller that cannot wait. It now says which process is in the way and
+ * whether stopping it was attempted, so a caller can offer a way forward instead of a dead end. */
+function assertNoLiveDelegatedChild(dataDir) {
+  const childLeasePath = join(dataDir, DELEGATED_CHILD_DIR, LEASE_NAME);
+  const child = readOwner(childLeasePath);
+  if (!child) return;
+  if (!sameMachine(child)) {
+    throw leaseBlockedError(
+      `This Parallax data directory still has a delegated server on another machine. Delegated server lease: ${JSON.stringify(childLeasePath)}.${otherMachineAdvice(childLeasePath)}`,
+      { code: "parallax-child-elsewhere", pid: child.pid, leasePath: childLeasePath },
+    );
+  }
+  if (ownerIsAlive(child)) {
+    throw leaseBlockedError(
+      `Parallax's previous server process ${child.pid} is still shutting down. Try again shortly.`,
+      { code: "parallax-child-running", pid: child.pid, leasePath: childLeasePath },
+    );
+  }
+}
+
+/**
+ * What the desktop calls before acquiring: waits for a previous delegated server to go, and stops it when asked.
+ * Returns null when there was nothing to wait for, or `{ pid, stopped }` saying what it took.
+ */
+export async function settleStaleServer(dataDir, { waitMs = 4000, stopStale = true } = {}) {
+  validateDataDir(dataDir);
+  return settleDelegatedChild(dataDir, { waitMs, stopStale });
 }
 
 /**

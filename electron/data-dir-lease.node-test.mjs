@@ -10,6 +10,7 @@ import { SERVER_CHILD_DIR, SERVER_LEASE_NAME as LEASE_NAME } from "./legacy-name
 import {
   acquireDataDirLease,
   acquireDataDirLeaseForProcess,
+  settleStaleServer,
   clearRecordsFromOtherMachines,
 } from "./data-dir-lease.mjs";
 
@@ -732,4 +733,45 @@ test("clearing refuses an unreadable record rather than guess whose it is", () =
   writeFileSync(path.join(dataDir, LEASE_NAME), "not json");
   assert.throws(() => clearRecordsFromOtherMachines(dataDir), /lease is invalid/);
   assert.equal(readFileSync(path.join(dataDir, LEASE_NAME), "utf8"), "not json");
+});
+
+test("a previous server that had not exited is waited for, then stopped, so the app starts", async () => {
+  const { dataDir } = temporaryDirectory();
+  const parent = acquireDataDirLease(dataDir);
+  const child = spawn(process.execPath, ["--input-type=module", "--eval", `
+    const { acquireDataDirLeaseForProcess } = await import(${JSON.stringify(MODULE_URL)});
+    acquireDataDirLeaseForProcess(${JSON.stringify(dataDir)});
+    process.stdout.write("ready\\n");
+    setInterval(() => {}, 1_000);
+  `], { env: { ...process.env, ...parent.utilityServerLeaseEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
+  child.stdout.setEncoding("utf8");
+  try {
+    await new Promise((resolve, reject) => {
+      child.once("error", reject);
+      child.stdout.once("data", (chunk) => chunk.includes("ready") ? resolve() : reject(new Error(String(chunk))));
+    });
+    // The parent died hard, so its record is complete but dead while the child it spawned stays alive: this is the
+    // start that used to stop the whole app with an error box telling the person to try again shortly.
+    const primaryPath = path.join(dataDir, LEASE_NAME);
+    const stored = JSON.parse(readFileSync(primaryPath, "utf8"));
+    stored.pid = await exitedPid();
+    rmSync(primaryPath);
+    writeFileSync(primaryPath, `${JSON.stringify(stored)}\n`, { mode: 0o600 });
+
+    const settled = await settleStaleServer(dataDir, { waitMs: 200, stopStale: true });
+    assert.equal(settled.pid, child.pid);
+    assert.ok(settled.stopped === "stopped" || settled.stopped === "killed", `unexpected: ${settled.stopped}`);
+
+    const lease = acquireDataDirLease(dataDir);
+    assert.equal(lease.release(), true);
+  } finally {
+    // the recovery above may already have stopped it, and a close event that already fired never fires again
+    if (child.exitCode === null && child.signalCode === null) {
+      const closed = new Promise((resolve) => child.once("close", resolve));
+      child.kill("SIGKILL");
+      await closed;
+    }
+    // the parent's own record was rewritten above to simulate a hard death, so there is nothing left to release:
+    // the lease acquired at the end of this test is the one that had to let go, and it did.
+  }
 });
