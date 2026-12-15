@@ -413,3 +413,15 @@ The last of their words in the Cloud account card are gone:
 - Trial copy does not render at all: `trialLines` returns nothing under `OWN_CLOUD_ONLY`, the trial action in the connected card is never built, and the plan view's own line says "{plan} active" rather than "{plan} free trial". A trial record on the account changes nothing a person sees.
 
 Tests: the paid-state tests that asserted those strings were rewritten to assert the plan line and the meter stay while the trial words, the charge dates, "Subscribe to keep it" and "Manage subscription" are absent. `cloudPlanLine`'s own test now says a running trial still reads "{plan} active". None deleted or skipped. 108 tests across CloudAccountSettings, CloudUsageMeter, PlanUsage, the usage rows and cloud-plan pass; lint, typecheck, the locale check and the size ratchet are clean. English copy changed in five strings, so the stale list is now 846.
+
+## The connect flow's engine
+
+`src/lib/cloud-connect.ts` is step 3 of the design note without a screen around it yet: an address and a key, or one code carrying both, then the three checks in the order the note sets out.
+
+- `parseConnectCode` takes `http://host:port#key`, `host:port key`, or an address with the key typed separately, and says which half is missing when one is. `normalizeOrigin` keeps only the scheme and host, so a pasted path or trailing slash never becomes part of a request.
+- `connectToCloud` asks `GET /parallax/hello` first and stops there if the machine does not answer or does not look like a Parallax machine (`isParallaxHello`); then `POST /parallax/connect` with the key, and stops if it is refused, repeating what the machine said; then `GET /parallax/bots` with the session token, and only a machine with at least one bot counts as connected. Each step carries the machine's own words, so a person sees where it stopped.
+- The key travels once, in the body of the exchange. The session token is what the caller keeps; nothing here logs or stores the key.
+
+11 tests in `src/lib/cloud-connect.test.ts` cover the code forms, the refusals, the order, the token-not-key rule and the no-bot-yet case. Lint and typecheck clean.
+
+Not done: the screen that uses it. The account card's Add a cloud still opens the old connect sheet, and nothing yet calls `connectToCloud`. That is the next step, and it needs a rendered screen to be called done, which this environment cannot show.
