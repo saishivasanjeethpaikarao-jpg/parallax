@@ -27,7 +27,8 @@ export interface RunAsCloudStarted {
 
 export interface RunAsCloudPlugin {
   state(): Promise<RunAsCloudState>;
-  start(options: { name?: string }): Promise<RunAsCloudStarted>;
+  /** `bots` is what this phone can offer a desktop; the service only repeats it back on `GET /parallax/bots`. */
+  start(options: { name?: string; bots?: ReadonlyArray<{ id: string; name: string }> }): Promise<RunAsCloudStarted>;
   stop(): Promise<void>;
   /** Asks Android to exempt this app from battery optimisation; the answer says whether it was already granted. */
   askBatteryExemption(): Promise<{ granted: boolean }>;
@@ -57,7 +58,7 @@ export const RUN_AS_CLOUD_LINES = {
 export interface RunAsCloudBridge {
   available: () => boolean;
   state: () => Promise<RunAsCloudState>;
-  start: (options?: { name?: string }) => Promise<RunAsCloudStarted>;
+  start: (options?: { name?: string; bots?: ReadonlyArray<{ id: string; name: string }> }) => Promise<RunAsCloudStarted>;
   stop: () => Promise<void>;
   allowBattery: () => Promise<{ granted: boolean }>;
 }
@@ -72,7 +73,8 @@ export function createRunAsCloud({ native = plugin, available = runAsCloudAvaila
     start: async (options = {}) => {
       if (!available()) throw new Error("This build has no phone service to run.");
       const name = options.name?.trim();
-      const started = await native.start(name ? { name } : {});
+      const asked = { ...(name ? { name } : {}), ...(options.bots?.length ? { bots: options.bots } : {}) };
+      const started = await native.start(asked);
       if (!started?.address || !started.key) throw new Error("The phone did not say where it is; nothing was started.");
       return { address: started.address, key: started.key, name: started.name || "this phone", batteryExempt: started.batteryExempt !== false };
     },

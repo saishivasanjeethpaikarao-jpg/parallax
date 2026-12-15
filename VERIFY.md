@@ -451,7 +451,11 @@ Still not proved: none of this has been seen on a screen. There is no display he
 
 5 tests in `apps/mobile/src/run-as-cloud.test.ts`, run in the main gate: `vite.config.ts` now includes `apps/mobile/src/**/*.test.ts`, which the phone app had none of before. They cover start-and-stop with the key handed back once, an empty name box sending no name, a service that answers without an address or a key never counting as started, a build with no phone service offering nothing, and the copy.
 
-Not done, and it is the bigger half: the native foreground service, its persistent notification, the battery-optimisation request and the plugin that answers this contract do not exist yet. None of that can be compiled here either: the phone's own `tsc -p apps/mobile/tsconfig.json` is killed for memory on this box (1,993 MB), the same ceiling that stops the APK build, and Gradle would need more. So the Java side is next, written against this contract, and it stays unproved until a machine can build it.
+The native half is written: `ParallaxCloudService.java` is a foreground service with a persistent, quiet notification that answers the desktop's three routes (`GET /parallax/hello`, `POST /parallax/connect`, `GET /parallax/bots`) on one socket, one request at a time, in plain Java with no libraries. The key is made on the phone, compared in constant time, handed back once and never written anywhere; a session token is needed for the bot list and the key is not accepted as one. `ParallaxCloudPlugin.java` is the switch's methods (state, start, stop, ask for the battery exemption, open the battery page), registered in `MainActivity`, with the service declared `dataSync` in the manifest and the three permissions it needs.
+
+**This Java has never been compiled.** It is written against the contract and kept as plain as a foreground service can be, and the first CI run is its compiler. Until then it is code, not a working switch: nothing here has run on a phone, and the phone's own `tsc` is killed for memory on this box (1,993 MB), the same ceiling that stops the APK build, so not even the TypeScript beside it could be checked beyond the root typecheck.
+
+Still to do on the phone: the screen that shows the switch, the address and the key once, and the battery line.
 
 ## Building the APK without CI: not on this box
 

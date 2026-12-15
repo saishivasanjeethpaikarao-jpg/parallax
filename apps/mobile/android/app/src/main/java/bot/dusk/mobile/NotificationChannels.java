@@ -8,6 +8,8 @@ import android.os.Build;
 public final class NotificationChannels {
 
     public static final String MESSAGES = "messages";
+    /** the running-as-a-cloud service: quiet, and always there while it runs */
+    public static final String CLOUD = "cloud";
 
     private NotificationChannels() {}
 
@@ -17,6 +19,9 @@ public final class NotificationChannels {
         if (manager == null) return;
         manager.createNotificationChannel(
             new NotificationChannel(MESSAGES, context.getString(R.string.notification_channel_messages), NotificationManager.IMPORTANCE_HIGH)
+        );
+        manager.createNotificationChannel(
+            new NotificationChannel(CLOUD, context.getString(R.string.notification_channel_cloud), NotificationManager.IMPORTANCE_LOW)
         );
     }
 }

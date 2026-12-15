@@ -33,6 +33,15 @@ describe("running the phone as a cloud", () => {
     expect(start).toHaveBeenCalledWith({});
   });
 
+  it("hands the phone's own bots to the service, and nothing at all when it has none", async () => {
+    const start = vi.fn(async () => ({ address: "http://10.0.0.9:18799", key: "k", name: "this phone", batteryExempt: true }));
+    const bridge = createRunAsCloud({ native: fake({ start }), available: () => true });
+    await bridge.start({ bots: [{ id: "echo", name: "Echo" }] });
+    expect(start).toHaveBeenCalledWith({ bots: [{ id: "echo", name: "Echo" }] });
+    await bridge.start({ bots: [] });
+    expect(start).toHaveBeenLastCalledWith({});
+  });
+
   it("refuses to pretend it started when the service answers without an address or a key", async () => {
     const noKey = createRunAsCloud({ native: fake({ start: async () => ({ address: "http://10.0.0.9:1", name: "x", batteryExempt: true } as never) }), available: () => true });
     await expect(noKey.start()).rejects.toThrow("nothing was started");
