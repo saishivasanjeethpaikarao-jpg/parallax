@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  :root { --paper:#F4F1EA; --ink:#12232B; --teal:#1B8A8F; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  .sheet { padding: 36px 44px 44px; }
+  h1 { font-size: 19px; font-weight:600; margin:0 0 4px; letter-spacing:-0.01em; }
+  p.sub { margin:0 0 28px; font-size:13px; color:#5b6b74; }
+  .row { display:grid; grid-template-columns: repeat(4, 1fr); gap:26px; }
+  .cell { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .big { width:220px; height:220px; display:flex; align-items:center; justify-content:center;
+         background:#fff; border-radius:18px; box-shadow:0 1px 2px rgba(18,35,43,.06), 0 8px 24px rgba(18,35,43,.05); }
+  .small { display:flex; align-items:center; gap:16px; height:34px; }
+  .name { font-size:12.5px; font-weight:600; letter-spacing:.01em; }
+  .note { font-size:11.5px; color:#6d7d86; text-align:center; max-width:230px; line-height:1.45; min-height:32px; }
+  .sizes { margin-top:8px; display:grid; grid-template-columns: repeat(4, 1fr); gap:26px; }
+  .sizeCell { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .tiny { display:flex; align-items:center; gap:10px; }
+  .lbl { font-size:10px; color:#8494 9c; color:#84949c; }
+</style></head>
+<body><div class="sheet">
+  <h1>Pip, four directions</h1>
+  <p class="sub">One character, the same round head, two dot eyes and a small smile. Judge the large row for style; the 24&nbsp;px row is the size a sidebar actually uses.</p>
+
+  <div class="row">
+    <div class="cell">
+      <div class="big">
+        <svg width="200" height="200" viewBox="0 0 100 100" aria-label="flat geometric">
+          <defs>
+            <clipPath id="pipFlat"><circle cx="50" cy="52" r="31"/></clipPath>
+          </defs>
+          <circle cx="50" cy="52" r="31" fill="#1B8A8F"/>
+          <g clip-path="url(#pipFlat)">
+            <!-- a hard two-tone: the lower third in the deeper teal, cut on one straight chord -->
+            <path d="M8 73 L92 73 L92 90 L8 90 Z" fill="#0E5F63"/>
+            <path d="M8 73 L92 73" stroke="#0A4A4E" stroke-width="1.2"/>
+            <!-- the notch: a clean straight bite out of the upper left, the paper showing through -->
+            <path d="M8 34 L26 26 L26 44 Z" fill="#F4F1EA"/>
+          </g>
+          <g fill="#12232B">
+            <circle cx="41" cy="48" r="6.2"/><circle cx="59" cy="48" r="6.2"/>
+          </g>
+          <path d="M44 58 Q50 63 56 58" fill="none" stroke="#12232B" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="name">Flat geometric, refined</div>
+      <div class="note">Their shape, given a design: a chamfer cut out of the rim and a two-tone edge so the silhouette is not a plain circle.</div>
+    </div>
+
+    <div class="cell">
+      <div class="big">
+        <svg width="200" height="200" viewBox="0 0 100 100" aria-label="soft clay">
+          <defs>
+            <radialGradient id="clayFill" cx="38%" cy="30%" r="78%">
+              <stop offset="0%" stop-color="#4FBFC0"/>
+              <stop offset="58%" stop-color="#219AA0"/>
+              <stop offset="100%" stop-color="#12707A"/>
+            </radialGradient>
+            <radialGradient id="clayShade" cx="50%" cy="88%" r="60%">
+              <stop offset="0%" stop-color="#0B4F57" stop-opacity=".38"/>
+              <stop offset="100%" stop-color="#0B4F57" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="claySoft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.6"/>
+            </filter>
+          </defs>
+          <circle cx="50" cy="52" r="31" fill="url(#clayFill)"/>
+          <circle cx="50" cy="52" r="31" fill="url(#clayShade)"/>
+          <ellipse cx="39" cy="34" rx="13" ry="8.5" fill="#EAFBF8" opacity=".55" filter="url(#claySoft)" transform="rotate(-22 39 34)"/>
+          <ellipse cx="50" cy="79" rx="17" ry="4.5" fill="#0B4F57" opacity=".22" filter="url(#claySoft)"/>
+          <g fill="#0C2C31">
+            <circle cx="41" cy="50" r="6.4"/><circle cx="59" cy="50" r="6.4"/>
+          </g>
+          <circle cx="43" cy="47.6" r="1.7" fill="#EAFBF8" opacity=".85"/>
+          <circle cx="61" cy="47.6" r="1.7" fill="#EAFBF8" opacity=".85"/>
+          <path d="M44 63 Q50 68.5 56 63" fill="none" stroke="#0C2C31" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="name">Soft clay</div>
+      <div class="note">Gentle volume: warm top light, a soft shadow underneath, eyes with a catchlight. The modern product-character look.</div>
+    </div>
+
+    <div class="cell">
+      <div class="big">
+        <svg width="200" height="200" viewBox="0 0 100 100" aria-label="hand drawn ink">
+          <defs>
+            <linearGradient id="wash" x1="0" y1="0" x2="0.6" y2="1">
+              <stop offset="0%" stop-color="#F7E9CC"/><stop offset="100%" stop-color="#E3C898"/>
+            </linearGradient>
+          </defs>
+          <!-- one pass of a brush: the width swells and thins, and the edge is never the same twice -->
+          <path d="M51 19.4 C68.6 19.9 81.6 33.1 80.9 51.6 C80.2 70.4 66.2 83.6 48.6 83.1 C31.4 82.6 18.6 69.1 19.4 50.9 C20.2 33.4 34.4 18.9 51 19.4 Z"
+                fill="url(#wash)" stroke="#1A2A31" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M20.6 44.6 C21.4 31.4 33.4 20.4 48.4 20.2" fill="none" stroke="#1A2A31" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M79.6 58.4 C77.6 71.4 65.6 81.9 51.2 82.6" fill="none" stroke="#1A2A31" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- a second pass that misses the first, the way a pen goes round twice -->
+          <path d="M53.6 23.4 C67.4 25.2 77.4 36.4 76.6 51.2 C75.9 64.4 67.4 74.4 55.4 77.4"
+                fill="none" stroke="#1A2A31" stroke-width="1.1" opacity=".5" stroke-linecap="round"/>
+          <ellipse cx="40.2" cy="50.6" rx="5.6" ry="6.4" fill="#1A2A31" transform="rotate(-9 40.2 50.6)"/>
+          <ellipse cx="59.8" cy="49.2" rx="5" ry="6.6" fill="#1A2A31" transform="rotate(8 59.8 49.2)"/>
+          <path d="M43.2 63.4 C46.6 67.2 53.6 67.4 57.2 62.6" fill="none" stroke="#1A2A31" stroke-width="2.7" stroke-linecap="round"/>
+          <path d="M31.4 33.6 C34.6 30.2 38.4 27.9 42.4 26.6" fill="none" stroke="#1A2A31" stroke-width="1.3" opacity=".3" stroke-linecap="round"/>
+          <circle cx="76.4" cy="30.4" r="1.1" fill="#1A2A31" opacity=".35"/>
+          <circle cx="23.6" cy="70.6" r="0.9" fill="#1A2A31" opacity=".3"/>
+        </svg>
+      </div>
+      <div class="name">Hand-drawn ink</div>
+      <div class="note">A contour that wobbles, two passes of the pen, a wash fill. Looks drawn by a person, not generated.</div>
+    </div>
+
+    <div class="cell">
+      <div class="big">
+        <svg width="200" height="200" viewBox="0 0 100 100" aria-label="sticker">
+          <g>
+            <circle cx="51.6" cy="54.4" r="32" fill="#12232B" opacity=".16"/>
+            <circle cx="50" cy="52" r="31" fill="#E8B44A" stroke="#FFFFFF" stroke-width="6"/>
+            <circle cx="50" cy="52" r="34" fill="none" stroke="#12232B" stroke-width="2.2"/>
+            <circle cx="50" cy="52" r="28.6" fill="none" stroke="#12232B" stroke-width="1.4" opacity=".35"/>
+            <g fill="#12232B">
+              <circle cx="41" cy="49.5" r="6.6"/><circle cx="59" cy="49.5" r="6.6"/>
+            </g>
+            <path d="M43.6 62.6 Q50 69 56.4 62.6" fill="none" stroke="#12232B" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="37.4" cy="35.6" rx="6.6" ry="3.6" fill="#FFF6DE" opacity=".8" transform="rotate(-26 37.4 35.6)"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">Sticker</div>
+      <div class="note">Bold white keyline over a saturated fill, chunky features, a flat drop shadow. Reads as an object you could peel off.</div>
+    </div>
+  </div>
+
+  <div class="sizes">
+    <div class="sizeCell">
+      <div class="tiny">
+        <svg width="96" height="96" viewBox="0 0 100 100"><defs><clipPath id="c1"><circle cx="50" cy="52" r="31"/></clipPath></defs><circle cx="50" cy="52" r="31" fill="#1B8A8F"/><g clip-path="url(#c1)"><path d="M8 73 L92 73 L92 90 L8 90 Z" fill="#0E5F63"/><path d="M8 34 L26 26 L26 44 Z" fill="#F4F1EA"/></g><g fill="#12232B"><circle cx="41" cy="48" r="6.2"/><circle cx="59" cy="48" r="6.2"/></g><path d="M44 61 Q50 66 56 61" fill="none" stroke="#12232B" stroke-width="3.4" stroke-linecap="round"/></svg>
+        <svg width="48" height="48" viewBox="0 0 100 100"><defs><clipPath id="c2"><circle cx="50" cy="52" r="31"/></clipPath></defs><circle cx="50" cy="52" r="31" fill="#1B8A8F"/><g clip-path="url(#c2)"><path d="M8 73 L92 73 L92 90 L8 90 Z" fill="#0E5F63"/><path d="M8 34 L26 26 L26 44 Z" fill="#F4F1EA"/></g><g fill="#12232B"><circle cx="41" cy="48" r="6.8"/><circle cx="59" cy="48" r="6.8"/></g><path d="M44 58 Q50 63 56 58" fill="none" stroke="#12232B" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg width="24" height="24" viewBox="0 0 100 100"><defs><clipPath id="c3"><circle cx="50" cy="52" r="31"/></clipPath></defs><circle cx="50" cy="52" r="31" fill="#1B8A8F"/><g clip-path="url(#c3)"><path d="M8 73 L92 73 L92 90 L8 90 Z" fill="#0E5F63"/><path d="M8 30 L28 24 L28 46 Z" fill="#F4F1EA"/></g><g fill="#12232B"><circle cx="41" cy="48" r="7.8"/><circle cx="59" cy="48" r="7.8"/></g><path d="M44 58 Q50 63 56 58" fill="none" stroke="#12232B" stroke-width="5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="sizeCell">
+      <div class="tiny">
+        <svg width="96" height="96" viewBox="0 0 100 100"><defs><radialGradient id="g2" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#4FBFC0"/><stop offset="58%" stop-color="#219AA0"/><stop offset="100%" stop-color="#12707A"/></radialGradient></defs><circle cx="50" cy="52" r="31" fill="url(#g2)"/><ellipse cx="39" cy="34" rx="13" ry="8.5" fill="#EAFBF8" opacity=".5" transform="rotate(-22 39 34)"/><g fill="#0C2C31"><circle cx="41" cy="50" r="6.4"/><circle cx="59" cy="50" r="6.4"/></g><path d="M44 63 Q50 68.5 56 63" fill="none" stroke="#0C2C31" stroke-width="3.6" stroke-linecap="round"/></svg>
+        <svg width="48" height="48" viewBox="0 0 100 100"><defs><radialGradient id="g3" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#4FBFC0"/><stop offset="58%" stop-color="#219AA0"/><stop offset="100%" stop-color="#12707A"/></radialGradient></defs><circle cx="50" cy="52" r="31" fill="url(#g3)"/><g fill="#0C2C31"><circle cx="41" cy="50" r="6.6"/><circle cx="59" cy="50" r="6.6"/></g><path d="M44 63 Q50 68.5 56 63" fill="none" stroke="#0C2C31" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg width="24" height="24" viewBox="0 0 100 100"><defs><radialGradient id="g4" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#4FBFC0"/><stop offset="60%" stop-color="#219AA0"/><stop offset="100%" stop-color="#12707A"/></radialGradient></defs><circle cx="50" cy="52" r="31" fill="url(#g4)"/><g fill="#0C2C31"><circle cx="41" cy="50" r="7.6"/><circle cx="59" cy="50" r="7.6"/></g><path d="M44 63 Q50 68.5 56 63" fill="none" stroke="#0C2C31" stroke-width="5.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="sizeCell">
+      <div class="tiny">
+        <svg width="96" height="96" viewBox="0 0 100 100"><path d="M50 20.6 C66.9 20.2 80.4 33.4 80.1 51.2 C79.8 69.6 66.4 82.9 49.4 82.7 C32.7 82.5 19.7 69.9 20.1 51.8 C20.5 34.2 33.4 21.0 50 20.6 Z" fill="#EFD9AF" stroke="#1A2A31" stroke-width="2.6"/><ellipse cx="40.6" cy="50.4" rx="5.4" ry="6.1" fill="#1A2A31"/><ellipse cx="59.4" cy="49.6" rx="5.1" ry="6.4" fill="#1A2A31"/><path d="M43.4 63.2 C46.6 66.6 53.2 66.9 56.8 62.9" fill="none" stroke="#1A2A31" stroke-width="2.9" stroke-linecap="round"/></svg>
+        <svg width="48" height="48" viewBox="0 0 100 100"><path d="M51 19.4 C68.6 19.9 81.6 33.1 80.9 51.6 C80.2 70.4 66.2 83.6 48.6 83.1 C31.4 82.6 18.6 69.1 19.4 50.9 C20.2 33.4 34.4 18.9 51 19.4 Z" fill="#EFD9AF" stroke="#1A2A31" stroke-width="3.4"/><g fill="#1A2A31"><circle cx="41" cy="50" r="6.4"/><circle cx="59" cy="50" r="6.4"/></g><path d="M44 63 Q50 68 56 63" fill="none" stroke="#1A2A31" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg width="24" height="24" viewBox="0 0 100 100"><path d="M51 19.4 C68.6 19.9 81.6 33.1 80.9 51.6 C80.2 70.4 66.2 83.6 48.6 83.1 C31.4 82.6 18.6 69.1 19.4 50.9 C20.2 33.4 34.4 18.9 51 19.4 Z" fill="#EFD9AF" stroke="#1A2A31" stroke-width="5.2"/><g fill="#1A2A31"><circle cx="41" cy="50" r="7.6"/><circle cx="59" cy="50" r="7.6"/></g></svg>
+      </div>
+    </div>
+    <div class="sizeCell">
+      <div class="tiny">
+        <svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="52" r="31" fill="#E8B44A" stroke="#FFFFFF" stroke-width="6"/><circle cx="50" cy="52" r="34" fill="none" stroke="#12232B" stroke-width="2.2"/><g fill="#12232B"><circle cx="41" cy="49.5" r="6.6"/><circle cx="59" cy="49.5" r="6.6"/></g><path d="M43.6 62.6 Q50 69 56.4 62.6" fill="none" stroke="#12232B" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg width="48" height="48" viewBox="0 0 100 100"><circle cx="50" cy="52" r="31" fill="#E8B44A" stroke="#FFFFFF" stroke-width="6"/><circle cx="50" cy="52" r="34" fill="none" stroke="#12232B" stroke-width="2.4"/><g fill="#12232B"><circle cx="41" cy="49.5" r="7"/><circle cx="59" cy="49.5" r="7"/></g><path d="M43.6 62.6 Q50 69 56.4 62.6" fill="none" stroke="#12232B" stroke-width="4.4" stroke-linecap="round"/></svg>
+        <svg width="24" height="24" viewBox="0 0 100 100"><circle cx="50" cy="52" r="31" fill="#E8B44A" stroke="#FFFFFF" stroke-width="7"/><circle cx="50" cy="52" r="35" fill="none" stroke="#12232B" stroke-width="3"/><g fill="#12232B"><circle cx="41" cy="49.5" r="7.8"/><circle cx="59" cy="49.5" r="7.8"/></g></svg>
+      </div>
+    </div>
+  </div>
+  <div class="sizes" style="margin-top:10px">
+    <div class="sizeCell"><span class="lbl">96 · 48 · 24 px</span></div>
+    <div class="sizeCell"><span class="lbl">96 · 48 · 24 px</span></div>
+    <div class="sizeCell"><span class="lbl">96 · 48 · 24 px</span></div>
+    <div class="sizeCell"><span class="lbl">96 · 48 · 24 px</span></div>
+  </div>
+</div></body></html>
