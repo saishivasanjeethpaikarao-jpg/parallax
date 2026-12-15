@@ -254,12 +254,15 @@ jobs:
       - name: Install and launch Parallax on an emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
+          # A plain AOSP image boots on these runners where the google_apis image sat for fifteen minutes and timed
+          # out, and the test APK needs no Play services. The longer boot timeout covers a cold start on a shared runner.
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_5
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-boot-timeout: 1500
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -no-snapshot-save
           script: bash apps/mobile/scripts/parallax-apk-smoke.sh "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
       - name: Report what was built
         run: |
