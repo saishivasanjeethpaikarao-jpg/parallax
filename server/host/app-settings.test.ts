@@ -23,11 +23,14 @@ function harness(refusal: string | null = null, team = false) {
 describe("app_settings", () => {
   it("sets a preference the person asked for and tells every screen", async () => {
     const h = harness();
-    const set = await h.call({ action: "set", setting: "theme", value: "Midnight" });
-    expect(set).toMatchObject({ status: 200, body: { text: expect.stringContaining("Set theme to midnight") } });
-    expect(h.sync.setUi).toHaveBeenCalledWith("dusk-skin", "midnight", 5);
+    // This fork ships two skins of its own and refuses the previous product's names, which the page would refuse too
+    // (shared/app-prefs.ts), so the value set here is one of the fork's: "Parallax-Ink" arrives in any case and is
+    // kept lowercase under the same preference the page reads.
+    const set = await h.call({ action: "set", setting: "theme", value: "Parallax-Ink" });
+    expect(set).toMatchObject({ status: 200, body: { text: expect.stringContaining("Set theme to parallax-ink") } });
+    expect(h.sync.setUi).toHaveBeenCalledWith("dusk-skin", "parallax-ink", 5);
     expect(h.changed).toHaveBeenCalledOnce();
-    expect((await h.call({ action: "list" })).body.text).toContain("theme: midnight (one of system,");
+    expect((await h.call({ action: "list" })).body.text).toContain("theme: parallax-ink (one of system,");
   });
 
   it("refuses unknown settings and values, other people's turns and a Team Cloud, saying why", async () => {
