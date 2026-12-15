@@ -1,0 +1,54 @@
+{
+  "run_id": "49519370318",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49519370318",
+  "commit": "ecf7fe8f7f8cb45180bd59aad9f6bd7577aadbfa",
+  "tag": "ci-ecf7fe8",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-ecf7fe8",
+  "jobs": {
+    "windows": {
+      "result": "success"
+    },
+    "linux": {
+      "result": "success"
+    },
+    "android": {
+      "result": "failure"
+    }
+  },
+  "job_details": [
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49519370318/job/152454461791",
+      "name": "Linux packages",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49519370318/job/152454462082",
+      "name": "Windows installer",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Install and launch Parallax on an emulator"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49519370318/job/152454462216",
+      "name": "Android APK",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49519370318/job/152468573310",
+      "name": "Report status",
+      "status": "in_progress"
+    }
+  ],
+  "type_diagnostics": {
+    "windows": [],
+    "linux": []
+  }
+}
