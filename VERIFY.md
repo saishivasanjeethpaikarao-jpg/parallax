@@ -170,3 +170,7 @@ still in all sixteen locale files as dead data; nothing reads them.
 - The CLI command rename to `parallax` with `duskbot` kept as an alias.
 - The mobile applicationId change to `app.parallax.mobile`, only when the APK is
   actually built.
+
+## Package CI follow-up
+
+The private fork's first reported package run failed all three jobs. The workflow now records job conclusions and failed step names with GitHub job links on `ci-status`, without copying raw build logs into Git. Wait for the exact pushed commit before calling any package available. Android's per-run test signature does not support in-place upgrades across runs. Desktop installers still need launch verification and native icon checks.
