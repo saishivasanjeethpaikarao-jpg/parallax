@@ -249,6 +249,7 @@ export function BotAvatar({
           face={inkFaceForBot(bot.id)}
           size={size}
           tile="disc"
+          seed={bot.id}
           mood={momentMood ?? moodForState(state)}
           gaze={gaze}
         />

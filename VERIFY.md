@@ -110,6 +110,24 @@ three-size preview are not built.
   memory gain an accountId, the phone pairs to an account, and the cloud card plus `universalSignInLink` are deleted
   with their tests.
 
+## Liveness on the faces (this run)
+
+What it does: each face breathes (a 1.4% swell over 6-9 seconds) and blinks on a rhythm seeded from the bot's id, so
+two bots wearing the same face never blink together. Gaze follows the pointer through the existing `gaze` prop, mood
+still swaps the eyes for a state, and nothing bounces, spins or scales beyond that swell.
+
+Verified in the running app, by reading pixels rather than trusting the CSS: the eye group's animation runs
+(`bot-face-blink`, 4.1s on the face measured), the breath is 7.9s on the same face, a captured close-up shows the eyes
+open in one frame and shut in another, and emulating `prefers-reduced-motion: reduce` turns both animations off
+(`animationName: none`).
+
+Not verified here: the unfocused pause. The store in `src/lib/live-motion.ts` pauses on `blur` and on a hidden page, and
+its unit test covers both with a stubbed `document.hasFocus()`, but headless Chrome reports `hasFocus()` true even with
+focus emulation disabled, so the real-window path needs one look on a desktop build.
+
+Not built yet: a separate one-shot reaction when a message lands. Today the face reacts by changing mood, which is a
+state change rather than a beat; the motion system pass is where the arrival beat belongs.
+
 ## Removed this run: the feedback button
 
 The sidebar's Give feedback card, its right-click Hide, the profile menu's row (desktop and phone), the Settings

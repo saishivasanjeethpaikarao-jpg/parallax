@@ -8,6 +8,7 @@
 import type { JSX } from "react";
 
 import type { InkFace } from "./inkFaces";
+import { useLiveMotion } from "@/lib/live-motion";
 
 export type FaceShape = "circle" | "ellipse" | "ghost" | "robot" | "sprout" | "pebble" | "cloud" | "scallop";
 export type FaceEyes = "dots" | "shut" | "square" | "wide";
@@ -165,32 +166,57 @@ export function BotFace({ spec, size, surface = "light", tile = true, mood = "id
 
 /** One of the eight characters as drawn, at any size, on either surface. The face is a record of paths rather than a
  * generated shape, so what renders is exactly the drawing that was approved; a mood borrows the eyes and a gaze moves
- * the two dots, and nothing else about the drawing changes. */
-export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", className }: {
+ * the two dots, and nothing else about the drawing changes.
+ *
+ * It is alive in the smallest way that reads: it breathes, and it blinks on its own rhythm. The rhythm is seeded from
+ * the bot, so two bots wearing the same face do not blink together, and it stops dead when the window is not focused or
+ * the person asked for less motion. */
+export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", className, seed }: {
   face: InkFace;
   size: number;
   mood?: FaceMood;
   gaze?: { x?: number; y?: number };
   tile?: boolean | "disc";
   className?: string;
+  /** the bot, so its blink has its own rhythm; the face id alone would make every bot with that face blink together */
+  seed?: string;
 }) {
+  const live = useLiveMotion();
   const dx = Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4;
   const dy = Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.8;
+  const rhythm = rhythmFor(seed ?? face.id);
+  const eyes: typeof face.shapes = [];
+  const rest: typeof face.shapes = [];
+  for (const shape of face.shapes) {
+    if (shape.tag === "circle" && shape.attrs.r === "3.5") eyes.push(shape);
+    else rest.push(shape);
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-ink-face={face.id} data-mood={mood}
-      style={{ width: size, height: size }} className={className}>
+      data-live={live ? "on" : "off"} style={{ width: size, height: size, ...rhythm }} className={`bot-face-live ${className ?? ""}`}>
       {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={FACE_SURFACE_LIGHT} /> : null}
-      {face.shapes.map((shape, index) => {
+      {rest.map((shape, index) => {
         const Tag = shape.tag;
-        const isEye = shape.tag === "circle" && shape.attrs.r === "3.5";
-        const attrs = isEye && (dx !== 0 || dy !== 0)
-          ? { ...shape.attrs, cx: String(Number(shape.attrs.cx) + dx), cy: String(Number(shape.attrs.cy) + dy) }
-          : shape.attrs;
-        return <Tag key={`${shape.tag}-${index}`} {...(attrs as unknown as Record<string, string>)} />;
+        return <Tag key={`${shape.tag}-${index}`} {...(shape.attrs as unknown as Record<string, string>)} />;
       })}
-      {mood === "idle" ? null : <MoodEyes mood={mood} />}
+      <g className="bot-face-eyes">
+        {eyes.map((shape, index) => (
+          <circle key={`eye-${index}`} {...(shape.attrs as unknown as Record<string, string>)}
+            {...((dx !== 0 || dy !== 0) ? { cx: String(Number(shape.attrs.cx) + dx), cy: String(Number(shape.attrs.cy) + dy) } : {})} />
+        ))}
+        {mood === "idle" ? null : <MoodEyes mood={mood} />}
+      </g>
     </svg>
   );
+}
+
+/** two intervals that belong to one bot: a blink every few seconds, a breath every several */
+function rhythmFor(seed: string): { "--blink": string; "--breath": string } {
+  let hash = 0;
+  for (const char of seed) hash = (hash * 31 + char.codePointAt(0)!) % 1_000_003;
+  const blink = 3.4 + (hash % 41) / 10;        // 3.4s to 7.4s
+  const breath = 6.2 + ((hash >> 3) % 29) / 10; // 6.2s to 9.0s
+  return { "--blink": `${blink.toFixed(1)}s`, "--breath": `${breath.toFixed(1)}s` };
 }
 
 function MoodEyes({ mood }: { mood: Exclude<FaceMood, "idle"> }) {
