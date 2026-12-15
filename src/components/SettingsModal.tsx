@@ -4,6 +4,7 @@ import { useStore, type AppSettingsSection } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { trailNavigation } from "@/lib/trail";
 import { cn } from "@/lib/cn";
+import { OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { scrollWithin } from "@/lib/scroll-within";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { REDUCED, SHEET_EXIT, sheetLeave, WIPE } from "@/lib/motion-presets";
@@ -125,7 +126,9 @@ export function SettingsModal() {
   const offered: Record<AppSettingsSection, boolean> = {
     general: true, appearance: true, texting: true, companion: true, remote: true, computer: true, logins: true, updates: true,
     advanced: true, apps: true, looks: true, bots: true, data: true, builder: true, about: true, engines: true, connections: true,
-    skills: true, usage: true, backups: true, import: true, experimental: true, voice: true, transfer: vpsLinkAvailable(),
+    skills: true, usage: true, backups: true, import: true, experimental: true, voice: true,
+    // nothing to transfer while the cloud is a machine of his own rather than a service to move between
+    transfer: !OWN_CLOUD_ONLY && vpsLinkAvailable(),
     artifacts: artifactsEnabled(state.config) && (Boolean(window.duskDesktop) || phoneApp()),
     desktopWorkspaces: Boolean(window.duskDesktop?.environments),
     organization: Boolean(window.duskDesktop?.organization),

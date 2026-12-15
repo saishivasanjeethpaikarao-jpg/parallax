@@ -1,3 +1,9 @@
+/** The paid cloud surfaces are off in this fork. The cloud here is a machine the owner runs himself, so there is
+ * nothing to buy, no plan to upgrade, no usage to meter and nothing to transfer between vendors. Nothing is
+ * deleted: the code behind these surfaces is kept for the day a machine of his own is connected, and turning them
+ * back on is this one line. */
+export const OWN_CLOUD_ONLY = true;
+
 import type { CloudAccountState, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import type { CloudOffer, CloudOfferPlan, CloudPlanAllowances, CloudSetupStep, CloudTrial, CloudTrialState } from "../../electron/cloud-home.mjs";
 import { planTeam, teamPlan } from "../../electron/cloud-team-plan.mjs";
