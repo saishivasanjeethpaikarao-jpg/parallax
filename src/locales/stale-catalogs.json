@@ -5,6 +5,8 @@
     "de": [
       "accountGate.title",
       "agentcard.notice",
+      "appUpdate.failed",
+      "appUpdate.failedHint",
       "botAccess.browser.windowsUnavailable",
       "call.voice.micBlocked",
       "cloudBuy.signIn.signupClosedNote",
@@ -45,6 +47,7 @@
       "mobile.entry.bodyStore",
       "mobile.entry.cameraBody",
       "mobile.entry.codeBody",
+      "mobile.entry.download",
       "mobile.entry.noApp",
       "mobile.entry.offerBody",
       "mobile.entry.offerBodyStore",
@@ -143,6 +146,8 @@
     "es": [
       "accountGate.title",
       "agentcard.notice",
+      "appUpdate.failed",
+      "appUpdate.failedHint",
       "botAccess.browser.windowsUnavailable",
       "call.voice.micBlocked",
       "cloudBuy.signIn.signupClosedNote",
@@ -183,6 +188,7 @@
       "mobile.entry.bodyStore",
       "mobile.entry.cameraBody",
       "mobile.entry.codeBody",
+      "mobile.entry.download",
       "mobile.entry.noApp",
       "mobile.entry.offerBody",
       "mobile.entry.offerBodyStore",
