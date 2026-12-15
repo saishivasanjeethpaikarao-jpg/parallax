@@ -22,7 +22,7 @@ function nodes(value: ReactNode): Node[] { if (!isValidElement(value)) return []
 function render(props?: { linkRequest?: number; cloudHome?: boolean; teamHome?: { name: string; cloudPage?: string }; onConnectPhone?: () => void; onAddCloud?: () => void; onSignIn?: () => void }) { f.index = 0; f.effects = []; let tree: ReactNode; function Capture() { tree = CloudAccountSettings(props); return tree; }
   const html = renderToStaticMarkup(createElement(Capture)); return { html, nodes: nodes(tree) }; }
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
-const click = (label: string) => { const button = render().nodes.find(node => node.type === "button" && node.props.children === label); expect(button).toBeTruthy(); button!.props.onClick!(); };
+const click = (label: string, props: Record<string, unknown> = {}) => { const button = render(props).nodes.find(node => node.type === "button" && node.props.children === label); expect(button, label).toBeTruthy(); button!.props.onClick!(); };
 let bridge: CloudAccountBridge, push: (state: CloudAccountState) => void;
 const free: CloudAccountState = { status: "connected", account: { id: "fixture", email: "person@example.test" }, entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 0 } };
 beforeEach(() => {
@@ -38,16 +38,25 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); setLocale("en"); });
 async function ready(state: CloudAccountState = { status: "signed-out" }) { vi.mocked(bridge.state).mockResolvedValueOnce(state); render(); const cleanup = f.effects[0](); await flush(); return cleanup; }
-it("loads optional account state without enrollment/network and delegates sign-in without arguments", async () => {
+it("loads optional account state without enrollment/network, and says plainly that nothing is connected", async () => {
+  const onAddCloud = vi.fn();
   await ready(); expect(bridge.begin).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
-  expect(render().html).not.toContain("Free local use"); expect(render().html).not.toContain("separate from organization sign-in");
-  click("Sign in to your cloud plan"); await flush(); expect(bridge.begin).toHaveBeenCalledExactlyOnceWith();
+  const html = render({ onAddCloud }).html;
+  expect(html).toContain("data-cloud-not-connected");
+  expect(html).toContain(">Not connected<");
+  expect(html).toContain("Nothing is connected yet. Add a cloud to use a machine of your own.");
+  none(html, ["Sign in to your cloud plan", "Free local use", "separate from organization sign-in", "No plan yet", "Start free trial"]);
+  click("Add a cloud", { onAddCloud }); await flush();
+  expect(onAddCloud).toHaveBeenCalledOnce(); expect(bridge.begin).not.toHaveBeenCalled();
 });
-it("signed out, sign in continues in the browser for its context (the account context redirect), never Settings", async () => {
+it("signed out, nothing opens a browser sign-in: the connect action is the way in", async () => {
   vi.stubGlobal("window", { duskDesktop: { cloudAccount: { ...bridge, continueInBrowser: vi.fn() } } });
   await ready(); signIn.open.mockClear();
-  click("Sign in to your cloud plan"); await flush();
-  expect(signIn.open).toHaveBeenCalledTimes(1); expect(bridge.begin).not.toHaveBeenCalled();
+  const onAddCloud = vi.fn();
+  render({ onAddCloud });
+  expect(render({ onAddCloud }).nodes.find(node => node.type === "button" && node.props.children === "Sign in to your cloud plan")).toBeUndefined();
+  click("Add a cloud", { onAddCloud }); await flush();
+  expect(signIn.open).not.toHaveBeenCalled(); expect(bridge.begin).not.toHaveBeenCalled(); expect(onAddCloud).toHaveBeenCalledOnce();
 });
 it("a free account starts in the Add a Cloud dialog, but only a verified native update displays Pro; unavailable/revoked states remove it", async () => {
   const onAddCloud = vi.fn();
@@ -76,7 +85,7 @@ it("sign-out requires confirmation and preserves local and organization wording"
   ask().onCancel(); expect(ask().open).toBe(false); expect(bridge.signOut).not.toHaveBeenCalled();
   // asked once: the dialog's own confirm signs out, with no second step on the page
   click("Sign out of dusk cloud"); ask().onConfirm(); await flush(); expect(bridge.signOut).toHaveBeenCalledExactlyOnceWith();
-  expect(render().html).toContain("Sign in to your cloud plan"); expect(fetch).not.toHaveBeenCalled();
+  expect(render().html).toContain(">Not connected<"); expect(render().html).not.toContain("Sign in to your cloud plan"); expect(fetch).not.toHaveBeenCalled();
 });
 it("never accesses account bridge from remote companion pages", async () => {
   vi.stubGlobal("window", { duskDesktop: { cloudAccount: bridge, remoteClient: { active: true } } }); render(); f.effects[0](); await flush();
@@ -183,7 +192,8 @@ it("shows the sign-in code plainly, with how long it works", async () => {
   all(html, ["Check that your browser shows this code:", "ABCDE-FGHJK", "The code works until"]);
   expect(html).not.toContain("<details"); expect(html).not.toContain("Security details");
   push({ status: "signed-out", message: "enrollment-expired" });
-  all(render().html, ["The sign-in code expired. Choose sign in to your cloud plan to get a new one.", ">Sign in to your cloud plan<"]);
+  all(render().html, ["The sign-in code expired. Choose sign in to your cloud plan to get a new one.", ">Not connected<"]);
+  expect(render().html).not.toContain(">Sign in to your cloud plan<");
 });
 it("while a saved sign-in is read, nothing is offered and the Cloud link waits", async () => {
   await ready({ status: "signed-out", message: "restoring" });
@@ -197,7 +207,8 @@ it("a saved sign-in that could not be read was removed: one line says so, and Si
   const html = render().html;
   expect(html).toContain("cloud sign-in couldn&#x27;t be read, so it was removed. Sign in again.");
   none(html, ["could not be completed", "Unlock your system keychain"]);
-  expect(button("Sign in to your cloud plan")).toBeTruthy();
+  expect(html).toContain(">Not connected<"); expect(render({ onAddCloud: vi.fn() }).nodes.find(node => node.type === "button" && node.props.children === "Add a cloud")).toBeTruthy();
+  expect(button("Sign in to your cloud plan")).toBeUndefined();
   none(render({ onAddCloud: vi.fn() }).html, BUY);
 });
 it("a saved sign-in that can't be read right now says the app tries again by itself, and asks for no sign-out", async () => {
@@ -380,7 +391,8 @@ it("only shows the status of a Cloud that is not Ready, and a later sign-out sta
     expect(render().html).toContain(`data-cloud-home="${machine.status}"`);
   }
   push({ status: "signed-out" }); linked(); await flush();
-  expect(render().html).toContain("Sign in to your cloud plan");
+  expect(render().html).toContain(">Not connected<");
+  expect(render().html).not.toContain("Sign in to your cloud plan");
   expect(bridge.connectHome).not.toHaveBeenCalled();
   expect(bridge.begin).not.toHaveBeenCalled();
 });
@@ -550,12 +562,12 @@ it("on My Cloud, Settings shows the trial, and its button names the trial's next
   plan.state.mockResolvedValueOnce({ status: "paid", tier: "pro" }); f.values = []; view(); f.effects[0](); await flush();
   all(view().html, ["Pro active · verified by dusk cloud", "Manage in your browser"]); none(view().html, ["free trial", "Claude credit"]);
 });
-it("Sign in is the sheet's email code when Settings hands it over; the staging Admin is marked plainly", async () => {
+it("offers no sign-in hand-off at all, and the staging Admin is still marked plainly", async () => {
   const onSignIn = vi.fn();
   await ready();
-  render({ onSignIn }).nodes.find(node => node.type === "button" && node.props.children === "Sign in to your cloud plan")!.props.onClick!();
-  await flush();
-  expect(onSignIn).toHaveBeenCalledOnce(); expect(bridge.begin).not.toHaveBeenCalled();
+  render({ onSignIn });
+  expect(render({ onSignIn }).nodes.find(node => node.type === "button" && node.props.children === "Sign in to your cloud plan")).toBeUndefined();
+  expect(onSignIn).not.toHaveBeenCalled(); expect(bridge.begin).not.toHaveBeenCalled();
   expect(render().html).not.toContain("data-cloud-staging");
   push({ ...free, staging: true });
   const staging = render().html;

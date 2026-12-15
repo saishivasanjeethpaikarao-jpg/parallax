@@ -76,5 +76,7 @@ shows the machine as unreachable rather than hanging on a spinner.
   real limits; upgrade buttons, plan rows, prices and the confirm dialog are gone, and the corner card that existed
   to nudge an upgrade no longer renders. The bot limit popup keeps its message and loses its upgrade: "This computer
   is at its {count}-bot limit", with one "Got it".
-- The account copy is next: "not connected yet" with the connect action where their sign-in is today, and the plan
-  vocabulary still in the card and pane titles goes with it.
+- The account copy is in: the card is "Your cloud", a signed-out card shows a grey "Not connected" pill and
+  "Nothing is connected yet. Add a cloud to use a machine of your own.", and Add a cloud is the way in. No sign-in
+  link, no trial, no price. The plan vocabulary deeper in the card (verified-by lines, trial lines, Manage
+  subscription) and the meter titles still say "plan"; that is the connected-state step.

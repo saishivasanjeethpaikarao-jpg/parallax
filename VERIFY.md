@@ -384,3 +384,13 @@ Found by walking the suite, all present before this work and confirmed by stashi
 2. The header pill test compared the whole pill markup between a working and an idle bot. The bot's own face is meant to differ (it draws the working mood), so the test was stale: it now compares the pill with the face drawing set aside and asserts the face shows `working` while the bot works. The claim the test makes — no working dots, one width, a screen-reader status — is unchanged.
 3. `ServerPairingCard`'s chat-only explanation renders "run `Parallax pair`"; the test still asked for the old product's command. The copy is right, the test was stale.
 4. `TaskPicker`'s case-insensitive test queried the old product name against a fixture titled "Parallax Update", so it could never match. The filter was right; the test was stale.
+
+## The account screen says what is true: nothing is connected yet
+
+The Cloud account card is titled "Your cloud" now, not "dusk cloud". Signed out, it shows a grey "Not connected" pill and the line "Nothing is connected yet. Add a cloud to use a machine of your own.", with the Add a cloud action as the way in. There is no "Sign in to your cloud plan", no trial, no price and no plan name in that state.
+
+Seven tests that drove the paid sign-in from that screen were rewritten to the new shape: the screen says nothing is connected, pressing Add a cloud opens the connect sheet, no browser sign-in is started from Settings, and after a sign-out the card reads "Not connected" rather than offering a sign-in. None deleted or skipped. 55 tests in `CloudAccountSettings` pass, and 67 in the settings modal and its panes.
+
+Two English strings changed (the card title and the two new "Not connected" lines), so the stale list grew to 777; the locale check passes.
+
+Not done yet: the plan vocabulary deeper inside the card — "Pro active · verified by dusk cloud", the trial lines and the Manage subscription row — and the meter titles that still say "plan". Those belong with the connected-state work, and I have not touched them.

@@ -271,11 +271,15 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
       {account?.staging && <StagingMark className="mb-3" />}
       {(!account || view.kind === "unknown") && <p role="status" className="text-[13px] text-ink-secondary">{t("cloudAccount.loading")}</p>}
       {message && <p role="status" className="mb-3 text-[13px] text-ink-secondary">{message}</p>}
-      {(view.kind === "signed-out" || view.kind === "removed") && <div className="flex flex-col items-start gap-3">
+      {(view.kind === "signed-out" || view.kind === "removed") && (OWN_CLOUD_ONLY ? <div data-cloud-not-connected="" className="flex flex-col items-start gap-3">
+        <span className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[12px] font-medium text-ink-secondary">{t("cloudAccount.notConnected")}</span>
+        <p className="text-[13px] leading-relaxed text-ink-secondary">{t("cloudAccount.notConnectedYet")}</p>
+        {addCloudButton}
+      </div> : <div className="flex flex-col items-start gap-3">
         {addCloudButton}
         <button type="button" disabled={busy} className={addCloudButton ? "text-[13px] font-medium text-accent-text underline underline-offset-2 hover:text-ink" : "ui-button"}
           onClick={() => onSignIn ? onSignIn() : browserSignIn() ? openSignIn() : void perform(() => bridge.begin())}>{t("cloudAccount.signIn")}</button>
-      </div>}
+      </div>)}
       {account?.status === "connecting" && <div className="flex flex-col items-start gap-3">
         <p role="status" className="text-[13px] text-ink-secondary">{t("cloudAccount.browser")}</p>
         {enrollment && <div data-cloud-code className="flex flex-col gap-1">
