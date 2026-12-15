@@ -83,7 +83,7 @@ export interface MailChat {
 }
 
 const EMAIL_ADDRESS = /^[^\s@<>()",;:]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
-const NO_MAIL_EDGE = "Email chat needs dusk bot's mail address service, which this server doesn't have.";
+const NO_MAIL_EDGE = "Email chat needs Parallax's mail address service, which this server doesn't have.";
 
 export class MessengerError extends Error {
   readonly status: number;
@@ -688,7 +688,7 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     if (action === "status") return ctx.json(ctx.res, 200, { text: describe(ctx.botId) });
     if (action === "send") return sendToOwner(ctx, platform, text);
     const refused = state.isMessengerThread(ctx.threadId)
-      ? "A conversation that came in from a chat app can't change the bot's chat apps. The owner does it in dusk bot."
+      ? "A conversation that came in from a chat app can't change the bot's chat apps. The owner does it in Parallax."
       : deps.toolRefusal?.(ctx.botId, ctx.threadId) ?? null;
     if (refused) return ctx.json(ctx.res, 403, { error: refused });
     if (!isMessengerPlatform(platform)) return ctx.json(ctx.res, 400, { error: "platform is telegram, discord, sms or email." });

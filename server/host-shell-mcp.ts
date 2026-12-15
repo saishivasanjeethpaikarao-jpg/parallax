@@ -46,7 +46,7 @@ export function hostShellTools(platform: NodeJS.Platform = process.platform) {
     {
       name: "run_command",
       description:
-        `Run a shell command on the person's own computer, the one dusk bot runs on, and get its exit code, stdout and stderr back as text. It starts in your working folder, so files you make there can be attached to the chat. Use it for all command-line work: listing or reading files, moving or renaming them, converting a file, running a script with python3 or node, git, curl. ${shell.how} For a long job raise timeout_seconds (default 60, at most 300), or start it in the background with its output in a file and read that file later.`,
+        `Run a shell command on the person's own computer, the one Parallax runs on, and get its exit code, stdout and stderr back as text. It starts in your working folder, so files you make there can be attached to the chat. Use it for all command-line work: listing or reading files, moving or renaming them, converting a file, running a script with python3 or node, git, curl. ${shell.how} For a long job raise timeout_seconds (default 60, at most 300), or start it in the background with its output in a file and read that file later.`,
       inputSchema: {
         type: "object",
         additionalProperties: false,
@@ -83,7 +83,7 @@ function clip(text: string, limit = OUTPUT_LIMIT): string {
   return text.length > limit ? `${text.slice(0, limit)}\n…(cut at ${limit} characters)` : text;
 }
 
-/** The environment a command sees: the server's, without dusk bot's own variables or the workspace's API keys. */
+/** The environment a command sees: the server's, without Parallax's own variables or the workspace's API keys. */
 export function commandEnvironment(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   const dropped = new Set<string>(WORKSPACE_CREDENTIAL_ENV.map((name) => name.toUpperCase()));

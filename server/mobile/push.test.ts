@@ -487,7 +487,7 @@ describe("push relay", () => {
     expect(await push.sendBadge!({ service: "apns", token: "abcdef0123456789", environment: "sandbox" }, 3)).toBe("sent");
     expect(await push.sendBadge!({ service: "apns", token: "abcdef0123456789" }, 0)).toBe("sent");
     const posts = current.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)));
-    expect(posts[0]).toEqual({ service: "apns", token: "abcdef0123456789", environment: "sandbox", message: { id: "badge", kind: "badge", botId: "badge", botName: "dusk bot", threadId: "badge", badge: 3 } });
+    expect(posts[0]).toEqual({ service: "apns", token: "abcdef0123456789", environment: "sandbox", message: { id: "badge", kind: "badge", botId: "badge", botName: "Parallax", threadId: "badge", badge: 3 } });
     expect(current.mock.calls.filter(([, init]) => init?.method !== "POST")).toHaveLength(1);
     expect(await push.sendBadge!({ service: "fcm", token: "abcdef0123456789" }, 1)).toBe("skipped");
   });

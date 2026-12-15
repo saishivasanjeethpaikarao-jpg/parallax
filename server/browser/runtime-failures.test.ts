@@ -57,7 +57,7 @@ function engine(options: ConstructorParameters<typeof BrowserRuntime>[0] = {}) {
 const said = (result: { content: Array<{ text?: string }> }) => result.content.map((part) => part.text ?? "").join("\n");
 
 describe("a plain wait", () => {
-  it("is waited out by dusk bot while the browser is still getting ready, without reaching the engine", async () => {
+  it("is waited out by Parallax while the browser is still getting ready, without reaching the engine", async () => {
     const launch = { ready: async () => { throw new Error("Getting the browser ready. Try again in a moment."); }, started: async () => {}, stopped: () => {} };
     const { call, calls } = engine({ launch });
     const started = Date.now();

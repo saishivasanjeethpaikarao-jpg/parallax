@@ -71,7 +71,7 @@ export function resolveAgentBrowserReleaseAsset(
 }
 
 /** agent-browser splits its launch args at every comma before 0.39.2 (vercel-labs/agent-browser#2141), which cuts a
- * user agent at "(KHTML,"; dusk bot's Windows build 0.36.0-omb.3 carries the fix. An unknown version counts as old. */
+ * user agent at "(KHTML,"; Parallax's Windows build 0.36.0-omb.3 carries the fix. An unknown version counts as old. */
 export function keepsLaunchArgCommas(version: string | null | undefined): boolean {
   const match = /^(\d+)\.(\d+)\.(\d+)(?:-omb\.(\d+))?/u.exec(version ?? "");
   if (!match) return false;

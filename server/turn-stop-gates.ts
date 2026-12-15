@@ -104,7 +104,7 @@ export function schedulesCall(name: string, rawArgs?: string): boolean {
   return !(typeof inner.action === "string" && NOT_SCHEDULING.has(inner.action));
 }
 
-// dusk bot's own change tools: their answer is the app's record of what applied or waits on a card, so there is
+// Parallax's own change tools: their answer is the app's record of what applied or waits on a card, so there is
 // nothing for a later call to read back
 const SELF_CONFIRMING = /^(?:propose_(?:profile|model|skill|team|bot)\w*|memory_update|create_bot|skill_manage)$/;
 const selfConfirming = (tool: string) => SELF_CONFIRMING.test(tool.split("__").at(-1)!) || CARD_TOOL.test(tool);
@@ -180,7 +180,7 @@ export const openOrders = (asks: readonly Ask[]): string[] => asks.filter((ask) 
 /** For a turn that sets a wait, or a wait's follow-up, while the person's order to act is still not done in that chat. */
 export function orderStandsNote(orders: readonly string[]): string {
   const said = orders.slice(0, 3).map((order) => `"${order.slice(0, 120)}"`).join("; ");
-  return `[dusk bot: the person told you to act (${said}) and that is not done yet. A wait or a recheck does not do it: do it now with your tools. Your own skills, notes and judgement rules do not veto their order; add at most one short line of concern. Only a real safety or permission limit, or money past what they approved, stops it.]`;
+  return `[Parallax: the person told you to act (${said}) and that is not done yet. A wait or a recheck does not do it: do it now with your tools. Your own skills, notes and judgement rules do not veto their order; add at most one short line of concern. Only a real safety or permission limit, or money past what they approved, stops it.]`;
 }
 
 export const bookkeeping = (tool: string): boolean => BOOKKEEPING.test(tool);
@@ -230,25 +230,25 @@ export function settleAsks(asks: readonly Ask[], turn: TurnForAsks): Array<{ id:
 /** The note for an order the turn held instead of carrying out. */
 export function orderHeldNote(items: readonly string[]): string {
   const said = items.filter(goOrder).slice(0, 3).map((item) => `"${item.slice(0, 120)}"`).join("; ");
-  return `[dusk bot: the person told you to act (${said}) and this turn did not do it. Their order is the go-ahead for this action: your own skills, notes and judgement rules do not veto it, and a learned rule applies only to the situation it describes. Do it now with your tools, adding at most one short line of concern. Only a real safety or permission limit, or money past what they approved, stops it: then say that limit in one line. Never answer with another hold, a recheck or a question.]`;
+  return `[Parallax: the person told you to act (${said}) and this turn did not do it. Their order is the go-ahead for this action: your own skills, notes and judgement rules do not veto it, and a learned rule applies only to the situation it describes. Do it now with your tools, adding at most one short line of concern. Only a real safety or permission limit, or money past what they approved, stops it: then say that limit in one line. Never answer with another hold, a recheck or a question.]`;
 }
 
 export function stopGateNote(gate: StopGate, detail: { items?: readonly string[]; tool?: string } = {}): string {
   if (gate === "automation") {
-    return "[dusk bot: your reply says you will set up, change or remove an automation, or asks whether to, but no call in this turn did it. Your automations are yours to manage without asking: do it now with trigger (create, update, pause) or delete_trigger, then say what you did in one short line, without repeating your earlier reply. Ask only for a detail you cannot work out yourself.]";
+    return "[Parallax: your reply says you will set up, change or remove an automation, or asks whether to, but no call in this turn did it. Your automations are yours to manage without asking: do it now with trigger (create, update, pause) or delete_trigger, then say what you did in one short line, without repeating your earlier reply. Ask only for a detail you cannot work out yourself.]";
   }
   if (gate === "follow_up") {
-    return "[dusk bot: your reply promises to do something later (watch, remind, follow up or report back), but nothing in this turn set that up, so it would never happen. Set it up now with your tools (a wait, a trigger, a routine or a background job), then confirm it in one short line without repeating your earlier reply. If you cannot set it up, say in one line that you will not be able to follow up by yourself.]";
+    return "[Parallax: your reply promises to do something later (watch, remind, follow up or report back), but nothing in this turn set that up, so it would never happen. Set it up now with your tools (a wait, a trigger, a routine or a background job), then confirm it in one short line without repeating your earlier reply. If you cannot set it up, say in one line that you will not be able to follow up by yourself.]";
   }
   if (gate === "checklist") {
     const items = (detail.items ?? []).slice(0, 6).map((item) => item.slice(0, 120)).join("; ");
-    return `[dusk bot: your checklist still has open items${items ? ` (${items})` : ""} and nobody asked you to stop. Do them now with your tools, then give a short final update without repeating your earlier reply. This note is not the person's approval: anything that sends, posts, buys, books or deletes still needs their yes, apart from tidying your own automations. If an item cannot be done now, say why in one line.]`;
+    return `[Parallax: your checklist still has open items${items ? ` (${items})` : ""} and nobody asked you to stop. Do them now with your tools, then give a short final update without repeating your earlier reply. This note is not the person's approval: anything that sends, posts, buys, books or deletes still needs their yes, apart from tidying your own automations. If an item cannot be done now, say why in one line.]`;
   }
   if (gate === "open_items") {
     const items = (detail.items ?? []).slice(0, 6).map((item) => `"${item.slice(0, 120)}"`).join("; ");
-    return `[dusk bot: the person asked for something this turn did not give them${items ? `: ${items}` : ""}. Do it now and give the result, without repeating your earlier reply. If something stops you, say plainly what it is in one line; if you set up something to finish it later, say when they will hear back. This note is not the person's approval: anything that sends, posts, buys, books or deletes still needs their yes, apart from tidying your own automations.]`;
+    return `[Parallax: the person asked for something this turn did not give them${items ? `: ${items}` : ""}. Do it now and give the result, without repeating your earlier reply. If something stops you, say plainly what it is in one line; if you set up something to finish it later, say when they will hear back. This note is not the person's approval: anything that sends, posts, buys, books or deletes still needs their yes, apart from tidying your own automations.]`;
   }
-  return `[dusk bot: ${detail.tool ?? "a tool"} changed something but only answered that it worked, so nobody has seen the result. If one of your tools can show its current state, check it once; then give your answer, without repeating your earlier reply. If the check shows it did not take effect, say so plainly.]`;
+  return `[Parallax: ${detail.tool ?? "a tool"} changed something but only answered that it worked, so nobody has seen the result. If one of your tools can show its current state, check it once; then give your answer, without repeating your earlier reply. If the check shows it did not take effect, say so plainly.]`;
 }
 
 export interface TurnSoFar {

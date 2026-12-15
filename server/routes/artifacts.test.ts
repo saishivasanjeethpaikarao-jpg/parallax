@@ -56,7 +56,7 @@ describe("artifact tools", () => {
   it("asks the person to sign in when this app has no dusk account, and writes nothing", async () => {
     const f = setup();
     const out = await f.call(doc);
-    expect(out).toEqual({ status: 401, body: { error: "Making an artifact needs a dusk bot account. Sign in to dusk bot in the app's Settings, then ask again." } });
+    expect(out).toEqual({ status: 401, body: { error: "Making an artifact needs a Parallax account. Sign in to Parallax in the app's Settings, then ask again." } });
     expect(f.service.requests).toEqual([]);
   });
 

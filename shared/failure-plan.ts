@@ -1,9 +1,9 @@
-// what a failed reply turns into for a person: what dusk bot tries by itself first, then one sentence and one button.
+// what a failed reply turns into for a person: what Parallax tries by itself first, then one sentence and one button.
 // the desktop words these in the reader's language; `line` is the English a phone shows.
 import { failedTurnCause, type FailedReplyReason, type FailedTurnTool } from "./failed-turn.ts";
 
 /** Every way a reply can be lost, as the apps tell them apart: the server's reasons, plus what a client reads from the
- * row itself (`place`: the bot's computer or browser could not be used; `blocker`: dusk bot stopped a browser run that
+ * row itself (`place`: the bot's computer or browser could not be used; `blocker`: Parallax stopped a browser run that
  * kept failing; `no_answer`: the AI never replied; `other`: none of these). */
 export type FailureKind = FailedReplyReason | "claude_update" | "place" | "restart_interrupted" | "no_answer" | "blocker" | "other";
 
@@ -45,7 +45,7 @@ export function errorKind(kind: FailureKind | undefined): ErrorKind {
   return (kind && ERROR_KIND_OF[kind]) || "other";
 }
 
-/** What dusk bot does on its own before a card is shown: `retry`, the same AI again after a short wait; `backup`, the
+/** What Parallax does on its own before a card is shown: `retry`, the same AI again after a short wait; `backup`, the
  * next backup AI for the bot; `wait`, the turn holds until the AI's limit resets and carries on. */
 export type FailureHeal = "retry" | "backup" | "wait";
 
@@ -95,7 +95,7 @@ export const FAILURE_PLANS: Readonly<Record<ErrorKind, FailurePlan>> = {
   no_ai: { heal: [], action: "connect_ai", after: "retry", line: "The free backup is busy. Connect an AI you already use to keep chatting." },
   computer: { heal: [], action: "place", instead: "retry", line: "Your bot couldn't use its computer. Try again in a minute." },
   repeating: { heal: [], action: "take_over", line: "Your bot stopped so it doesn't keep repeating the same step." },
-  interrupted: { heal: [], action: "retry", line: "dusk bot restarted while this was running. Some steps may already be done." },
+  interrupted: { heal: [], action: "retry", line: "Parallax restarted while this was running. Some steps may already be done." },
   refused: { heal: [], action: "switch_ai", line: "Your AI's provider refused this request under its usage policies. Ask in another way, or switch this bot to another AI." },
   other: { heal: [], action: "retry", instead: "switch_ai", line: "Your bot couldn't finish this reply. Try again." },
 };
@@ -105,7 +105,7 @@ export function failurePlan(kind: FailureKind | undefined): FailurePlan {
 }
 
 // the runtime's own words for a turn a restart cut (server/runtime/tree.ts CUT_TWICE, INTERRUPTED_OUTWARD)
-const RESTART_CUT = /^(?:turn )?Interrupted by (?:another |an? )?dusk bot restart\b|^turn interrupted: dusk bot restarted\b/i;
+const RESTART_CUT = /^(?:turn )?Interrupted by (?:another |an? )?Parallax restart\b|^turn interrupted: Parallax restarted\b/i;
 const SIGNED_OUT_WORDS = /not logged in|logged out|\/login|not signed in|sign in again|authentication required|unauthori[sz]ed|invalid api key|\b401\b/i;
 const USAGE_WORDS = /usage limit|limit reached|hit your [\w' -]{0,30}limit/i;
 const SESSION_LOST_WORDS = /\bNo conversation found with session ID\b/i;
@@ -116,7 +116,7 @@ const RATE_WORDS = /\b429\b|rate.?limit|too many requests/i;
 const BUSY_WORDS = /overloaded|\b529\b|\b503\b|capacity|service unavailable/i;
 const SLOW_WORDS = /timeout|timed out|ETIMEDOUT/i;
 
-// dusk bot's own refusals, each with the one thing that fixes it
+// Parallax's own refusals, each with the one thing that fixes it
 const KEY_WORDS = /\brejected this key\b|\binvalid_api_key\b|\b(?:invalid|incorrect|revoked|expired|disabled)[ _-]?api[ _-]?key\b|\bapi[ _-]?key (?:is |was |has been )?(?:invalid|incorrect|revoked|expired|not valid)\b/i;
 const LOGIN_WORDS = /\/login\b|sign in again|not logged in/i;
 const PLAN_WORDS = /\bplan includes \d+\b|\bhas no room for another\b|\bWeekly limit reached\b/i;
@@ -125,7 +125,7 @@ const FOLDER_WORDS = /\b(?:bot|room)'s folder .+ was moved or deleted\b|working 
 const MODEL_GONE_WORDS = /'s model is unavailable\b|\bis unavailable: pick another model\b|\ballows only company models\b|\bdoes not allow the .+ engine\b|\bChatGPT account can't use this model\b|\bisn't available on your ChatGPT plan\b/i;
 const NO_AI_WORDS = /\bConnect an AI first\b|\bno AI is connected yet\b|\bneeds to connect an AI\b/i;
 
-/** What one of dusk bot's own refusals, or an engine's words for a bad key, says stopped a reply; undefined for any other
+/** What one of Parallax's own refusals, or an engine's words for a bad key, says stopped a reply; undefined for any other
  * words. The server's classifier reads these first, so each gets the button that fixes it. */
 export function plainCauseReason(cause: string): FailedReplyReason | undefined {
   if (KEY_WORDS.test(cause) && !LOGIN_WORDS.test(cause)) return "key_rejected";

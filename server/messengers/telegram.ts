@@ -1,4 +1,4 @@
-// Telegram Bot API (https://core.telegram.org/bots/api, Bot API 9.x). One bot token per dusk bot. Updates arrive by
+// Telegram Bot API (https://core.telegram.org/bots/api, Bot API 9.x). One bot token per Parallax. Updates arrive by
 // long polling (getUpdates) where this process stays up, or by webhook through the public address on a Cloud home,
 // whose edge wakes a sleeping home and queues the update for it. Telegram allows one of the two at a time per token.
 import { timingSafeEqual } from "node:crypto";

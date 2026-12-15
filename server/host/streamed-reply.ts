@@ -12,7 +12,7 @@ export interface StreamedReplyDeps {
   directPassAllowed(threadId: string): boolean;
 }
 
-export const OWED_REPLY_NOTE = "[dusk bot: you answered \"(pass)\", so the person saw nothing, but their last message asks for something. \"(pass)\" is only for a closing thanks or ok. Answer their last message now.]";
+export const OWED_REPLY_NOTE = "[Parallax: you answered \"(pass)\", so the person saw nothing, but their last message asks for something. \"(pass)\" is only for a closing thanks or ok. Answer their last message now.]";
 
 const TURN_OUTPUT: ReadonlySet<Message["kind"]> = new Set(["text", "widget", "app", "options", "screen"]);
 

@@ -169,7 +169,7 @@ export async function startAfterWindowsInstall({ screen, Notification, ...option
   });
   if (result.action === "quit") {
     if (Notification?.isSupported()) {
-      new Notification({ title: "Updating dusk bot", body: `Finishing the update to ${result.version}. dusk bot will open once it's ready.` }).show();
+      new Notification({ title: "Updating Parallax", body: `Finishing the update to ${result.version}. Parallax will open once it's ready.` }).show();
     }
     return false;
   }

@@ -1,5 +1,5 @@
 // "Your Mac": what a linked server's bot asks this Mac to do (shared/mac-control.ts MacJob), run here as the person who
-// is signed in, with every action appended to ~/Library/Logs/Dusk Bot/mac-control.log (never file contents).
+// is signed in, with every action appended to ~/Library/Logs/Parallax/mac-control.log (never file contents).
 import { execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createWriteStream, promises as fsp } from "node:fs";
@@ -22,7 +22,7 @@ export const servesMacJobs = (platform = process.platform) => platform === "darw
 export function macLogFile(home = homedir(), env = process.env) {
   // a dev or test run: its own logs folder (dev-log-dir.mjs), never the installed app's
   if (env.DUSK_LOG_DIR) return path.join(env.DUSK_LOG_DIR, "mac-control.log");
-  return path.join(home, "Library", "Logs", "Dusk Bot", "mac-control.log");
+  return path.join(home, "Library", "Logs", "Parallax", "mac-control.log");
 }
 
 /** `~`, `~/x` and relative paths start at the home folder */
@@ -244,7 +244,7 @@ export function createMacExecutor(options = {}) {
       const file = path.join(tmpdir(), `dusk-mac-${randomBytes(6).toString("hex")}.jpg`);
       try {
         try { await run("/usr/sbin/screencapture", ["-x", "-t", "jpg", file]); }
-        catch { throw new Error("macOS did not allow a screenshot: allow Dusk Bot under System Settings > Privacy & Security > Screen Recording"); }
+        catch { throw new Error("macOS did not allow a screenshot: allow Parallax under System Settings > Privacy & Security > Screen Recording"); }
         await run("/usr/bin/sips", ["-Z", "1600", file]).catch(() => {});
         return { text: "screenshot of the main screen", image: { data: (await fsp.readFile(file)).toString("base64"), mimeType: "image/jpeg" } };
       } finally { await fsp.rm(file, { force: true }); }
@@ -269,7 +269,7 @@ export function createMacExecutor(options = {}) {
         outcome = { ok: true, result: { text: `saved ${size} bytes to ${file}` } };
       } else {
         const tool = tools[job.tool];
-        if (!tool) throw new Error(`this Mac app does not know ${job.tool}; update dusk bot on the Mac`);
+        if (!tool) throw new Error(`this Mac app does not know ${job.tool}; update Parallax on the Mac`);
         outcome = { ok: true, result: await tool(job.arguments ?? {}, { signal }) };
       }
     } catch (error) {

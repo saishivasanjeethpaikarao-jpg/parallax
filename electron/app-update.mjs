@@ -26,7 +26,9 @@ export const sumsUrl = (version) => `https://dusk.bot/releases/${version}/SHA256
 export const zipUrl = (version, name) => `https://github.com/DuskBotAI/duskbot-releases/releases/download/v${version}/${name}`;
 /** where a signed latest.json can come from: dusk.bot, and the downloads repo's latest release
  * (scripts/publish-downloads.sh uploads the same signed file there). the newer one a pinned key signed is used */
-export const MANIFEST_SOURCES = Object.freeze([DESKTOP_MANIFEST_URL, "https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/latest.json"]);
+// Parallax has no release channel of its own yet. An empty list means the app checks nothing: it must never pull
+// the upstream fork's build over this one, and a placeholder would be a lie to the person waiting for an update.
+export const MANIFEST_SOURCES = Object.freeze([]);
 /** where a release's SHA256SUMS can come from; either copy must hash to the signed manifest's sha256 */
 export const sumsSources = (version) => [sumsUrl(version), zipUrl(version, "SHA256SUMS")];
 /** a lookup tries every source once per round, waiting this long before each next round */
@@ -46,7 +48,7 @@ const CHECK_EVERY_MS = 30 * 60_000;
 /** each check lands somewhere in this much more, so every app does not ask dusk.bot in the same minute */
 const JITTER_MS = 10 * 60_000;
 /** the signed update policy (shared/update-guard.ts), first answer that verifies wins: the account service, then dusk.bot's copy */
-export const POLICY_SOURCES = Object.freeze(["https://dusk.bot/v1/updates/policy", "https://dusk.bot/releases/update-policy.json"]);
+export const POLICY_SOURCES = Object.freeze([]);
 const SEMVER = /^\d+\.\d+\.\d+$/;
 
 /** `{ serial, floor, blocked, paused, rollout }` from a `{ body, signature }` policy a pinned key signed, or null */
@@ -420,6 +422,7 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
   /** the newer signed release from `urls`, fetched together. a source that fails or does not verify is skipped when
    * another verifies; when none verifies, the rounds and the thrown failure are the same as firstOf */
   async function newestRelease(urls, limit) {
+    if (!urls.length) return null;
     for (let round = 0; ; round += 1) {
       const outcomes = await Promise.all(urls.map(async (url) => {
         try { return { release: signedRelease(await textFrom(url, limit)) }; } catch (error) { return { error }; }
@@ -446,7 +449,7 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
   /** the newest signed release when it is newer than this app: `{ version, sums }` (the verified SHA256SUMS text) */
   async function lookup() {
     const release = await newestRelease(MANIFEST_SOURCES, 64 * 1024);
-    if (!newer(release.version, current)) return null;
+    if (!release || !newer(release.version, current)) return null;
     const sums = await firstOf(sumsSources(release.version), 64 * 1024, matchingSums(release));
     return { version: release.version, sums };
   }

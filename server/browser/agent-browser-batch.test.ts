@@ -8,7 +8,7 @@ import { BrowserRuntime, type BrowserSpawnSpec } from "../browser-runtime.ts";
 import { planAgentBrowserBatch, stepAction } from "./agent-browser-batch.ts";
 
 const selector = { type: "string", description: "Element @ref from snapshot, or a CSS selector." };
-/** agent-browser 0.37.0's schemas for the tools these tests use, as dusk bot lists them. */
+/** agent-browser 0.37.0's schemas for the tools these tests use, as Parallax lists them. */
 const TOOLS = [
   { name: "agent_browser_open", inputSchema: { type: "object", properties: { url: { type: "string" } } } },
   { name: "agent_browser_click", inputSchema: { type: "object", properties: { newTab: { type: "boolean", default: false }, selector }, required: ["selector"] } },

@@ -630,7 +630,7 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
   }
   const label = `the ${when === "webhook" ? "webhook" : "schedule"} trigger “${String(fields.name)}”`;
   if (when === "schedule") {
-    // a routine that runs after others still checks once a day, so a report missed while dusk bot was off is caught
+    // a routine that runs after others still checks once a day, so a report missed while Parallax was off is caught
     if (!fields.schedule && jsonRecord(fields.chain) && Array.isArray(fields.chain.after)) fields.schedule = normalizeScheduleInput({ schedule: { type: "interval", every_minutes: 1_440 } }).schedule;
     if (!fields.schedule) return { text: "A schedule trigger needs schedule.", isError: true };
     if (fields.eventTypes) return { text: "webhook_event_types applies only to when=webhook.", isError: true };

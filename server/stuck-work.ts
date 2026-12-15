@@ -12,7 +12,7 @@ const HEAL_FILE = "stuck-work-heal.json";
 /** Past the server's longest own stall limit: a tool running, a computer waited on. */
 const STALL_MARGIN_MS = 30 * 60_000;
 /** The message a routine run cut by this restart keeps: it is not started again, since its work may have gone out. */
-export const STUCK_RUN_FAILED = "dusk bot stopped this run after it made no progress for hours";
+export const STUCK_RUN_FAILED = "Parallax stopped this run after it made no progress for hours";
 
 /** The stuck limit for this server: CLOUD_STUCK_WORK_MS, or longer than its own stall limits when those were raised. */
 export function stuckWorkLimitMs(toolStallMs: number, computerWaitMs: number): number {

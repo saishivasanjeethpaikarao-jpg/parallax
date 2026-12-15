@@ -301,7 +301,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     return { session, spec: chromeEngine.spec(session, profileKey(botId + suffix, session, { guest: profile === "guest", partitionId: target ? target.partitionId + suffix : null })) };
   }
   /** The kept browser profile x_search may read X through for this bot (server/x-providers/session.ts), on either engine:
-   * dusk bot's own Chrome, or agent-browser's Chrome reached over its DevTools socket. Never a temporary browser, the
+   * Parallax's own Chrome, or agent-browser's Chrome reached over its DevTools socket. Never a temporary browser, the
    * person's own Chrome or a bot's own box. */
   const xAgentBrowsers = new Map<string, BrowserSitesTarget>();
   async function xSessionTarget(botId: string, threadId?: string): Promise<XSessionTarget | null> {
@@ -480,7 +480,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     return Promise.resolve(true);
   }
   /**
-   * The agent-browser whose saved sessions a deletion erases: the one dusk bot installed, or on a Cloud home the
+   * The agent-browser whose saved sessions a deletion erases: the one Parallax installed, or on a Cloud home the
    * image's own. Another one on PATH may be a wrapper whose failing close would hold the cleanup journal forever, so
    * it only closes the running browser.
    */
@@ -509,7 +509,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
         return true;
       }
       const ok = await clearBrowserSessionState(engine.binaryPath, name, { encryptionKey: browserEngineEncryptionKey() });
-      if (!ok) console.warn(`browser cleanup: could not clear saved state for session ${name}; restart dusk bot to retry this profile's cleanup. Do not use state clear --all: it erases other profiles too.`);
+      if (!ok) console.warn(`browser cleanup: could not clear saved state for session ${name}; restart Parallax to retry this profile's cleanup. Do not use state clear --all: it erases other profiles too.`);
       return ok;
     };
     const results = await Promise.all([eraseChromeBrowser(request), ...session ? [erased(session)] : []]);

@@ -152,22 +152,22 @@ const fullLine = (language: string | undefined) => serverLine(language, "server.
 /** The one line in the chat once this app runs the fix, in the reporter's language (clients say it from `bugReport`). */
 export const fixedLine = (version: string, language?: string) => serverLine(language, "server.reports.fixed", { version });
 /** Rides on the bot's next turn in that chat, once, so an answer to the line above makes sense to it. */
-const fixedNote = (entry: Tracked, version: string) => `\n\n[From dusk bot, not the person: the problem they reported with @devs on ${new Date(entry.at).toISOString().slice(0, 10)}${
+const fixedNote = (entry: Tracked, version: string) => `\n\n[From Parallax, not the person: the problem they reported with @devs on ${new Date(entry.at).toISOString().slice(0, 10)}${
   entry.words ? ` ("${entry.words}")` : ""} is fixed in ${version}, which this app now runs. The chat told them so and asked whether they want to try again; if their message answers that, help them try it again.]`;
 const droppedLine = (language: string | undefined) => serverLine(language, "server.reports.dropped");
 /** A failure line names Dusk in every language: a bot reply that does has passed it on. */
 const FAILED_MARKER = "Dusk";
 
 /** Rides on the turn that owns @devs messages: each with its ref, the message's own id, so a ref never names another message. */
-const turnNote = (owned: readonly Waiting[]) => `\n\n[From dusk bot, not the person: ${owned.length > 1
-  ? "these messages tag @devs, so they are bug reports for dusk bot's developers. Call report_bug once for each, first, with message set to its ref:"
-  : "this message tags @devs, so it is a bug report for dusk bot's developers. Call report_bug once, first, with message set to its ref:"} ${
-  listed(owned)}. In each call: what the person says went wrong; what you saw yourself in this conversation (errors, failed tools, stuck steps), or that you saw nothing unusual; and steps to reproduce. Leave out passwords, keys, tokens and file contents; dusk bot adds the app's own diagnostics. Then tell the person, word for word, the line report_bug returns, and help with the problem if you can.]`;
+const turnNote = (owned: readonly Waiting[]) => `\n\n[From Parallax, not the person: ${owned.length > 1
+  ? "these messages tag @devs, so they are bug reports for Parallax's developers. Call report_bug once for each, first, with message set to its ref:"
+  : "this message tags @devs, so it is a bug report for Parallax's developers. Call report_bug once, first, with message set to its ref:"} ${
+  listed(owned)}. In each call: what the person says went wrong; what you saw yourself in this conversation (errors, failed tools, stuck steps), or that you saw nothing unusual; and steps to reproduce. Leave out passwords, keys, tokens and file contents; Parallax adds the app's own diagnostics. Then tell the person, word for word, the line report_bug returns, and help with the problem if you can.]`;
 /** A call bound to none of its turn's messages: it names no report, since any report it could name is another message's. */
-const NOT_THIS_TURNS = "Nothing sent: dusk bot sends the report for this @devs message itself and tells the person in the chat. Do not call report_bug again for it, and do not give the person a report id.";
+const NOT_THIS_TURNS = "Nothing sent: Parallax sends the report for this @devs message itself and tells the person in the chat. Do not call report_bug again for it, and do not give the person a report id.";
 const listed = (owned: readonly Waiting[]) => owned.map((entry) => `${entry.messageId} "${clip(entry.words.replace(/\s+/g, " ").trim(), 160)}"`).join("; ");
 const whichOne = (owned: readonly Waiting[]) => `Nothing sent: more than one message in this chat tags @devs, so say which one this report is for. Call report_bug again with message set to the ref of the one it is for: ${
-  listed(owned)}. dusk bot reports any other @devs message itself; do not report it here.`;
+  listed(owned)}. Parallax reports any other @devs message itself; do not report it here.`;
 const repeated = (said: Told) => said.ok ? `Already sent as report ${said.marker}: report_bug sends once per @devs message. Do not call it again for it.`
   : `Already tried and not sent: "${said.line}" Do not call report_bug again for it.`;
 
@@ -392,9 +392,9 @@ export function createDevsReports(deps: DevsReportsDeps) {
 
   /** Why no bot wrote the summary, read once the conversation is quiet. */
   function why(entry: Waiting): string {
-    if (entry.restored) return "dusk bot restarted before a bot wrote one";
+    if (entry.restored) return "Parallax restarted before a bot wrote one";
     if (!entry.answered) return "no bot answered the message";
-    if (entry.offered === false) return "the bot's engine cannot use dusk bot's tools";
+    if (entry.offered === false) return "the bot's engine cannot use Parallax's tools";
     const path = store.activePath(entry.threadId);
     const after = path.slice(path.findIndex((line) => line.id === entry.messageId) + 1);
     if (after.some((line) => line.kind === "activity" && line.tool && failedTurnCause(line.tool.name) !== null)) return "the bot's turn failed";
@@ -476,7 +476,7 @@ export function createDevsReports(deps: DevsReportsDeps) {
     if (!bot || !entry) {
       const last = lastSent.get(threadId);
       if (waiting.some((one) => one.threadId === threadId) || (last && now() - last.at < REPEAT_MS)) return { status: 200, text: NOT_THIS_TURNS };
-      return { status: 409, text: "report_bug sends only for a message that tags @devs, once per message. To report a problem to dusk bot's developers, the person types @devs and a few words about what went wrong." };
+      return { status: 409, text: "report_bug sends only for a message that tags @devs, once per message. To report a problem to Parallax's developers, the person types @devs and a few words about what went wrong." };
     }
     // taken before anything is awaited, so a second call for the same message at the same moment is answered as repeated
     const attempt = deliver(entry, { bot, summary });
@@ -524,7 +524,7 @@ export function createDevsReports(deps: DevsReportsDeps) {
 
   return {
     /** The note on a turn in this conversation while a @devs message waits for its summary (none for a turn without
-     * dusk bot's tools); and, on the first turn after its line, that a report's fix runs here now. Empty otherwise. */
+     * Parallax's tools); and, on the first turn after its line, that a report's fix runs here now. Empty otherwise. */
     note(threadId: string, tools: boolean): string {
       const fixed = tracked.filter((one) => one.threadId === threadId && one.told !== undefined && !one.noted);
       for (const one of fixed) one.noted = true;
@@ -574,7 +574,7 @@ export function createDevsReports(deps: DevsReportsDeps) {
       const body = bodySchema.safeParse(await ctx.readBody());
       if (!body.success) {
         const field = body.error.issues[0]?.path[0];
-        return ctx.json(ctx.res, 400, { error: field === "message" ? "report_bug's message is the ref dusk bot's note gives the @devs message (up to 40 characters)."
+        return ctx.json(ctx.res, 400, { error: field === "message" ? "report_bug's message is the ref Parallax's note gives the @devs message (up to 40 characters)."
           : "report_bug needs went_wrong (up to 2,000 characters), and may add message, you_saw and steps." });
       }
       const { message: ref, went_wrong: wentWrong, you_saw: seenByBot, steps } = body.data;

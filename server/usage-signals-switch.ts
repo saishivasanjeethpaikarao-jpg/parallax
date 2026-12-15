@@ -7,21 +7,21 @@ import { writeFileAtomic } from "./atomic.ts";
 /** `enabled`: usage counts and crash reports as the person sees them. `notes`: session notes, null until there is an
  * answer (no notes). `askUsage`: the account service places them where usage counts need a yes first (the EU, the EEA,
  * the UK, Switzerland, or nowhere it can tell) and they have not answered, so `enabled` reads off. `askNotes`: notes are
- * off, the person never answered about them (here or on the account) and has started really using dusk bot
+ * off, the person never answered about them (here or on the account) and has started really using Parallax
  * (`realUse`), so the app asks, once: showing the ask records "no" until they say yes. */
 export interface UsageSignalsChoice { enabled: boolean; notes: boolean | null; askUsage: boolean; askNotes: boolean }
 /** what the account service says with each report answer; `notesAnswered`: the person answered about notes themselves */
 export interface AccountChoice { optOut: boolean; notes?: boolean; notesAnswered?: boolean; askUsage?: boolean }
 interface RealUse { turns: number; days: string[]; routine: boolean }
-/** someone really using dusk bot, not just looking around: REAL_USE_TURNS finished turns with a reply over
+/** someone really using Parallax, not just looking around: REAL_USE_TURNS finished turns with a reply over
  * REAL_USE_DAYS different days, or one routine that ran and worked */
 export const REAL_USE_TURNS = 10, REAL_USE_DAYS = 2;
 export const realUse = (use: RealUse) => use.routine || (use.turns >= REAL_USE_TURNS && use.days.length >= REAL_USE_DAYS);
 
-/** "help improve dusk bot" (usage counts and, on the desktop, crash reports) and its separate "session notes" answer.
+/** "help improve Parallax" (usage counts and, on the desktop, crash reports) and its separate "session notes" answer.
  * Counts are on unless the person turns them off (or DUSK_USAGE_SIGNALS=off), except where the account service says
  * to ask first; notes need an explicit yes and run only while counts are on too. Nothing is recorded or sent until the
- * workspace belongs to a dusk bot account: whoever signed in agreed to the terms and privacy policy.
+ * workspace belongs to a Parallax account: whoever signed in agreed to the terms and privacy policy.
  *
  * Both are the account's switches too. A change made here is kept as pending until a report to the account service
  * gets through, and the account's own state comes back on every report answer: the account turned off turns this off,

@@ -662,7 +662,7 @@ describe("plan usage fetcher", () => {
     expect(report.providers[0]?.plan).toBe("Max 20x");
   });
 
-  it("renews an expired Claude credential in a dusk bot profile folder under lock, writes ASCII JSON back, and retries usage", async () => {
+  it("renews an expired Claude credential in a Parallax profile folder under lock, writes ASCII JSON back, and retries usage", async () => {
     const dataDir = makeTempDir("dusk-claude-renew-");
     const dir = join(dataDir, "providers", "claude-work");
     mkdirSync(dir, { recursive: true });

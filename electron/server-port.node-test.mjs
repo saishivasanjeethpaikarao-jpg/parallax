@@ -7,8 +7,8 @@ import test from "node:test";
 import { pollServerIdentity } from "./server-boot-probe.mjs";
 import { freePort, installRoot, pickServerPort, portTaken, reapServer, strandedServer, strandedServerOn } from "./server-port.mjs";
 
-const APP = "/Applications/dusk bot.app/Contents/MacOS/dusk bot";
-const HELPER = "/Applications/dusk bot.app/Contents/Frameworks/dusk bot Helper.app/Contents/MacOS/dusk bot Helper --type=utility --utility-sub-type=node.mojom.NodeService";
+const APP = "/Applications/Parallax.app/Contents/MacOS/Parallax";
+const HELPER = "/Applications/Parallax.app/Contents/Frameworks/Parallax Helper.app/Contents/MacOS/Parallax Helper --type=utility --utility-sub-type=node.mojom.NodeService";
 
 function listen(server) {
   return new Promise((resolve) => server.listen({ host: "127.0.0.1", port: 0 }, () => resolve(server.address().port)));
@@ -24,7 +24,7 @@ test("a port another program answers on is taken; a free one is not", async (t) 
 });
 
 test("port taken by another program: the server starts on the next port and the app connects to it", async (t) => {
-  // another app's server on the first desktop port, answering health checks as if it were dusk bot
+  // another app's server on the first desktop port, answering health checks as if it were Parallax
   const other = http.createServer((_req, res) => res.end(JSON.stringify({ app: "duskbot" })));
   const first = await listen(other);
   t.after(() => close(other));
@@ -74,12 +74,12 @@ test("a stranded server that won't stop leaves its port skipped", async () => {
 
 test("only an orphaned utility process of this same install counts as stranded", () => {
   const root = installRoot(APP, "darwin");
-  assert.equal(root, "/Applications/dusk bot.app/");
-  assert.equal(installRoot("/opt/dusk bot/duskbot", "linux"), "/opt/dusk bot/");
+  assert.equal(root, "/Applications/Parallax.app/");
+  assert.equal(installRoot("/opt/Parallax/duskbot", "linux"), "/opt/Parallax/");
   assert.equal(strandedServer({ command: HELPER, parentCommand: "" }, root), true, "parent gone");
   assert.equal(strandedServer({ command: HELPER, parentCommand: "/sbin/launchd" }, root), true, "adopted by launchd");
   assert.equal(strandedServer({ command: HELPER, parentCommand: APP }, root), false, "a running copy of the app keeps its server");
-  assert.equal(strandedServer({ command: HELPER.replace("/Applications/dusk bot.app", "/Applications/Other.app"), parentCommand: "" }, root), false, "another install");
+  assert.equal(strandedServer({ command: HELPER.replace("/Applications/Parallax.app", "/Applications/Other.app"), parentCommand: "" }, root), false, "another install");
   assert.equal(strandedServer({ command: `${APP} --type=gpu-process`, parentCommand: "" }, root), false, "not a utility process");
   assert.equal(strandedServer({ command: "/usr/local/bin/node server.js", parentCommand: "" }, root), false, "someone else's server");
 });

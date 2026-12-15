@@ -223,7 +223,7 @@ describe("honest status words", () => {
     expect(blind.gate("Done.")).toBeNull();
   });
 
-  it("takes dusk bot's own receipt for a profile or memory change as the record, bridged or not", () => {
+  it("takes Parallax's own receipt for a profile or memory change as the record, bridged or not", () => {
     const bridged = new TurnGates();
     bridged.mount(["find_tool", "use_tool"]);
     bridged.ran("use_tool", JSON.stringify({ name: "propose_profile", arguments: { soul: "Refunds up to 5,000 are automatic." } }), true, "Applied: the profile change.");

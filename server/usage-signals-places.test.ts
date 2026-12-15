@@ -10,7 +10,7 @@ import { createSettingsSync } from "./settings-sync.ts";
 import { createUsageSignalsSwitch } from "./usage-signals-switch.ts";
 
 // the account keeps the last opt-out any report carried and answers every report with it
-describe("help improve dusk bot across the person's places", () => {
+describe("help improve Parallax across the person's places", () => {
   const dirs: string[] = [];
   afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 

@@ -256,7 +256,7 @@ export function createDiscordGateway(deps: DiscordGatewayDeps) {
         }, interval);
         heartbeat.unref?.();
         if (sessionId && resumeUrl) sendOp(6, { token, session_id: sessionId, seq });
-        else sendOp(2, { token, intents: DISCORD_INTENTS, properties: { os: process.platform, browser: "dusk bot", device: "dusk bot" } });
+        else sendOp(2, { token, intents: DISCORD_INTENTS, properties: { os: process.platform, browser: "Parallax", device: "Parallax" } });
       } else if (payload.op === 11) acked = true;
       else if (payload.op === 1) sendOp(1, seq);
       else if (payload.op === 7) ws.close(4000, "reconnect");

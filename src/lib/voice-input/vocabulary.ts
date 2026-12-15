@@ -9,7 +9,7 @@ export interface VocabTerm {
 
 /** Products people name out loud, left out where the name is also an everyday word (Notion, Slack, Linear). */
 const PRODUCTS = [
-  "dusk bot", "GitHub", "Gmail", "Figma", "Vercel", "Cloudflare", "Product Hunt", "ChatGPT", "OpenAI", "Anthropic",
+  "Parallax", "GitHub", "Gmail", "Figma", "Vercel", "Cloudflare", "Product Hunt", "ChatGPT", "OpenAI", "Anthropic",
   "WhatsApp", "YouTube", "LinkedIn", "Dropbox", "HubSpot", "Shopify", "Supabase", "MongoDB", "TypeScript", "JavaScript",
   "Zapier", "Airtable", "Calendly", "Jira", "Trello", "Asana", "PostHog", "Substack", "TikTok", "iCloud", "macOS",
   "iPhone", "Instagram", "Telegram", "Google Docs", "Google Drive", "Google Sheets", "Google Calendar",

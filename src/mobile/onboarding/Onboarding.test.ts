@@ -59,7 +59,7 @@ const heading = () => host.querySelector("h1")?.textContent;
 it("log in opens the account sign-in straight away", async () => {
   await mount(onboarding());
   await press("[data-entry=signin]");
-  expect(heading()).toBe("Log in to dusk bot");
+  expect(heading()).toBe("Log in to Parallax");
   expect(host.querySelector("input[type=email]")).not.toBeNull();
 });
 
@@ -162,7 +162,7 @@ describe("a sign-in the Keychain kept through a delete and reinstall", () => {
       await mount(onboarding());
       await settle();
       expect(heading()).toBe("Link your computer");
-      expect(host.textContent).toContain("No computer is linked to this account yet. In dusk bot on your computer, go to Settings › Phone.");
+      expect(host.textContent).toContain("No computer is linked to this account yet. In Parallax on your computer, go to Settings › Phone.");
       expect(host.textContent).not.toMatch(/Nothing/);
     } finally {
       delete document.documentElement.dataset.mobileApp;
@@ -196,10 +196,10 @@ describe("a sign-in the Keychain kept through a delete and reinstall", () => {
     const onCancel = vi.fn();
     await mount(onboarding({ startAtLink: true, startAt: "addAccount", onCancel }));
     await settle();
-    expect(heading()).toBe("Log in to dusk bot");
+    expect(heading()).toBe("Log in to Parallax");
     await press("[data-step=signin] button[aria-label=Back]");
     expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(heading(), "never the screen for linking a computer").toBe("Log in to dusk bot");
+    expect(heading(), "never the screen for linking a computer").toBe("Log in to Parallax");
     let handled: boolean | undefined;
     await act(async () => { handled = androidBack?.(); });
     expect(handled).toBe(true);
@@ -215,7 +215,7 @@ describe("a sign-in the Keychain kept through a delete and reinstall", () => {
     await settle();
     expect(heading()).toBe("Pick where to work");
     await press("[data-entry=other-account]");
-    expect(heading()).toBe("Log in to dusk bot");
+    expect(heading()).toBe("Log in to Parallax");
     await press("[data-step=signin] button[aria-label=Back]");
     await settle();
     expect(heading()).toBe("Pick where to work");
@@ -308,7 +308,7 @@ it("the sign-in offer opens the sign-in without leaving the app", async () => {
   await act(async () => { vi.advanceTimersByTime(3000); });
   await act(async () => {});
   await act(async () => { [...host.querySelectorAll("button")].find((button) => button.textContent === "Log in")!.click(); });
-  expect(host.querySelector("[role=dialog] h1")?.textContent).toBe("Log in to dusk bot");
+  expect(host.querySelector("[role=dialog] h1")?.textContent).toBe("Log in to Parallax");
 });
 
 it("a scan of the desktop's App Store qr says so, and the screen after a failed scan offers scanning again", async () => {
@@ -334,7 +334,7 @@ it("a scan of a dusk cloud's log in qr with no code opens the log in with its em
   await mount(onboarding());
   await press("[data-entry=scan]");
   for (let i = 0; i < 100 && !host.querySelector("input[type=email]"); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
-  expect(heading()).toBe("Log in to dusk bot");
+  expect(heading()).toBe("Log in to Parallax");
   expect(host.querySelector<HTMLInputElement>("input[type=email]")?.value).toBe("person@example.com");
 });
 
@@ -361,7 +361,7 @@ describe("a dusk cloud's log in qr for another account than the phone's", () => 
     expect(secrets.has("dusk.account"), "nothing changes before the person says so").toBe(true);
     await press("[data-entry=switch-account]");
     await settle(() => Boolean(host.querySelector("input[type=email]")));
-    expect(heading()).toBe("Log in to dusk bot");
+    expect(heading()).toBe("Log in to Parallax");
     expect(host.querySelector<HTMLInputElement>("input[type=email]")?.value).toBe("owner@example.com");
     expect(secrets.has("dusk.account"), "the account in use stays until the other one signs in").toBe(true);
   });
@@ -523,7 +523,7 @@ describe("another account is always a tap away", () => {
     for (let i = 0; i < 50 && !host.querySelector("[data-entry=other-account]"); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
     await press("[data-entry=other-account]");
     for (let i = 0; i < 50 && !host.querySelector("input[type=email]"); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
-    expect(heading()).toBe("Log in to dusk bot");
+    expect(heading()).toBe("Log in to Parallax");
     expect(host.querySelector<HTMLInputElement>("input[type=email]")?.value).toBe("");
     expect(secrets.has("dusk.account")).toBe(true);
     expect(JSON.parse(prefs.get("dusk.mobile.connections.v1") ?? "[]").map((one: { id: string }) => one.id)).toEqual(["wrong"]);

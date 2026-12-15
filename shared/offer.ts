@@ -1,4 +1,4 @@
-// A suggestion dusk bot makes on its own: one find about something the person is working toward, and one offer to have
+// A suggestion Parallax makes on its own: one find about something the person is working toward, and one offer to have
 // a bot prepare work for it.
 
 export type OfferAnswer = "do" | "notNow" | "never";

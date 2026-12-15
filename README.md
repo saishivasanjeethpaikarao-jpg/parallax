@@ -1,8 +1,10 @@
 <div align="center">
 
-<h1>dusk bot</h1>
+<h1>Parallax</h1>
 
-<p><b>The free Grok bot alternative that runs on your own models.</b><br><br>
+<p><b>A local-first app for a team of AI agents, with an account for each person.</b><br><br>
+Parallax is a fork of <a href="https://github.com/DuskBotAI/duskbot">dusk bot</a>, kept for personal use under its
+PolyForm Noncommercial licence: the LICENSE file and its Required Notice are unchanged.<br><br>
 Use the ChatGPT, Claude or Grok subscription you already pay for,<br>
 and get a team of bots, each with its own memory and computer.</p>
 

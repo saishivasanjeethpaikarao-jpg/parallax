@@ -15,7 +15,7 @@ import { ClaudeMark, CodexMark, CursorMark, GeminiMark, HermesMark } from "./Pro
 import { OpenClawMark } from "./OpenClawMark";
 import { PixelIcon } from "./ui/PixelIcon";
 
-/** The app's own mark, by the find's tool or app name; dusk bot's earlier self is its mascot. */
+/** The app's own mark, by the find's tool or app name; Parallax's earlier self is its mascot. */
 function FindMark({ find, size = 18 }: { find: LocalFind; size?: number }) {
   const name = `${find.source ?? ""} ${find.bots?.from.key ?? ""} ${find.app}`.toLowerCase();
   if (/claude/.test(name)) return <ClaudeMark size={size} />;

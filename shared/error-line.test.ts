@@ -58,7 +58,7 @@ describe("scrubErrorLine", () => {
 describe("errorSource", () => {
   it("names the script file and line without its folder or query", () => {
     expect(errorSource("http://127.0.0.1:5199/assets/index-Ab12.js?v=3", 12, 34)).toBe("index-Ab12.js:12:34");
-    expect(errorSource("file:///Users/sam/Dusk Bot.app/Contents/Resources/app.asar/dist/assets/chat-x9.js", 7)).toBe("chat-x9.js:7");
+    expect(errorSource("file:///Users/sam/Parallax.app/Contents/Resources/app.asar/dist/assets/chat-x9.js", 7)).toBe("chat-x9.js:7");
   });
 
   it("reads the first frame of a stack", () => {

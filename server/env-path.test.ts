@@ -761,7 +761,7 @@ describe("a throwaway workspace", () => {
       expect(throwawayWorkspace(join("/tmp", "dusk-fixture", ".duskbot"), temp)).toBe(process.platform !== "win32");
       // setup.ts points HOME at a temp dir; the account's own home is the real one
       expect(throwawayWorkspace(join(userInfo().homedir, ".duskbot"), temp)).toBe(false);
-      expect(throwawayWorkspace(join(userInfo().homedir, "Library", "Application Support", "dusk bot"), temp)).toBe(false);
+      expect(throwawayWorkspace(join(userInfo().homedir, "Library", "Application Support", "Parallax"), temp)).toBe(false);
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }

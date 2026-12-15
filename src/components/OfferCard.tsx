@@ -1,4 +1,4 @@
-// A suggestion dusk bot made on its own: the find and the offer as the server wrote them, with Do it, Not now and Don't
+// A suggestion Parallax made on its own: the find and the offer as the server wrote them, with Do it, Not now and Don't
 // suggest this. Do it starts the work as the person's own request; the others teach it what to leave alone.
 import { useState } from "react";
 import { Loader2 } from "../icons";

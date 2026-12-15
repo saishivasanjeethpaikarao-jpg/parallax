@@ -51,7 +51,7 @@ async function signedInEmail(): Promise<string | undefined> {
 /** Who sends it when the app knows better than the desktop bridge: the phone's own account service, account and platform. */
 export interface FeedbackFrom { origin?: string; email?: string; platform?: string }
 
-/** The dusk bot team's own report endpoint (apps/dashboard bug-reports), which the server's route forwards to. */
+/** The Parallax team's own report endpoint (apps/dashboard bug-reports), which the server's route forwards to. */
 async function reportEndpoint(origin?: string): Promise<string> {
   if (origin) return `${origin.replace(/\/+$/, "")}/api/bug-reports`;
   const configured = import.meta.env.VITE_DUSK_ACCOUNT_ORIGIN;

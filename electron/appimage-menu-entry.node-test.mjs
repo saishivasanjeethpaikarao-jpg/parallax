@@ -6,7 +6,7 @@ import test from "node:test";
 
 import { createAppImageMenuEntry, execArg, installAppImageMenuEntry, menuEntryPaths, menuEntryText } from "./appimage-menu-entry.mjs";
 
-function world({ appImage = "/home/me/Apps/Dusk Bot.AppImage", deb = false, env: extra = {}, platform = "linux" } = {}) {
+function world({ appImage = "/home/me/Apps/Parallax.AppImage", deb = false, env: extra = {}, platform = "linux" } = {}) {
   const root = mkdtempSync(join(tmpdir(), "dusk-menu-entry-"));
   const home = join(root, "home"), iconSource = join(root, "resources", "icon.svg"), debEntry = join(root, "usr", "bot.dusk.app.desktop");
   mkdirSync(join(root, "resources"), { recursive: true });
@@ -27,14 +27,14 @@ test("the entry and icon live in XDG_DATA_HOME, or ~/.local/share without one", 
 });
 
 test("Exec quotes the path by the Desktop Entry rules", () => {
-  assert.equal(execArg("/home/me/Dusk Bot.AppImage"), `"/home/me/Dusk Bot.AppImage"`);
+  assert.equal(execArg("/home/me/Parallax.AppImage"), `"/home/me/Parallax.AppImage"`);
   // a $ inside quotes is \$, and the string-value escape doubles that backslash
   assert.equal(execArg("/home/me/$HOME/a\"b`c\\d"), `"/home/me/\\\\$HOME/a\\\\"b\\\\\`c\\\\\\\\d"`);
   assert.equal(execArg("/home/me/100%.AppImage"), `"/home/me/100%%.AppImage"`);
   assert.equal(execArg("/home/me/bad\nname"), null);
   assert.equal(execArg(""), null);
-  const text = menuEntryText({ appImage: "/home/me/Dusk Bot.AppImage", icon: "/home/me/icon.svg" });
-  for (const line of ["Name=dusk bot", `Exec="/home/me/Dusk Bot.AppImage" %U`, "Icon=/home/me/icon.svg", "StartupWMClass=bot.dusk.app", "Categories=Utility;",
+  const text = menuEntryText({ appImage: "/home/me/Parallax.AppImage", icon: "/home/me/icon.svg" });
+  for (const line of ["Name=Parallax", `Exec="/home/me/Parallax.AppImage" %U`, "Icon=/home/me/icon.svg", "StartupWMClass=bot.dusk.app", "Categories=Utility;",
     "MimeType=x-scheme-handler/duskbot;x-scheme-handler/openmausbot;", "Terminal=false"]) assert.ok(text.split("\n").includes(line), line);
 });
 
@@ -43,7 +43,7 @@ test("the first AppImage launch adds the entry and icon, and later ones leave th
   assert.equal(w.entry.available(), true);
   assert.equal(w.entry.sync(), "added");
   const text = readFileSync(w.paths.entry, "utf8");
-  assert.ok(text.includes(`Exec="/home/me/Apps/Dusk Bot.AppImage" %U`));
+  assert.ok(text.includes(`Exec="/home/me/Apps/Parallax.AppImage" %U`));
   assert.ok(text.includes(`Icon=${w.paths.icon}`));
   assert.equal(readFileSync(w.paths.icon, "utf8"), "<svg/>");
   if (process.platform !== "win32") assert.equal(statSync(w.paths.entry).mode & 0o777, 0o644);
@@ -79,7 +79,7 @@ test("an entry the person made is never overwritten, nor doubled", () => {
   done(same);
   const other = world();
   mkdirSync(join(other.paths.entry, ".."), { recursive: true });
-  writeFileSync(join(other.paths.entry, "..", "dusk.desktop"), "[Desktop Entry]\nExec=/home/me/Apps/Dusk Bot.AppImage --no-sandbox\n");
+  writeFileSync(join(other.paths.entry, "..", "dusk.desktop"), "[Desktop Entry]\nExec=/home/me/Apps/Parallax.AppImage --no-sandbox\n");
   assert.equal(other.entry.sync(), "theirs");
   assert.equal(existsSync(other.paths.entry), false);
   done(other);

@@ -20,8 +20,8 @@ export interface TurnStdioMcpServer {
   env: Record<string, string>;
 }
 
-/** URL servers always go through dusk bot's remote proxy: agents' own MCP clients add capability
- * fields strict servers refuse. Under a schema profile dusk bot fits every tool list: its own proxies and gates read
+/** URL servers always go through Parallax's remote proxy: agents' own MCP clients add capability
+ * fields strict servers refuse. Under a schema profile Parallax fits every tool list: its own proxies and gates read
  * the profile, and the person's stdio servers go through a gate. */
 export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfile?: ToolSchemaProfileId; toolBudget?: number } = {}): TurnStdioMcpServer[] {
   const { schemaProfile, toolBudget } = options;
@@ -88,7 +88,7 @@ export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfil
   return toolBudget === undefined ? fitted : withToolShares(fitted, turn, toolBudget);
 }
 
-/** dusk bot's proxies and gates that cap their list at DUSK_TOOL_LIMIT. */
+/** Parallax's proxies and gates that cap their list at DUSK_TOOL_LIMIT. */
 const LIMITING_PROXY = /(?:^|[\\/])(?:agents-proxy|harness-mcp-proxy|connector-proxy|mcp-gate|mcp-remote-proxy)\.[jt]s$/;
 
 const CORE_INTEGRATIONS = { browser: "browser", data: "data", email: "email", device: "device", computer: "localComputer" } as const;
@@ -121,7 +121,7 @@ export type AcpMcpServer = { name: string; command: string; args: string[]; env:
 
 const HARNESS_KINDS = ["browser", "computer", "data", "email", "device"] as const;
 
-/** dusk bot's own server behind a stdio proxy, as its HTTP endpoint on this server; null for any other server (the
+/** Parallax's own server behind a stdio proxy, as its HTTP endpoint on this server; null for any other server (the
  * person's, or one wrapped in a tool-selection gate). */
 export function ownMcpOverHttp(server: TurnStdioMcpServer): { url: string; headers: Record<string, string> } | null {
   const harness = server.env.DUSK_HARNESS_URL;
@@ -143,7 +143,7 @@ export function ownMcpOverHttp(server: TurnStdioMcpServer): { url: string; heade
 }
 
 /** The turn's MCP servers as ACP session/new takes them. stdio is the baseline every ACP agent supports; an agent that
- * reaches servers by URL (`http`) gets dusk bot's own as endpoints of this server instead of a proxy process each.
+ * reaches servers by URL (`http`) gets Parallax's own as endpoints of this server instead of a proxy process each.
  * `engine` is the driver kind, whose provider may limit each tool's schema; `toolBudget`, how many MCP tools the model's
  * provider takes in all. */
 export function acpMcpServers(turn: SendTurnInput, options: { http?: boolean; engine?: string; toolBudget?: number } = {}): AcpMcpServer[] {
@@ -155,7 +155,7 @@ export function acpMcpServers(turn: SendTurnInput, options: { http?: boolean; en
   });
 }
 
-/** dusk bot's own bearers: minted per session or per turn, they change what a server may do for this turn, not the
+/** Parallax's own bearers: minted per session or per turn, they change what a server may do for this turn, not the
  * tools it lists. */
 const OWN_BEARER = /^DUSK_\w*(?:TOKEN|HEADERS)\w*$/;
 
@@ -205,7 +205,7 @@ export function acpDirectoryPermission(
 }
 
 /** What the turn's MCP servers offer the engine: which servers, how each starts, and the app tools, accounts and limits
- * in its settings, without dusk bot's rotating bearers. An engine lists a server's tools once per session, so a change here
+ * in its settings, without Parallax's rotating bearers. An engine lists a server's tools once per session, so a change here
  * means a new session. */
 export function acpMcpMountKey(servers: readonly AcpMcpServer[]): string {
   return JSON.stringify(servers.map((server) => "url" in server

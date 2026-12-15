@@ -16,7 +16,7 @@ function records(json: string | null): MobileConnectionRecord[] {
   } catch { return []; }
 }
 
-/** The places, sign-ins and settings a build from before the rename to dusk bot kept under its old names (omb.*), moved to
+/** The places, sign-ins and settings a build from before the rename to Parallax kept under its old names (omb.*), moved to
  * the names this build reads, so an update from one keeps the person signed in and linked. What the phone already holds
  * under the new name wins; an item it cannot read now (a locked Keychain) stays where it is for the next launch. Once a
  * launch leaves nothing behind, the move is recorded and later launches do no work. */

@@ -116,7 +116,7 @@ export function ChatErrorBanner({ message, onDismiss, botId }: { message: string
   );
 }
 
-/** A send dusk bot itself turned down (the bot's model is gone, its key was refused, the plan is full, its folder moved):
+/** A send Parallax itself turned down (the bot's model is gone, its key was refused, the plan is full, its folder moved):
  * a title, one plain sentence and the button that fixes it; the server's own words go to the error report only. */
 function RefusedSendCard({ reason, cause, botId, onDismiss }: { reason: FailedReplyReason; cause: string; botId?: string; onDismiss: () => void }) {
   const { state, dispatch } = useStore();

@@ -1,4 +1,4 @@
-// Only the desktop app's own server may use this computer. A second dusk bot server on the same computer (a copy run
+// Only the desktop app's own server may use this computer. A second Parallax server on the same computer (a copy run
 // from source, a demo) finds the app's driver record on disk, in the folder the app keeps it in, and still never mounts
 // this computer or drives it; the app's own server, which hears the record over its parent port, still can.
 import { spawn, type ChildProcess } from "node:child_process";
@@ -12,7 +12,7 @@ import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const NOT_THE_APP = "Only the dusk bot app on this computer can let a bot use it.";
+const NOT_THE_APP = "Only the Parallax app on this computer can let a bot use it.";
 
 describe("this computer belongs to the desktop app's own server", () => {
   let home = "";
@@ -115,7 +115,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     mkdirSync(join(ui, "assets"), { recursive: true });
     writeFileSync(join(ui, "index.html"), "<title>Desktop computer</title>");
     writeFileSync(join(ui, "assets", "test.css"), "body{}");
-    for (const folder of [join(home, "user-data"), join(home, "Library", "Application Support", "Dusk Bot")]) {
+    for (const folder of [join(home, "user-data"), join(home, "Library", "Application Support", "Parallax")]) {
       mkdirSync(folder, { recursive: true, mode: 0o700 });
       writeFileSync(join(folder, "cua-connection.json"), JSON.stringify(record), { mode: 0o600 });
     }
@@ -212,7 +212,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     expect(prompt).toContain("After calling it, say in one short line that you will carry on as soon as it is allowed, and meanwhile do what you can, in your built-in browser when that could work.");
     expect(prompt).not.toContain("dusk cloud plans");
     expect(prompt).not.toMatch(/notice above the message box, and the person|allow it from the notice/);
-    expect(prompt).toContain("macOS has not given dusk bot Screen Recording on this Mac yet");
+    expect(prompt).toContain("macOS has not given Parallax Screen Recording on this Mac yet");
     expect(prompt).toContain("Never call it for web work");
     const agents = sent.mcpConfig.mcpServers.agents;
     expect(agents.env.DUSK_SCREEN_ACCESS).toBe("1");
@@ -229,7 +229,7 @@ describe("this computer belongs to the desktop app's own server", () => {
 
   itMac("a bot on Auto on this computer without screen permission can ask for it, with its browser and no screen tools", async () => {
     writeFileAtomic(join(home, "user-data", "cua-connection.json"), JSON.stringify({
-      mode: "unavailable", reason: "embedded host failed: Accessibility and Screen Recording required; grant access in System Settings and restart dusk bot",
+      mode: "unavailable", reason: "embedded host failed: Accessibility and Screen Recording required; grant access in System Settings and restart Parallax",
     }));
     const browser = join(home, "agent-browser");
     writeFileSync(browser, "#!/bin/sh\necho '{\"success\":true,\"data\":{\"sessions\":[]}}'\n", { mode: 0o755 });
@@ -241,7 +241,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     const sent = await dump();
     expect(sent.mcpConfig?.mcpServers?.computer).toBeUndefined();
     expect(sent.mcpConfig?.mcpServers?.browser).toBeDefined();
-    expect(JSON.stringify(sent)).toContain("macOS has not given dusk bot Screen Recording or Accessibility on this Mac yet");
+    expect(JSON.stringify(sent)).toContain("macOS has not given Parallax Screen Recording or Accessibility on this Mac yet");
     const agents = sent.mcpConfig.mcpServers.agents;
     expect(agents.env.DUSK_SCREEN_ACCESS).toBe("1");
     const asked = await fetch(`${base}/api/internal/request-screen-access`, {

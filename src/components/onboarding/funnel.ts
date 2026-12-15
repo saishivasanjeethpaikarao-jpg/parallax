@@ -17,7 +17,7 @@ export interface FunnelFacts {
   path?: FunnelPath | null;
   /** dusk cloud is paid for: no checkout to go back to */
   paid?: boolean;
-  /** the hello screen; false for a server opened from the desktop app, whose person has already met dusk bot there */
+  /** the hello screen; false for a server opened from the desktop app, whose person has already met Parallax there */
   hello?: boolean;
   /** a cloud the desktop app set up, with that computer's bots or chats to move here */
   cloudBring?: boolean;

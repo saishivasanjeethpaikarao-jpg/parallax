@@ -129,7 +129,7 @@ describe("Antigravity usage through agy usage --json", () => {
     expect(await read({ id: "ag-4", environment: {} })).toEqual({ kind: "ok", body: USAGE });
   });
 
-  it("tries a runtime update at most once in a while, and never for an Antigravity dusk bot did not install", async () => {
+  it("tries a runtime update at most once in a while, and never for an Antigravity Parallax did not install", async () => {
     const managed = signedInDataDir("ag-5");
     const failing = vi.fn(async () => { throw new Error("Google download failed (503)."); });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

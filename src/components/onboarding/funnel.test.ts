@@ -48,7 +48,7 @@ describe("the funnel's steps", () => {
     expect(accountDue({ canSignIn: true, signedIn: false, replay: true }), "the welcome again from Settings").toBe(false);
   });
 
-  it("skips the hello on a server opened from the desktop app, where the person already met dusk bot", () => {
+  it("skips the hello on a server opened from the desktop app, where the person already met Parallax", () => {
     expect(funnelSteps({ account: false, desktop: false, hello: false })).toEqual(["ai"]);
   });
 

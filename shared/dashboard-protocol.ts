@@ -200,7 +200,7 @@ export interface WorkspaceReport {
   apps?: AppsReport;
   /** structured usage since the last report (usage-signals.ts); the service rolls it up and never keeps it on the workspace */
   usage?: UsageReport;
-  /** the person changed "help improve dusk bot" in the app: true is off. The service sets the account's switch to match
+  /** the person changed "help improve Parallax" in the app: true is off. The service sets the account's switch to match
    * (off also deletes what it stored); sent until a report gets through */
   usageOptOut?: boolean;
   /** the person answered about session notes in the app (true is yes); sent until a report gets through */
@@ -215,7 +215,7 @@ export interface WorkspaceReport {
 /** answer to POST /v1/report and GET /v1/wait */
 export interface ReportAnswer {
   v: 1; watching: boolean; nextReportMs: number; commands: DashboardCommand[];
-  /** the account's "help improve dusk bot" switch (true is off), so the app follows a change made on the account.
+  /** the account's "help improve Parallax" switch (true is off), so the app follows a change made on the account.
    * While `usageAsk` is true it is true too, so an app that predates the ask stays off. */
   usageOptOut?: boolean;
   /** whether the account's session notes are on */

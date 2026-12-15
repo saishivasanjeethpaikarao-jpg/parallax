@@ -205,7 +205,7 @@ describe("the Chrome launcher", () => {
   });
 
   it("changes nothing on DUSK_BROWSER_LEGACY_SHELL=1", async () => {
-    const machine = mac({ env: { DUSK_BROWSER_LEGACY_SHELL: "1", DUSK_RESOURCES_PATH: "/Applications/Dusk Bot.app/Contents/Resources" } });
+    const machine = mac({ env: { DUSK_BROWSER_LEGACY_SHELL: "1", DUSK_RESOURCES_PATH: "/Applications/Parallax.app/Contents/Resources" } });
     const calibrate = vi.fn();
     const chrome = launcher(machine, { calibrate });
     expect(chrome.env()).toEqual({});

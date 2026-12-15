@@ -174,7 +174,7 @@ export function readOnPhones(ids: unknown): void {
 }
 
 /** Lookups live in one relay node's memory and the phone reads typed codes only at DEFAULT_MOBILE_RELAY, so a server
- * homed on another dusk bot node (link-in.dusk.bot) posts its code there, never to its own node. */
+ * homed on another Parallax node (link-in.dusk.bot) posts its code there, never to its own node. */
 export function typedCodeRelay(agentBase: string): string {
   let host = "";
   try { host = new URL(agentBase).hostname; } catch { return agentBase; }
@@ -687,7 +687,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
       const registration = device.push;
       const base = { id: device.id, name: device.name, platform: device.platform, service: registration?.service ?? null };
       if (!registration) return { ...base, outcome: "unregistered" as const };
-      const message: PushMessage = { id: `push-test-${randomUUID()}`, kind: "test", title: "Test notification", botId: "dusk", botName: "dusk bot", threadId: "push-test" };
+      const message: PushMessage = { id: `push-test-${randomUUID()}`, kind: "test", title: "Test notification", botId: "dusk", botName: "Parallax", threadId: "push-test" };
       const outcome = await push.send({ service: registration.service, token: registration.token, ...(registration.environment ? { environment: registration.environment } : {}) }, message).catch(() => "failed" as const);
       if (outcome === "gone" && device.push === registration) { device.push = null; persist(); }
       return { ...base, outcome: outcome === "refused" ? "failed" as const : outcome };

@@ -36,7 +36,7 @@ export const BOX_EGRESS_RULES: EgressRules = {
 export const boxRefusal = (target: { host: string; port: number }, addresses: readonly ResolvedAddress[]) => refusalFor(target, addresses, BOX_EGRESS_RULES);
 
 /** A self-hosted server's box follows that server's own egress settings (`browserEngine.egress`: the allow-list and the
- * "Open sites on this server" switch), which never open dusk bot's own ports, cloud metadata or link-local addresses.
+ * "Open sites on this server" switch), which never open Parallax's own ports, cloud metadata or link-local addresses.
  * Any other host, or a server whose rules are not set up yet, gets the box's public-only rules. */
 export function boxDecider(serverRules: () => EgressRules | null): NonNullable<EgressGateOptions["decide"]> {
   return (target, addresses) => {

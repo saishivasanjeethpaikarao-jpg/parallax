@@ -129,12 +129,12 @@ describe("duskbot sentinel", () => {
     const lines: string[] = [];
     const io = { log: (line: string) => lines.push(line), error: (line: string) => lines.push(line) };
     const unit = "/Users/maus/Library/LaunchAgents/bot.dusk.sentinel.plist";
-    const plist = `<key>ProgramArguments</key>\n<array>\n<string>/old/node</string>\n<string>/Applications/Dusk Bot.app/Contents/Resources/server/duskbot.js</string>\n<string>sentinel</string>\n</array>`;
+    const plist = `<key>ProgramArguments</key>\n<array>\n<string>/old/node</string>\n<string>/Applications/Parallax.app/Contents/Resources/server/duskbot.js</string>\n<string>sentinel</string>\n</array>`;
     const host = (present: string[]) => ({ platform: "darwin" as const, home: "/Users/maus", exists: (path: string) => path === unit || present.includes(path), read: () => plist });
-    expect(runSentinelCli(["--check-install"], io, {}, host(["/Applications/Dusk Bot.app/Contents/Resources/server/duskbot.js"]))).toBe(1);
+    expect(runSentinelCli(["--check-install"], io, {}, host(["/Applications/Parallax.app/Contents/Resources/server/duskbot.js"]))).toBe(1);
     expect(lines.join("\n")).toContain("stale install: /Users/maus/Library/LaunchAgents/bot.dusk.sentinel.plist needs /old/node, which no longer exists; rerun duskbot service install --sentinel");
     lines.length = 0;
-    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", "/Applications/Dusk Bot.app/Contents/Resources/server/duskbot.js"]))).toBe(0);
+    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", "/Applications/Parallax.app/Contents/Resources/server/duskbot.js"]))).toBe(0);
     expect(JSON.parse(lines[0]!)).toMatchObject({ ok: true, status: "ok", node: "/old/node" });
     lines.length = 0;
     expect(runSentinelCli(["--check-install"], io, {}, { ...host([]), exists: () => false })).toBe(1);

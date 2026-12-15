@@ -9,13 +9,13 @@ import { autostartEntry, createOpenAtLogin, installOpenAtLogin } from "./open-at
 
 /** Electron's login item API on macOS and Windows: one item per name, as Windows keeps one Run entry per name. */
 function fakeApp({ openAtLogin = false, isPackaged = true } = {}) {
-  const items = new Map(openAtLogin ? [["dusk bot", { args: [] }]] : []);
+  const items = new Map(openAtLogin ? [["Parallax", { args: [] }]] : []);
   return {
     isPackaged, items, wasOpenedAtLogin: false,
     getLoginItemSettings() {
       return { openAtLogin: items.size > 0, wasOpenedAtLogin: this.wasOpenedAtLogin, launchItems: [...items].map(([name, item]) => ({ name, args: item.args, enabled: true })) };
     },
-    setLoginItemSettings({ openAtLogin: on, args = [], name = "dusk bot" }) { if (on) items.set(name, { args }); else items.delete(name); },
+    setLoginItemSettings({ openAtLogin: on, args = [], name = "Parallax" }) { if (on) items.set(name, { args }); else items.delete(name); },
   };
 }
 
@@ -53,11 +53,11 @@ test("macOS: choosing it while lending added one makes it the person's, so it st
 test("Windows: the person's item has a name of its own, apart from lending's hidden one", async t => {
   const dir = await temp(t);
   const app = fakeApp();
-  const login = createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Dusk Bot.exe"] });
+  const login = createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Parallax.exe"] });
   login.follow(true);
   login.choose(true);
   assert.equal(login.chosen(), true);
-  assert.deepEqual(app.items.get("dusk bot at login"), { args: ["--dusk-hidden"] });
+  assert.deepEqual(app.items.get("Parallax at login"), { args: ["--dusk-hidden"] });
   login.follow(false);
   assert.equal(login.chosen(), true, "lending stopping leaves it");
   login.choose(false);
@@ -68,14 +68,14 @@ test("Windows: the person's item has a name of its own, apart from lending's hid
  * only for that default entry with exactly the asked `args`, and `launchItems` listing every entry for this executable. */
 function windowsApp(entries = []) {
   const items = new Map(entries.map(({ name, args = [], enabled = true }) => [name, { args, enabled }]));
-  const DEFAULT = "electron.app.dusk bot";
+  const DEFAULT = "electron.app.Parallax";
   return {
     isPackaged: true, items,
     getLoginItemSettings({ args = [] } = {}) {
       const own = items.get(DEFAULT);
       return {
         openAtLogin: Boolean(own) && JSON.stringify(own.args) === JSON.stringify(args),
-        launchItems: [...items].map(([name, item]) => ({ name, path: "C:\\Dusk Bot\\Dusk Bot.exe", args: item.args, scope: "user", enabled: item.enabled })),
+        launchItems: [...items].map(([name, item]) => ({ name, path: "C:\\Parallax\\Parallax.exe", args: item.args, scope: "user", enabled: item.enabled })),
       };
     },
     setLoginItemSettings({ openAtLogin: on, args = [], name = DEFAULT }) { if (on) items.set(name, { args, enabled: true }); else items.delete(name); },
@@ -84,35 +84,35 @@ function windowsApp(entries = []) {
 
 test("Windows: Settings shows on while Windows already starts the app, even from lending's hidden entry", async t => {
   const dir = await temp(t);
-  const app = windowsApp([{ name: "electron.app.dusk bot", args: ["--dusk-hidden"] }]);
-  const login = createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Dusk Bot.exe"] });
+  const app = windowsApp([{ name: "electron.app.Parallax", args: ["--dusk-hidden"] }]);
+  const login = createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Parallax.exe"] });
   const handlers = new Map();
   installOpenAtLogin({ ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: (_channel, handler) => handler, loginItem: login, changed: () => {} });
   assert.deepEqual(await handlers.get("open-at-login:state")({}), { available: true, on: true });
-  app.items.get("electron.app.dusk bot").enabled = false;
+  app.items.get("electron.app.Parallax").enabled = false;
   assert.equal(login.chosen(), false, "an entry turned off in Task Manager starts nothing");
 });
 
 test("Windows: turning it off removes every entry that starts the app, and lending adds none until it is on again", async t => {
   const dir = await temp(t);
-  const app = windowsApp([{ name: "electron.app.dusk bot", args: ["--dusk-hidden"] }, { name: "dusk bot at login" }]);
-  const login = createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Dusk Bot.exe"] });
+  const app = windowsApp([{ name: "electron.app.Parallax", args: ["--dusk-hidden"] }, { name: "Parallax at login" }]);
+  const login = createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Parallax.exe"] });
   login.choose(false);
   assert.deepEqual([...app.items.keys()], []);
   login.follow(true);
   assert.equal(login.chosen(), false, "lending keeps to the person's choice");
   login.choose(true);
   login.follow(true);
-  assert.deepEqual([...app.items].sort(), [["dusk bot at login", { args: ["--dusk-hidden"], enabled: true }], ["electron.app.dusk bot", { args: ["--dusk-hidden"], enabled: true }]]);
+  assert.deepEqual([...app.items].sort(), [["Parallax at login", { args: ["--dusk-hidden"], enabled: true }], ["electron.app.Parallax", { args: ["--dusk-hidden"], enabled: true }]]);
 });
 
 test("Linux: the person's autostart entry starts hidden with no lending mark, and lending never removes it", async t => {
   const dir = await temp(t);
   const config = path.join(dir, "config");
   const entry = path.join(config, "autostart", "duskbot.desktop");
-  const login = createOpenAtLogin({ app: fakeApp(), file: path.join(dir, "linux.json"), platform: "linux", home: dir, env: { XDG_CONFIG_HOME: config, APPIMAGE: "/home/me/Dusk Bot.AppImage" } });
+  const login = createOpenAtLogin({ app: fakeApp(), file: path.join(dir, "linux.json"), platform: "linux", home: dir, env: { XDG_CONFIG_HOME: config, APPIMAGE: "/home/me/Parallax.AppImage" } });
   login.choose(true);
-  assert.equal(await readFile(entry, "utf8"), autostartEntry("/home/me/Dusk Bot.AppImage", { lending: false }));
+  assert.equal(await readFile(entry, "utf8"), autostartEntry("/home/me/Parallax.AppImage", { lending: false }));
   assert.match(await readFile(entry, "utf8"), /--dusk-hidden/);
   assert.doesNotMatch(await readFile(entry, "utf8"), /X-Dusk-Lending/);
   assert.equal(login.chosen(), true);
@@ -170,13 +170,13 @@ test("settle claims lending's item as the person's instead of removing it", asyn
 
 test("Windows: settle adds the hidden entry and rewrites an old one that opened the window, but keeps a Task Manager off", async t => {
   const dir = await temp(t);
-  const app = windowsApp([{ name: "dusk bot at login" }]);
-  createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Dusk Bot.exe"] }).settle();
-  assert.deepEqual(app.items.get("dusk bot at login"), { args: ["--dusk-hidden"], enabled: true });
-  assert.equal(createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Dusk Bot.exe", "--dusk-hidden"] }).startedHidden(), true);
-  const off = windowsApp([{ name: "dusk bot at login", enabled: false }]);
-  assert.equal(createOpenAtLogin({ app: off, file: path.join(dir, "off.json"), platform: "win32", home: dir, argv: ["Dusk Bot.exe"] }).settle(), false);
-  assert.deepEqual(off.items.get("dusk bot at login"), { args: [], enabled: false });
+  const app = windowsApp([{ name: "Parallax at login" }]);
+  createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Parallax.exe"] }).settle();
+  assert.deepEqual(app.items.get("Parallax at login"), { args: ["--dusk-hidden"], enabled: true });
+  assert.equal(createOpenAtLogin({ app, file: path.join(dir, "win.json"), platform: "win32", home: dir, argv: ["Parallax.exe", "--dusk-hidden"] }).startedHidden(), true);
+  const off = windowsApp([{ name: "Parallax at login", enabled: false }]);
+  assert.equal(createOpenAtLogin({ app: off, file: path.join(dir, "off.json"), platform: "win32", home: dir, argv: ["Parallax.exe"] }).settle(), false);
+  assert.deepEqual(off.items.get("Parallax at login"), { args: [], enabled: false });
 });
 
 test("Linux: settle writes the person's hidden autostart entry", async t => {

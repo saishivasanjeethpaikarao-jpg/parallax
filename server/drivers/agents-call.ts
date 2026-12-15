@@ -603,10 +603,10 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
       return { text: `${r.label ?? CREDENTIAL_TARGETS[credentialId].label} is already configured. Continue the task.` };
     }
     if (credentialId === "onePasswordToken") {
-      return { text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is ready: the person pastes it into its card in dusk bot, on their computer or in My Cloud, and dusk bot checks it with 1Password before keeping it. End this turn; dusk bot will resume the task after they save or decline. Never ask them to paste the token into chat, and never pass it to a command line.` };
+      return { text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is ready: the person pastes it into its card in Parallax, on their computer or in My Cloud, and Parallax checks it with 1Password before keeping it. End this turn; Parallax will resume the task after they save or decline. Never ask them to paste the token into chat, and never pass it to a command line.` };
     }
     return {
-      text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is now in this conversation, and the person was notified. The desktop app and a freshly QR-paired mobile app show its secure entry card; older mobile pairings explain how to pair again or finish on the computer. End this turn; dusk bot will resume the task after the user saves or declines. Never ask them to paste the key into chat.`,
+      text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is now in this conversation, and the person was notified. The desktop app and a freshly QR-paired mobile app show its secure entry card; older mobile pairings explain how to pair again or finish on the computer. End this turn; Parallax will resume the task after the user saves or declines. Never ask them to paste the key into chat.`,
     };
   }
   if (name === "request_sign_in") {
@@ -625,15 +625,15 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const before = signInBefore(r, host);
     if (before) return { text: before };
     return {
-      text: `The person was asked to sign in to ${host} on ${where}. Your turn ends now. The card already says what to do, so do not repeat it: write nothing more, or at most one short line, then stop. dusk bot resumes you when they finish or decline. Never ask for the password or a code in chat.`,
+      text: `The person was asked to sign in to ${host} on ${where}. Your turn ends now. The card already says what to do, so do not repeat it: write nothing more, or at most one short line, then stop. Parallax resumes you when they finish or decline. Never ask for the password or a code in chat.`,
     };
   }
   if (name === "request_screen_access") {
     const reason = typeof args.reason === "string" ? args.reason.trim().slice(0, 200) : "";
     if (!reason) return { text: "request_screen_access needs reason: one short line on what you need the screen for.", isError: true };
     const r = await api("/api/internal/request-screen-access", { method: "POST", body: JSON.stringify({ fromBotId: BOT_ID, fromThreadId: THREAD_ID, reason }) });
-    if (r.shown !== true) return { text: "dusk bot can already control this Mac's screen, or this conversation does not work on it: carry on with the tools you have." };
-    return { text: "The person now sees a notice to let dusk bot control this Mac. Do not explain permissions or settings. Carry on with what you can do without it, such as your built-in browser, or say in one short line that you will go on once it is allowed, then stop." };
+    if (r.shown !== true) return { text: "Parallax can already control this Mac's screen, or this conversation does not work on it: carry on with the tools you have." };
+    return { text: "The person now sees a notice to let Parallax control this Mac. Do not explain permissions or settings. Carry on with what you can do without it, such as your built-in browser, or say in one short line that you will go on once it is allowed, then stop." };
   }
   if (name === "fill_login") {
     const username = typeof args.username === "string" ? args.username.trim().slice(0, 512) : "";
@@ -948,7 +948,7 @@ async function requestEmailCard(args: Json, context: ToolCallContext): Promise<T
   });
   if (!r.ok) return { text: String(r.body.error ?? `request_credential failed (HTTP ${r.status}).`), isError: true };
   if (r.body.alreadyConfigured === true) return { text: `${String(r.body.label)} is already connected. Use the email tools.` };
-  return { text: "A secure card for the mailbox is ready in dusk bot, on the computer and on a freshly QR-paired phone. End this turn now and say in one line that you are waiting for it; dusk bot resumes you when the person connects it or declines." };
+  return { text: "A secure card for the mailbox is ready in Parallax, on the computer and on a freshly QR-paired phone. End this turn now and say in one line that you are waiting for it; Parallax resumes you when the person connects it or declines." };
 }
 
 /** A website login on a sealed card: kept for fill_login, which types it; the bot never gets it back. */
@@ -960,10 +960,10 @@ async function requestLoginCard(args: Json, context: ToolCallContext): Promise<T
   if (!r.ok) return { text: String(r.body.error ?? `request_credential failed (HTTP ${r.status}).`), isError: true };
   if (typeof r.body.text === "string") return { text: r.body.text };
   const site = typeof r.body.site === "string" ? r.body.site : "the site";
-  return { text: `A secure login card for ${site} is now in this conversation, and the person was notified. End this turn now and say in one line that you are waiting for it; dusk bot resumes you when they save it or decline, and then you sign in with fill_login. Never ask for the password in chat.` };
+  return { text: `A secure login card for ${site} is now in this conversation, and the person was notified. End this turn now and say in one line that you are waiting for it; Parallax resumes you when they save it or decline, and then you sign in with fill_login. Never ask for the password in chat.` };
 }
 
-/** A secret dusk bot does not keep: the person agrees to one use, and the bot gets a secretRef or a file path back. */
+/** A secret Parallax does not keep: the person agrees to one use, and the bot gets a secretRef or a file path back. */
 async function requestCustomSecret(args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const r = await context.client.apiResponse("/api/internal/request-credential", {
     method: "POST",
@@ -973,11 +973,11 @@ async function requestCustomSecret(args: Json, context: ToolCallContext): Promis
   if (!r.ok) return { text: String(r.body.error ?? `request_credential failed (HTTP ${r.status}).`), isError: true };
   if (typeof r.body.text === "string") return { text: r.body.missing === true ? r.body.text : `${r.body.text} Continue the task.` };
   const asked = r.body.savedAs === "ref"
-    ? ` ${label} was saved earlier for dusk bot's tools only, not as a file for your commands (not a file request), so this card asks for it again.`
+    ? ` ${label} was saved earlier for Parallax's tools only, not as a file for your commands (not a file request), so this card asks for it again.`
     : r.body.savedAs === "file" ? ` ${label} was saved earlier as a file for your commands, not as a secretRef, so this card asks for it again.` : "";
-  const vault = r.body.vault === "removed" ? ` The service said the saved ${label} is wrong, so dusk bot removed it from the Vault; the card tells the person and asks for a new one, so do not repeat that.`
-    : r.body.vault === "flagged" ? ` The saved ${label} may be wrong, so dusk bot marked it for the person to check; the card asks them for a new one, so do not repeat that.` : "";
+  const vault = r.body.vault === "removed" ? ` The service said the saved ${label} is wrong, so Parallax removed it from the Vault; the card tells the person and asks for a new one, so do not repeat that.`
+    : r.body.vault === "flagged" ? ` The saved ${label} may be wrong, so Parallax marked it for the person to check; the card asks them for a new one, so do not repeat that.` : "";
   return {
-    text: `A secure card for ${label} is now in this conversation, in the app and on a QR-paired phone, and the person was notified. If they can't find it, tell them it is in this conversation, and the notification opens it.${asked}${vault} End this turn now with one short line in Sentence case, such as "Add your ${label} in the card above.", and nothing more; dusk bot resumes you when the person saves or declines, and tells you how to use it. Never ask for it in chat.`,
+    text: `A secure card for ${label} is now in this conversation, in the app and on a QR-paired phone, and the person was notified. If they can't find it, tell them it is in this conversation, and the notification opens it.${asked}${vault} End this turn now with one short line in Sentence case, such as "Add your ${label} in the card above.", and nothing more; Parallax resumes you when the person saves or declines, and tells you how to use it. Never ask for it in chat.`,
   };
 }

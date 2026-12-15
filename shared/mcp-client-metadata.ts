@@ -1,5 +1,5 @@
-// dusk bot's OAuth client ID metadata document (MCP 2025-11-25 authorization, draft-ietf-oauth-client-id-metadata-document):
-// a vendor that advertises client_id_metadata_document_supported fetches this URL as our client id, so dusk bot signs in
+// Parallax's OAuth client ID metadata document (MCP 2025-11-25 authorization, draft-ietf-oauth-client-id-metadata-document):
+// a vendor that advertises client_id_metadata_document_supported fetches this URL as our client id, so Parallax signs in
 // without registering per vendor. Served by the account service on dusk.bot; its redirect is one fixed loopback port.
 
 export const MCP_CLIENT_ID = "https://dusk.bot/v1/oauth/mcp-client.json";
@@ -13,7 +13,7 @@ export const MCP_CLIENT_METADATA_FIRST: ReadonlySet<string> = new Set(["https://
 
 export const MCP_CLIENT_METADATA = {
   client_id: MCP_CLIENT_ID,
-  client_name: "dusk bot",
+  client_name: "Parallax",
   client_uri: "https://dusk.bot",
   logo_uri: "https://dusk.bot/art/icon-512.png",
   redirect_uris: [MCP_CLIENT_METADATA_REDIRECT],

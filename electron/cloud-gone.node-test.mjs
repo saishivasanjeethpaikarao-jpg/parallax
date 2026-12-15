@@ -5,7 +5,7 @@ import { createCloudGone } from "./cloud-gone.mjs";
 
 const GONE = "https://d0123456789abcdef0123.dusk.bot";
 const LIVE = "https://dfedcba9876543210fedc.dusk.bot";
-const goneAnswer = () => new Response("This dusk bot was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } });
+const goneAnswer = () => new Response("This Parallax was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } });
 
 test("an origin the edge says was deleted is never called again: its fetch answers gone at once, and the syncers' lists leave it out", async () => {
   const calls = [];

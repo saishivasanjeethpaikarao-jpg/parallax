@@ -62,7 +62,7 @@ export async function landAfterRemoval(store: Store): Promise<Landing> {
  * when no other account stays signed in here, every one. */
 export type SignedOut = { account: string | null; othersStay: boolean; listed?: readonly string[] };
 
-/** Signing out of a dusk bot account on the phone: every dusk cloud it reached through that account leaves the phone
+/** Signing out of a Parallax account on the phone: every dusk cloud it reached through that account leaves the phone
  * (its device on the cloud, token, push registration, unsent messages and cached chats), Live Activities end, and the
  * account's session ends on the service. The phone's other accounts and their clouds stay, and so do computers paired
  * with their own QR or code; with nothing left the app opens on its first screen. */

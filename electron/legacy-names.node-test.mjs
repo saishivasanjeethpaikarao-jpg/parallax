@@ -28,7 +28,7 @@ test("old env names count as the new ones, and a new name already set wins", () 
   assert.deepEqual(lower, { DUSK_cloud_ready_token: "t" }, "windows spells env names in any case");
 });
 
-test("never adopts OpenMausBot's folders: the data and companion folders are always dusk bot's own", (t) => {
+test("never adopts OpenMausBot's folders: the data and companion folders are always Parallax's own", (t) => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "legacy-off-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   fs.mkdirSync(path.join(home, LEGACY.dataDirName));
@@ -65,7 +65,7 @@ test("electron's own folder is copied, not moved, without chromium's locks", (t)
   write(path.join(old, "credentials.bin"), "sealed");
   write(path.join(old, "Local Storage", "leveldb", "000001.log"), "prefs");
   write(path.join(old, "SingletonLock"), "x");
-  const next = path.join(appData, "Dusk Bot");
+  const next = path.join(appData, "Parallax");
   assert.equal(migrateLegacyUserData(next, appData), true);
   assert.equal(fs.readFileSync(path.join(next, "credentials.bin"), "utf8"), "sealed");
   assert.equal(fs.readFileSync(path.join(next, "Local Storage", "leveldb", "000001.log"), "utf8"), "prefs");
@@ -90,11 +90,11 @@ test("the keychain key is copied under the new app name through stdin, only when
     const key = `${args[2]}|${args[4]}`;
     return items.has(key) ? { status: 0, stdout: args.includes("-w") ? `${items.get(key)}\n` : "" } : { status: 44 };
   };
-  assert.equal(carryLegacySafeStorageKey({ name: "Dusk Bot", run }), "copied");
-  const next = safeStorageItem("Dusk Bot");
+  assert.equal(carryLegacySafeStorageKey({ name: "Parallax", run }), "copied");
+  const next = safeStorageItem("Parallax");
   assert.equal(items.get(`${next.service}|${next.account}`), "s3cret\"key");
   assert.ok(calls.every((call) => !call.args.some((arg) => arg.includes("s3cret"))), "never in a process list");
-  assert.equal(carryLegacySafeStorageKey({ name: "Dusk Bot", run }), "present");
+  assert.equal(carryLegacySafeStorageKey({ name: "Parallax", run }), "present");
   assert.equal(carryLegacySafeStorageKey({ name: "duskbot", packaged: false, run: () => ({ status: 44 }) }), "none");
 });
 

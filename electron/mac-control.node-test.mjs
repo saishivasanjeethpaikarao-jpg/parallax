@@ -113,7 +113,7 @@ test("a server that refuses this session is asked again only much later, and the
   const waits = [], lines = [];
   let asked = 0;
   const host = createMacControlHost({
-    fetch: async () => { asked += 1; return Response.json({ error: "Only the owner's own dusk bot app on their Mac can serve this server's bots." }, { status: 403 }); },
+    fetch: async () => { asked += 1; return Response.json({ error: "Only the owner's own Parallax app on their Mac can serve this server's bots." }, { status: 403 }); },
     name: () => "Mac", execute: async () => ({ ok: true, result: { text: "" } }), log: (line) => lines.push(line),
     wait: async (ms, signal) => { waits.push(ms); if (waits.length > 2) await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true })); },
   });
@@ -122,7 +122,7 @@ test("a server that refuses this session is asked again only much later, and the
   host.close();
   assert.equal(asked, 3);
   assert.deepEqual(waits, [600_000, 600_000, 600_000]);
-  assert.deepEqual(lines, ["mac control: https://vps.example.com does not take this Mac's work (403: Only the owner's own dusk bot app on their Mac can serve this server's bots.); asking again every 10 min"]);
+  assert.deepEqual(lines, ["mac control: https://vps.example.com does not take this Mac's work (403: Only the owner's own Parallax app on their Mac can serve this server's bots.); asking again every 10 min"]);
 });
 
 test("a poll refused for having no session signs in once and asks again at once", async () => {

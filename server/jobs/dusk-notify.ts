@@ -1,11 +1,11 @@
 // `dusk-notify [--tell] <text>` inside a background job: wakes the bot with the text (it decides what to tell the
-// person), or with --tell posts the text in the chat as is. The text may also come on stdin. Exits 0 once dusk bot
+// person), or with --tell posts the text in the chat as is. The text may also come on stdin. Exits 0 once Parallax
 // took it, 1 with the reason on stderr otherwise.
 import { request } from "node:http";
 
 export async function sendJobNote(text: string, tell: boolean, env: NodeJS.ProcessEnv = process.env): Promise<{ ok: boolean; status: number; body: string }> {
   const url = env.DUSK_JOB_NOTIFY_URL, token = env.DUSK_JOB_TOKEN;
-  if (!url || !token) return { ok: false, status: 0, body: "dusk-notify runs only inside a dusk bot background job." };
+  if (!url || !token) return { ok: false, status: 0, body: "dusk-notify runs only inside a Parallax background job." };
   const payload = JSON.stringify({ text, tell });
   return new Promise((resolve) => {
     const req = request(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "content-length": Buffer.byteLength(payload) } }, (res) => {
@@ -14,7 +14,7 @@ export async function sendJobNote(text: string, tell: boolean, env: NodeJS.Proce
       res.on("data", (chunk: string) => { body += chunk; });
       res.on("end", () => resolve({ ok: (res.statusCode ?? 0) < 300, status: res.statusCode ?? 0, body }));
     });
-    req.setTimeout(30_000, () => req.destroy(new Error("dusk bot did not answer in 30 s")));
+    req.setTimeout(30_000, () => req.destroy(new Error("Parallax did not answer in 30 s")));
     req.on("error", (error) => resolve({ ok: false, status: 0, body: error.message }));
     req.end(payload);
   });

@@ -26,7 +26,7 @@ describe("the update report's runs", () => {
     const host = createUpdateHost({ dataDir, version: "1.0.0", health: () => true, browser: async () => null, connected: async () => null, relay: async () => ({}) as never, log: () => {},
       runs: () => [
         { id: "a", status: "failed", finishedAt: Date.now() + 1, failedFor: "bot_failed", error: "Nitter returned 403, so current post metrics could not be reconciled." },
-        { id: "b", status: "failed", finishedAt: Date.now() + 2, failedFor: "restarted", error: "dusk bot restarted twice while this ran" },
+        { id: "b", status: "failed", finishedAt: Date.now() + 2, failedFor: "restarted", error: "Parallax restarted twice while this ran" },
         { id: "c", status: "failed", finishedAt: Date.now() + 3, error: "The assigned bot no longer exists" },
       ] });
     expect(host.report().runs.map(r => [r.id, r.task ?? false])).toEqual([["a", true], ["b", false], ["c", true]]);

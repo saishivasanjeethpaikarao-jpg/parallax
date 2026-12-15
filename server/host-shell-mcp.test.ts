@@ -134,7 +134,7 @@ describe("run_command", () => {
     expect(result.text).toMatch(/^The command was killed \(signal 9\) before its time limit, most likely because the computer ran out of memory\./);
     expect(result.text).toContain("started");
   });
-  it("keeps dusk bot's variables and API keys out of the command's environment", async () => {
+  it("keeps Parallax's variables and API keys out of the command's environment", async () => {
     let seen: NodeJS.ProcessEnv = {};
     const run: Runner = async (_file, _args, options) => { seen = options.env; return { code: 0, stdout: "", stderr: "", timedOut: false }; };
     await runCommand({ command: "env" }, { cwd, env: { PATH: "/bin", DUSK_MCP_TOKEN_DATA: "x", OPENAI_COMPAT_API_KEY: "k", ELECTRON_RUN_AS_NODE: "1" }, run });
@@ -200,7 +200,7 @@ describe("find_files", () => {
     expect(search!.env).toEqual({ FIND_QUERY: "it's 50%", FIND_CONTENT: "0", FIND_FOLDER: "", FIND_LIMIT: "20" });
     expect(where).toEqual({ file: "where.exe", args: ["/r", "C:\\Users\\a", "*it's 50%*"] });
   });
-  it("lists matches without dusk bot's own folders, and says when nothing matched", async () => {
+  it("lists matches without Parallax's own folders, and says when nothing matched", async () => {
     const run: Runner = async () => ({ code: 0, stdout: "/Users/a/Documents/invoice.pdf\n/Users/a/Library/Application Support/dusk/x/invoice.json\n", stderr: "", timedOut: false });
     const found = await findFiles({ query: "invoice" }, { platform: "darwin", home: "/Users/a", hidden: ["/Users/a/Library/Application Support/dusk"], env: {}, run });
     expect(found).toEqual({ text: "/Users/a/Documents/invoice.pdf" });

@@ -79,7 +79,7 @@ function pausedWorld({ resumeMs = 8_000 } = {}) {
 test("the provider's pause page is told from the home's own answers", () => {
   assert.equal(providerPausePage(PAGE), true);
   assert.equal(providerPausePage("Sandbox Offline"), true);
-  assert.equal(providerPausePage("This dusk bot is asleep. It wakes when someone uses it."), false);
+  assert.equal(providerPausePage("This Parallax is asleep. It wakes when someone uses it."), false);
   assert.equal(providerPausePage('{"app":"duskbot"}'), false);
   assert.equal(providerPausePage(undefined), false);
 });

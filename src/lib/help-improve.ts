@@ -42,7 +42,7 @@ export function saveUsageSignals(patch: UsageSignalsPatch, where: SharingPlace, 
   return saved;
 }
 
-/** Settings' "help improve dusk bot" and "session notes" switches. `signals` is null until read; `failed` when reading
+/** Settings' "help improve Parallax" and "session notes" switches. `signals` is null until read; `failed` when reading
  * or saving did not work. */
 export function useHelpImprove(where: SharingPlace) {
   const [signals, setSignals] = useState<UsageSignals | null>(null);

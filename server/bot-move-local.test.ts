@@ -245,13 +245,13 @@ describe("Claude Code's and Gemini CLI's own agents", () => {
   });
 });
 
-describe("dusk bot's older builds", () => {
+describe("Parallax's older builds", () => {
   it("reads the bots of a left-behind ~/.openmausbot, not its helper, hidden bots or chats", () => {
     const home = newHome();
     const secrets = plantOpenMausBot(home);
     const machine = machineAt(home);
     const app = lookForBots(machine, { dataDir: join(home, ".duskbot") }).apps[0]!;
-    expect(app).toMatchObject({ source: "openmausbot", app: "your earlier dusk bot", where: "~/.openmausbot" });
+    expect(app).toMatchObject({ source: "openmausbot", app: "your earlier Parallax", where: "~/.openmausbot" });
     expect(app.bots).toHaveLength(1);
     expect(app.bots[0]).toMatchObject({ name: "Ledger", title: "Bookkeeper", color: "teal", instructions: "You track every expense and flag anything odd." });
     expect(Object.keys(app.bots[0]!.memoryFiles!)).toEqual(["MEMORY.md", "memory/vendors.md"]);

@@ -214,7 +214,7 @@ describe("suggestions: spotting and delivery", () => {
 
   it("never reads a Do it request as the person's own words", async () => {
     const env = setup();
-    env.conversations.scout = [{ threadId: "t-scout", lines: [{ by: "person", text: "Do it: Prep a shortlist.\n\nWhat dusk bot found: I'm job hunting for product design roles in Lisbon" }] }];
+    env.conversations.scout = [{ threadId: "t-scout", lines: [{ by: "person", text: "Do it: Prep a shortlist.\n\nWhat Parallax found: I'm job hunting for product design roles in Lisbon" }] }];
     await env.due();
     expect(await env.offers.pass()).toEqual({ kind: "quiet", why: "no goal due" });
     expect(env.prompts).toEqual([]);

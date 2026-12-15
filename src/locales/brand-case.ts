@@ -23,7 +23,7 @@ export const KEEP_PHRASES: readonly string[] = [
   "Screen Recording", "Speech Recognition", "Microphone and Speech Recognition", "Dictation in System Settings → Keyboard", "Dictation in System Settings",
   "Authorization: Bearer", "Authorization, with Bearer", "Gmail, Calendar",
   "Home Screen", "App Store", "Google Play", "Apple Pay", "Google Pay", "G Pay", "Mac mini",
-  "Dusk Bot", "Claude Code", "Hermes Agent", "Kimi Code", "Fish Audio", "LM Studio", "Google AI Studio", "Hacker News", "Vercel AI Gateway",
+  "Parallax", "Claude Code", "Hermes Agent", "Kimi Code", "Fish Audio", "LM Studio", "Google AI Studio", "Hacker News", "Vercel AI Gateway",
   "Cloudflare Workers AI", "OpenCode Zen, Go", "OpenCode Zen and Go", "DeepSeek Harness", "Grok Imagine", "Muse Wonder", "Wispr Flow",
   "Cua Driver", "VS Code", "Node.js", "Wi-Fi", "Gmail, Calendar or Drive", "Outlook, Calendar or OneDrive", "Google Drive",
   "1Password", "AirPods Pro", "Google Calendar", "Google Sheets", "Google Docs", "Google Meet", "Microsoft Teams", "X Developer",
@@ -95,7 +95,7 @@ export function isFragment(key: string): boolean {
 }
 
 /** lowercase words a string may start with: other companies' own lowercase names and commands typed as written */
-export const LOWERCASE_STARTS: readonly string[] = ["dusk bot", "dusk cloud", "npm", "pnpm", "npx", "noVNC", "iPhone", "iPad", "iOS", "macOS", "x.com", "e.g."];
+export const LOWERCASE_STARTS: readonly string[] = ["Parallax", "dusk cloud", "npm", "pnpm", "npx", "noVNC", "iPhone", "iPad", "iOS", "macOS", "x.com", "e.g."];
 
 const ABBREVIATION_BEFORE = /\b(?:e\.g|i\.e|etc|vs|approx)\.\s*$/i;
 
@@ -137,7 +137,7 @@ export const QUOTED_BUTTONS: readonly string[] = ["Take over", "Take control", "
 const QUOTED_BUTTON = new RegExp(`(?<![\\w'’])(?:${[...QUOTED_BUTTONS].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\w'’])`, "g");
 
 /** the policy for one English entry: sentence case everywhere (labels, buttons, titles, messages), other companies' names keep
- * their own case, "dusk bot" and "dusk cloud" stay lowercase, and the fragments filled into another line stay lowercase */
+ * their own case, "Parallax" and "dusk cloud" stay lowercase, and the fragments filled into another line stay lowercase */
 export function entryCase(key: string, value: string): string {
   if (EXEMPT_KEYS.some((pattern) => pattern.test(key))) return value;
   if (isFragment(key)) return brandCase(value);

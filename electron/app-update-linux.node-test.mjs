@@ -12,7 +12,7 @@ const { privateKey } = generateKeyPairSync("ed25519");
 const keys = [{ kid: "test-desk", x: createPublicKey(privateKey).export({ format: "jwk" }).x }];
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 function manifest(version, sums) {
-  const head = `r1.test-desk.${Buffer.from(JSON.stringify({ v: 1, kind: "desktop", name: "dusk bot", version, sha256: sha(sums), signedAt: 1 })).toString("base64url")}`;
+  const head = `r1.test-desk.${Buffer.from(JSON.stringify({ v: 1, kind: "desktop", name: "Parallax", version, sha256: sha(sums), signedAt: 1 })).toString("base64url")}`;
   return { v: 1, version, sha256sums: sha(sums), signature: `${head}.${sign(null, Buffer.from(head), privateKey).toString("base64url")}` };
 }
 
@@ -21,7 +21,7 @@ const LINUX_SWAP = { skip: process.platform === "win32" && "an AppImage only run
 const IMAGE = "DuskBot-1.1.0-x86_64.AppImage";
 const NEW = "new appimage bytes";
 
-/** a person's AppImage at ~/Applications/Dusk Bot.AppImage, version 1.0.0, and an updater that may replace it */
+/** a person's AppImage at ~/Applications/Parallax.AppImage, version 1.0.0, and an updater that may replace it */
 function world({ served = Buffer.from(NEW), routes: extra = {}, blocked, current = "1.0.0", fsImpl } = {}) {
   const sums = `${sha("zip")}  DuskBot-1.1.0-x64.zip\n${sha(NEW)}  ${IMAGE}\n${sha("deb")}  DuskBot-1.1.0-amd64.deb\n`;
   const routes = new Map([
@@ -33,7 +33,7 @@ function world({ served = Buffer.from(NEW), routes: extra = {}, blocked, current
   const root = mkdtempSync(join(tmpdir(), "dusk-appimage-update-"));
   const apps = join(root, "Applications"), dir = join(root, "app-update");
   mkdirSync(apps);
-  const target = join(apps, "Dusk Bot.AppImage");
+  const target = join(apps, "Parallax.AppImage");
   writeFileSync(target, "old appimage bytes");
   chmodSync(target, 0o700);
   const w = { root, target, dir, fetched: [], relaunched: [], quits: 0, failures: [] };
@@ -59,7 +59,7 @@ test("an AppImage downloads its release, checked against the signed sums, and re
   assert.equal(await w.updater.check(), "1.1.0");
   assert.equal(readFileSync(w.target, "utf8"), NEW);
   assert.equal(statSync(w.target).mode & 0o777, 0o755);
-  assert.deepEqual(readdirSync(join(w.root, "Applications")), ["Dusk Bot.AppImage"]);
+  assert.deepEqual(readdirSync(join(w.root, "Applications")), ["Parallax.AppImage"]);
   assert.equal(existsSync(join(w.dir, IMAGE)), false);
   assert.equal(swappedVersion(w.dir), "1.1.0");
   assert.equal(w.fetched.at(-1), mirrorUrl("1.1.0", IMAGE));
@@ -102,7 +102,7 @@ test("a download on another disk is copied next to the AppImage and checked befo
   const w = world({ fsImpl: { ...fs, renameSync: (from, to) => { if (!crossed++ && from.endsWith(IMAGE)) throw Object.assign(new Error("cross-device"), { code: "EXDEV" }); return fs.renameSync(from, to); } } });
   assert.equal(await w.updater.check(), "1.1.0");
   assert.equal(readFileSync(w.target, "utf8"), NEW);
-  assert.deepEqual(readdirSync(join(w.root, "Applications")), ["Dusk Bot.AppImage"]);
+  assert.deepEqual(readdirSync(join(w.root, "Applications")), ["Parallax.AppImage"]);
   done(w);
 });
 
@@ -111,7 +111,7 @@ test("a swap that fails leaves the old AppImage and no part file", LINUX_SWAP, a
   assert.equal(await w.updater.check(), null);
   assert.equal(w.failures[0].stage, "install");
   assert.equal(readFileSync(w.target, "utf8"), "old appimage bytes");
-  assert.deepEqual(readdirSync(join(w.root, "Applications")), ["Dusk Bot.AppImage"]);
+  assert.deepEqual(readdirSync(join(w.root, "Applications")), ["Parallax.AppImage"]);
   done(w);
 });
 
@@ -139,9 +139,9 @@ test("appImagePlace, the swapped file's mode and the relaunch arguments", () => 
 test("appImageUpdates relaunches $APPIMAGE with the person's switches", () => {
   const calls = [];
   const app = { getVersion: () => "1.0.0", quit: () => calls.push("quit"), relaunch: (options) => calls.push(options) };
-  const options = appImageUpdates({ app, dir: "/tmp/none", env: { APPIMAGE: "/home/me/Dusk Bot.AppImage" }, argv: ["/tmp/.mount_x/duskbot", "--no-sandbox"] });
+  const options = appImageUpdates({ app, dir: "/tmp/none", env: { APPIMAGE: "/home/me/Parallax.AppImage" }, argv: ["/tmp/.mount_x/duskbot", "--no-sandbox"] });
   assert.equal(options.platform, "linux");
   assert.equal(options.appImage, true);
   options.installer.install();
-  assert.deepEqual(calls, [{ execPath: "/home/me/Dusk Bot.AppImage", args: ["--no-sandbox"] }, "quit"]);
+  assert.deepEqual(calls, [{ execPath: "/home/me/Parallax.AppImage", args: ["--no-sandbox"] }, "quit"]);
 });

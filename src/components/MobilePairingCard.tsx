@@ -78,7 +78,7 @@ type AccountBridge = Required<Pick<CloudPlanBridge, "phoneSignIn" | "signIn" | "
 /** how long main renews a phone sign-in code without asking again (electron/cloud-plan-ipc.mjs PHONE_SIGN_IN_RENEW_MS, 75 min), less a margin */
 const SIGN_IN_QUIET_MS = 70 * 60_000;
 
-/** The desktop app's own dusk bot account, for its phone QR: the QR shows only once this computer is signed in, and
+/** The desktop app's own Parallax account, for its phone QR: the QR shows only once this computer is signed in, and
  * carries a code that logs the phone in to the same account as it pairs. A browser tab, a remote server's page and an
  * older app have none. */
 export function desktopAccountBridge(remote: boolean, cloudHome: boolean): AccountBridge | null {

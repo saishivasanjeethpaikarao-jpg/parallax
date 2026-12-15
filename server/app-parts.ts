@@ -372,7 +372,7 @@ export function createPartsDownloader(options: {
     try {
       options.log?.(`app parts: getting ${part.name} ${part.id} (${Math.round(part.bytes / 1024 / 1024)} MB, digest pinned)`);
       const sources = partSources(part.url);
-      const lock = await partLock(options.root, part, { signal: controller.signal, onWait: () => options.log?.(`app parts: another dusk bot process is getting ${part.name}; waiting for it`) });
+      const lock = await partLock(options.root, part, { signal: controller.signal, onWait: () => options.log?.(`app parts: another Parallax process is getting ${part.name}; waiting for it`) });
       let directory = partDirectory(options.root, part);
       if (lock.kind === "mine") {
         try {

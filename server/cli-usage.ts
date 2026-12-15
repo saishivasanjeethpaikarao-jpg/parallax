@@ -53,7 +53,7 @@ start   same as duskbot: use your saved settings and open the workspace
 serve   starts the server without prompts and prints a pairing link + QR code
 pair    mints a pairing code against a running server (--client: chat only).
         Without --phone it signs in a web browser. --phone ios|android pairs
-        the dusk bot phone app instead, the only way a phone gets
+        the Parallax phone app instead, the only way a phone gets
         notifications; it needs an HTTPS address the phone can reach (the
         server's own, --public-url https://host, or the link service) and
         says so plainly when there is none. --public-url names that address
@@ -62,7 +62,7 @@ push    which paired phones can get notifications; "push test" sends each a
         test notification and says what the push service answered
 sessions lists paired devices; "sessions revoke ID" signs one out
 status  what the server says about itself
-update  whether a newer dusk bot is out, what changed for the server, and
+update  whether a newer Parallax is out, what changed for the server, and
         the right way to update this install: an npm install downloads it,
         checks it against the signed release and installs it (asks first;
         --yes skips the question); Docker, the desktop app, a linked server
@@ -73,7 +73,7 @@ version the version and how this copy was installed (--check: as update --check)
 vps     read-only Linux VPS status, host resources, managed computers and
         bounded redacted logs, including when the server is stopped.
         Run on the VPS; no sudo, service changes or credential reads.
-login   signs this machine in to a dusk bot account (an emailed code)
+login   signs this machine in to a Parallax account (an emailed code)
         and reserves its public address for --tunnel. dusk.bot does not run
         that service today; link a server with the app's one line instead
 logout  releases that address and signs out
@@ -86,7 +86,7 @@ service keep the server running across reboots: writes a systemd unit
         package permanently first (see the end of this help).
 browser install: the bots' browser engine (agent-browser, pinned) into the
         data dir, and Chrome for Testing into the user's browser cache
-        (Linux ARM64: dusk bot's pinned download, into the data dir).
+        (Linux ARM64: Parallax's pinned download, into the data dir).
         --with-deps also installs
         the Linux libraries Chrome needs (run as root once). Then run
         browser install as the user running serve, from that user's home.

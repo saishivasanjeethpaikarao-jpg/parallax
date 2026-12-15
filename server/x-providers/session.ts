@@ -34,7 +34,7 @@ export const X_ACCOUNT_TELL = {
   signedOut: "To get live X results, sign in to x.com in my browser.",
 } as const;
 
-/** The bot's browser this person signs in to X with: dusk bot's own Chrome engine, a kept profile. */
+/** The bot's browser this person signs in to X with: Parallax's own Chrome engine, a kept profile. */
 export interface XSessionTarget { key: string; session: string }
 
 export interface XSessionBrowser {

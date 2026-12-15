@@ -1,4 +1,4 @@
-// Sign-in to dusk bot's own OAuth apps (shared/native-connectors.json): a device code (RFC 8628) the person types on the
+// Sign-in to Parallax's own OAuth apps (shared/native-connectors.json): a device code (RFC 8628) the person types on the
 // vendor's page, or the vendor's page sending the browser back to this computer's loopback address with PKCE (RFC 8252).
 // Neither needs an app review for the scopes listed there. GitHub App device tokens refresh with the client id alone;
 // Google's installed-app secret is not confidential (Google's OAuth docs), so a release may carry it.

@@ -115,7 +115,7 @@ export function dialogAnswerOf(params: unknown): DialogAnswer {
   return { accept, ...(accept && typeof args?.promptText === "string" ? { promptText: args.promptText.slice(0, MESSAGE_LIMIT) } : {}) };
 }
 
-/** The call's params without the dialog answer, which is dusk bot's and never reaches the engine. */
+/** The call's params without the dialog answer, which is Parallax's and never reaches the engine. */
 export function withoutDialogAnswer(params: unknown): unknown {
   const record = params as { arguments?: unknown } | null;
   const args = record?.arguments;
@@ -124,15 +124,15 @@ export function withoutDialogAnswer(params: unknown): unknown {
   return { ...record, arguments: rest };
 }
 
-/** What the bot is told after its call brought up a page question that dusk bot answered for it. */
+/** What the bot is told after its call brought up a page question that Parallax answered for it. */
 export function dialogNote(dialog: PageDialog, answer: DialogAnswer): string {
   const asked = `The page asked ${JSON.stringify(dialog.message)} (a ${dialog.type} dialog)`;
-  if (answer.accept) return `${asked} and dusk bot answered OK${dialog.type === "prompt" ? ` with ${JSON.stringify(answer.promptText ?? dialog.defaultValue)}` : ""}, as this call asked.`;
-  return `${asked} and dusk bot answered Cancel so the page would not stay stuck, so it did not get a yes. To answer OK instead, make this same call again with "dialog": "accept"${dialog.type === "prompt" ? ' and "promptText": "your answer"' : ""}.`;
+  if (answer.accept) return `${asked} and Parallax answered OK${dialog.type === "prompt" ? ` with ${JSON.stringify(answer.promptText ?? dialog.defaultValue)}` : ""}, as this call asked.`;
+  return `${asked} and Parallax answered Cancel so the page would not stay stuck, so it did not get a yes. To answer OK instead, make this same call again with "dialog": "accept"${dialog.type === "prompt" ? ' and "promptText": "your answer"' : ""}.`;
 }
 
 /** agent-browser 0.37.0 adds a warning naming an agent_browser_dialog tool it does not offer in the core set; once
- * dusk bot answered the dialog it is wrong twice over. */
+ * Parallax answered the dialog it is wrong twice over. */
 export function withoutDialogWarning(result: unknown): unknown {
   const content = (result as { content?: unknown } | null)?.content;
   if (!Array.isArray(content)) return result;
@@ -151,13 +151,13 @@ export type DevToolsOf = () => Promise<string | null>;
 type Watched = { watch: DialogWatch; call: (DialogAnswer & { asked: PageDialog[] }) | null };
 type Connect = (url: string, timeoutMs: number, listeners: CdpListeners) => Promise<Cdp>;
 const RETRY_MS = 15_000;
-/** How long a navigation waits for a site before dusk bot stops loading it. */
+/** How long a navigation waits for a site before Parallax stops loading it. */
 export const SITE_ANSWER_MS = 30_000;
 const NAVIGATIONS: ReadonlySet<string> = new Set(["open", "back", "forward", "reload", "tab_new"].map((name) => `agent_browser_${name}`));
 
 export const siteDidNotAnswer = (ms: number) =>
-  `The site did not answer within ${Math.round(ms / 1_000)} s, so dusk bot stopped loading it; the browser is free for your next call. The site may be down or very slow: check it once more in a while, or use another source.`;
-/** A navigation dusk bot stopped because its site never answered. */
+  `The site did not answer within ${Math.round(ms / 1_000)} s, so Parallax stopped loading it; the browser is free for your next call. The site may be down or very slow: check it once more in a while, or use another source.`;
+/** A navigation Parallax stopped because its site never answered. */
 export const stoppedLoad = (result: unknown): boolean =>
   (result as { isError?: unknown } | null)?.isError === true && String((result as { content?: Array<{ text?: unknown }> }).content?.[0]?.text ?? "").startsWith("The site did not answer within");
 

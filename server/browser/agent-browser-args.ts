@@ -28,7 +28,7 @@ export function refSelector(value: string): string {
   return ref ? `@${ref}` : value;
 }
 
-/** How long a script dusk bot wraps may run in the page: agent-browser 0.37.0 waits 120 s for a promise that never
+/** How long a script Parallax wraps may run in the page: agent-browser 0.37.0 waits 120 s for a promise that never
  * settles, and runs nothing else for the browser meanwhile. */
 export const PAGE_SCRIPT_MS = 25_000;
 
@@ -391,6 +391,6 @@ export async function newTabNavigated(url: () => Promise<string>, withinMs: numb
 export function refusedSignInNote(myChrome: boolean): string {
   const lead = "Google refuses every sign-in inside this automated browser, so do not retry it here.";
   return myChrome
-    ? `${lead} On the person's own request dusk bot moves this sign-in to their own Chrome (My Chrome), asking them first unless they gave Full access; the line after this says what happened.`
+    ? `${lead} On the person's own request Parallax moves this sign-in to their own Chrome (My Chrome), asking them first unless they gave Full access; the line after this says what happened.`
     : `${lead} Use a connected Google app (Gmail, Calendar, Drive) if one does the job; otherwise say in one plain line that Google blocks sign-in in the bot's browser and that their own Chrome (My Chrome, on their computer) can do it.`;
 }

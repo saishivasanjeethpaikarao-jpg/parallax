@@ -17,7 +17,7 @@ export interface ScreenTool { name: string; description: string; inputSchema: Re
 /** Offered instead of the screen tools while the Mac allows its screen but computer control lacks its grants there. */
 export const SCREEN_ACCESS_TOOL: ScreenTool = {
   name: "mac_request_screen_access",
-  description: "Ask the person, on their Mac, to let dusk bot see and use its screen (Accessibility and Screen Recording). Call it once when a task needs the Mac's screen; the screen tools appear on a later turn once they allow it.",
+  description: "Ask the person, on their Mac, to let Parallax see and use its screen (Accessibility and Screen Recording). Call it once when a task needs the Mac's screen; the screen tools appear on a later turn once they allow it.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
 };
 

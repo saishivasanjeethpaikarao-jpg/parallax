@@ -172,7 +172,7 @@ test("reading a browser's window, or the whole desktop, counts as outside conten
     assert.equal(screenReadOutside("get_window_state", { app }), true, app);
   }
   assert.equal(screenReadOutside("get_window_state", { app: "Notes com.apple.Notes" }), false);
-  assert.equal(screenReadOutside("get_window_state", { app: "Dusk Bot bot.dusk.app" }), false);
+  assert.equal(screenReadOutside("get_window_state", { app: "Parallax bot.dusk.app" }), false);
   assert.equal(screenReadOutside("get_window_state", { app: null }), true);
   assert.equal(screenReadOutside("get_desktop_state", undefined), true);
   assert.equal(screenReadOutside("list_apps", { app: "Safari" }), false);

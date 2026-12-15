@@ -14,7 +14,7 @@ const { privateKey } = generateKeyPairSync("ed25519");
 const keys = [{ kid: "test-desk", x: createPublicKey(privateKey).export({ format: "jwk" }).x }];
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 function manifest(version, sums, kid = "test-desk", key = privateKey) {
-  const head = `r1.${kid}.${Buffer.from(JSON.stringify({ v: 1, kind: "desktop", name: "dusk bot", version, sha256: sha(sums), signedAt: 1 })).toString("base64url")}`;
+  const head = `r1.${kid}.${Buffer.from(JSON.stringify({ v: 1, kind: "desktop", name: "Parallax", version, sha256: sha(sums), signedAt: 1 })).toString("base64url")}`;
   return { v: 1, version, sha256sums: sha(sums), signature: `${head}.${sign(null, Buffer.from(head), key).toString("base64url")}` };
 }
 const IDLE = { ready: null, available: null, progress: null, checking: false, failed: false, retrying: false, blocked: null, manual: null };
@@ -424,7 +424,7 @@ test("failure reasons are short words with no paths, urls or quoted text", () =>
   assert.equal(failReason(new TypeError("terminated", { cause: { code: "UND_ERR_SOCKET" } })), "terminated_und_err_socket");
   assert.equal(failReason(new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } })), "enotfound");
   assert.equal(failReason(Object.assign(new Error("EACCES: permission denied, open '/Users/sam/Library/x'"), { code: "EACCES" })), "no_access");
-  assert.equal(failReason(new Error("Cannot update while running on a read-only volume. The application is on /Volumes/dusk bot/DuskBot.app")), "cannot_update_while_running_on_a_read_on");
+  assert.equal(failReason(new Error("Cannot update while running on a read-only volume. The application is on /Volumes/Parallax/DuskBot.app")), "cannot_update_while_running_on_a_read_on");
   assert.equal(failReason(new Error("could not open /Users/sam/Library/Application Support/x and https://example.com/a?b=c 'sam@example.com'")), "could_not_open");
   assert.equal(failReason(new DOMException("The operation was aborted due to timeout", "TimeoutError")), "timeout");
   for (const reason of ["terminated_und_err_socket", "no_access", "cannot_update_while_running_on_a_read_on"]) assert.match(reason, /^[a-z][a-z0-9_]{0,39}$/);
@@ -433,7 +433,7 @@ test("failure reasons are short words with no paths, urls or quoted text", () =>
 
 test("a translocated or disk-image copy is asked to move, an unwritable folder downloads by hand, and nothing is downloaded", async () => {
   assert.equal(updatePlace("/private/var/folders/x/T/AppTranslocation/ABC/d/DuskBot.app", () => true), "move");
-  assert.equal(updatePlace("/Volumes/dusk bot/DuskBot.app", () => false), "move");
+  assert.equal(updatePlace("/Volumes/Parallax/DuskBot.app", () => false), "move");
   assert.equal(updatePlace("/Applications/DuskBot.app", () => false), "readonly");
   assert.equal(updatePlace("/Applications/DuskBot.app", () => true), null);
   const move = world({ blocked: "move" });
@@ -649,9 +649,9 @@ test("Squirrel.Mac's bytes count only this app's ShipIt folders made since the i
   const { mkdirSync } = await import("node:fs");
   const root = mkdtempSync(join(tmpdir(), "dusk-tmp-"));
   assert.equal(squirrelBytes(root, "bot.dusk.app", 0), null);
-  mkdirSync(join(root, "bot.dusk.app.ShipIt.aaaa", "Dusk Bot.app", "Contents"), { recursive: true });
+  mkdirSync(join(root, "bot.dusk.app.ShipIt.aaaa", "Parallax.app", "Contents"), { recursive: true });
   writeFileSync(join(root, "bot.dusk.app.ShipIt.aaaa", "update.zip"), Buffer.alloc(300));
-  writeFileSync(join(root, "bot.dusk.app.ShipIt.aaaa", "Dusk Bot.app", "Contents", "Info.plist"), Buffer.alloc(50));
+  writeFileSync(join(root, "bot.dusk.app.ShipIt.aaaa", "Parallax.app", "Contents", "Info.plist"), Buffer.alloc(50));
   mkdirSync(join(root, "com.other.app.ShipIt.bbbb"));
   writeFileSync(join(root, "com.other.app.ShipIt.bbbb", "update.zip"), Buffer.alloc(999));
   assert.equal(squirrelBytes(root, "bot.dusk.app", 0), 350);

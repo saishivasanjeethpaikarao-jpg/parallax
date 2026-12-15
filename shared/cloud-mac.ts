@@ -1,4 +1,4 @@
-/** "Cloud bots use this Mac": the person's own dusk cloud reaches their Mac through the dusk bot app on it. */
+/** "Cloud bots use this Mac": the person's own dusk cloud reaches their Mac through the Parallax app on it. */
 
 /** The Mac tools a dusk cloud's bots get. No screen tools: this never needs Screen Recording or Accessibility. */
 export const CLOUD_MAC_TOOL_NAMES = ["mac_exec", "mac_read_file", "mac_write_file", "mac_list", "mac_open", "mac_download", "mac_send_file"] as const;
@@ -48,7 +48,7 @@ export interface CloudMacState {
   /** "Let them use this Mac's screen": on unless the person turned it off; its tools appear once computer control has
    * its grants, and before that a bot can ask for them on this Mac. */
   screen: boolean;
-  /** This Mac's own computer control (Accessibility and Screen Recording given to dusk bot) is running. */
+  /** This Mac's own computer control (Accessibility and Screen Recording given to Parallax) is running. */
   screenReady: boolean;
   /** The bot using this Mac's screen right now, for the indicator; null when none is. */
   onScreen: { bot: string } | null;

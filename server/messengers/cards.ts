@@ -6,8 +6,8 @@ export interface CardChoice { label: string; reply: { behavior: "allow" | "deny"
 
 const MAX_CHOICES = 8;
 
-/** The buttons a card gets in the owner's chat app, or null when only dusk bot can answer it. Security: the same cards a
- * Live call or a 👍 may answer (liveCardKind): a review, a purchase or a setup change still waits for dusk bot. */
+/** The buttons a card gets in the owner's chat app, or null when only Parallax can answer it. Security: the same cards a
+ * Live call or a 👍 may answer (liveCardKind): a review, a purchase or a setup change still waits for Parallax. */
 export function cardChoices(card: OptionCardData | undefined): CardChoice[] | null {
   const kind = liveCardKind(card);
   if (!card || !kind || kind === "review") return null;
@@ -24,5 +24,5 @@ export function cardChoices(card: OptionCardData | undefined): CardChoice[] | nu
 }
 
 export function cardText(card: OptionCardData): string {
-  return [card.title, card.subtitle].map((part) => part?.trim()).filter(Boolean).join("\n\n") || "dusk bot is waiting for your answer.";
+  return [card.title, card.subtitle].map((part) => part?.trim()).filter(Boolean).join("\n\n") || "Parallax is waiting for your answer.";
 }

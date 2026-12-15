@@ -15,7 +15,7 @@ test("exit codes read the way Windows names them", () => {
 
 test("a process name becomes one analytics word", () => {
   assert.equal(serviceWord("Network Service"), "network_service");
-  assert.equal(serviceWord("dusk bot server"), "dusk_bot_server");
+  assert.equal(serviceWord("Parallax server"), "dusk_bot_server");
   assert.equal(serviceWord(""), null);
   assert.equal(serviceWord(undefined), null);
 });
@@ -62,14 +62,14 @@ test("a server that throws while starting is named by the error Node printed, no
     tail.push(run.stderr);
     return tail.problem();
   };
-  assert.equal(thrown("class DataDirLeaseError extends Error { name = 'DataDirLeaseError' }; function leaseError(m) { return new DataDirLeaseError(m) }; throw leaseError('The dusk bot desktop lease delegation is invalid; refusing to start to protect its state.')"),
-    "DataDirLeaseError: The dusk bot desktop lease delegation is invalid; refusing to start to protect its state.");
+  assert.equal(thrown("class DataDirLeaseError extends Error { name = 'DataDirLeaseError' }; function leaseError(m) { return new DataDirLeaseError(m) }; throw leaseError('The Parallax desktop lease delegation is invalid; refusing to start to protect its state.')"),
+    "DataDirLeaseError: The Parallax desktop lease delegation is invalid; refusing to start to protect its state.");
   assert.equal(thrown("const store = {}; store.bots.map(String)"), "TypeError: Cannot read properties of undefined (reading [text])");
   assert.equal(thrown("Promise.reject(new RangeError('Invalid time value'))"), "RangeError: Invalid time value");
   const listen = createStderrTail();
-  listen.push("dusk bot cannot listen on 127.0.0.1:18799: the port is already in use, often by another dusk bot server on the same host. Stop that program, or set DUSK_PORT to another port.\n");
-  assert.match(listen.problem() ?? "", /^dusk bot cannot listen on \[ip\]:18799: the port is already in use/);
+  listen.push("Parallax cannot listen on 127.0.0.1:18799: the port is already in use, often by another Parallax server on the same host. Stop that program, or set DUSK_PORT to another port.\n");
+  assert.match(listen.problem() ?? "", /^Parallax cannot listen on \[ip\]:18799: the port is already in use/);
   const denied = createStderrTail();
-  denied.push("dusk bot's server failed to listen on 127.0.0.1:8799: listen EACCES: permission denied 127.0.0.1:8799\n");
-  assert.equal(denied.problem(), "dusk bot's server failed to listen on [ip]:8799: listen EACCES: permission denied [ip]:8799");
+  denied.push("Parallax's server failed to listen on 127.0.0.1:8799: listen EACCES: permission denied 127.0.0.1:8799\n");
+  assert.equal(denied.problem(), "Parallax's server failed to listen on [ip]:8799: listen EACCES: permission denied [ip]:8799");
 });

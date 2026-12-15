@@ -14,7 +14,7 @@ import type { MailThread, MessengerState } from "./state.ts";
 
 export const EMAIL_REPLY_MAX = 8_000;
 export const EMAIL_SENDS_PER_HOUR = 20;
-const CUT_NOTE = "\n\n(The full reply is in dusk bot.)";
+const CUT_NOTE = "\n\n(The full reply is in Parallax.)";
 const MAX_TEXT = 20_000;
 const MAX_FILES = 10;
 
@@ -151,7 +151,7 @@ export async function readChatMail(
       pairText: /^[A-Za-z0-9]{6,32}$/.test(firstLine) ? firstLine : subject,
     },
     thread: {
-      botId: context.botId, chatId, to: address, subject: subject || "dusk bot",
+      botId: context.botId, chatId, to: address, subject: subject || "Parallax",
       messageId, references: [...references.filter((one) => one !== messageId), messageId].slice(-20), at: context.now(),
     },
   };
@@ -197,12 +197,12 @@ export function createEmailTransport(deps: {
       const key = conversationKey("email", botId, chatId);
       const thread = deps.state.mailThread(key);
       const to = thread?.to ?? chatId;
-      if (!route.owner || to !== route.owner) { log("Email: a reply to someone other than the bot's owner stays in dusk bot."); return; }
+      if (!route.owner || to !== route.owner) { log("Email: a reply to someone other than the bot's owner stays in Parallax."); return; }
       if (domainOf(to) === deps.edgeDomain().toLowerCase()) return;
       const from = route.mailbox ? deps.mailbox.sender(route.mailbox) : null;
-      if (!from) { log("Email: no connected mailbox can send this reply, so it stays in dusk bot."); return; }
-      if (thread && thread.answered === thread.messageId) { log("Email: that message was already answered; this reply stays in dusk bot."); return; }
-      if (!spend(botId)) { log(`Email: ${EMAIL_SENDS_PER_HOUR} replies in the last hour; this one stays in dusk bot.`); return; }
+      if (!from) { log("Email: no connected mailbox can send this reply, so it stays in Parallax."); return; }
+      if (thread && thread.answered === thread.messageId) { log("Email: that message was already answered; this reply stays in Parallax."); return; }
+      if (!spend(botId)) { log(`Email: ${EMAIL_SENDS_PER_HOUR} replies in the last hour; this one stays in Parallax.`); return; }
       if (thread && !deps.state.claimMailReply(key)) return;
       const messageId = `<${randomUUID()}@${domainOf(from)}>`;
       deps.state.addMailSent(messageId);
@@ -216,7 +216,7 @@ export function createEmailTransport(deps: {
       });
     },
     async sendChoices(botId, chatId, text) {
-      await this.sendText(botId, chatId, `${text.trim()}\n\nAnswer it in dusk bot.`);
+      await this.sendText(botId, chatId, `${text.trim()}\n\nAnswer it in Parallax.`);
       return null;
     },
     async settleChoices() {},

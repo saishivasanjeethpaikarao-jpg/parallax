@@ -1,4 +1,4 @@
-// A Hermes chat must run the model picked now, on the next turn, whether the switch happened in dusk bot's
+// A Hermes chat must run the model picked now, on the next turn, whether the switch happened in Parallax's
 // picker or in Hermes' own config.yaml, in a warm process or after a restart that resumes the session.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

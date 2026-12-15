@@ -36,7 +36,7 @@ export function systemdUnit(spec: ServiceSpec): string {
   const lines = [
     "# Written by `duskbot service install`. Re-run it to change the options.",
     "[Unit]",
-    `Description=dusk bot${spec.label ? ` (${spec.label})` : ""}`,
+    `Description=Parallax${spec.label ? ` (${spec.label})` : ""}`,
     "After=network-online.target",
     "Wants=network-online.target",
     "",
@@ -149,8 +149,8 @@ export function shippedSentinelCli(
   platform: NodeJS.Platform, home: string, exists: (path: string) => boolean, hasSentinel: (script: string) => boolean = () => true,
 ): { node: string; script: string } | null {
   const candidates = platform === "darwin"
-    ? ["/Applications/Dusk Bot.app", join(home, "Applications", "Dusk Bot.app")].map((app) => ({
-      node: join(app, "Contents", "MacOS", "Dusk Bot"), script: join(app, "Contents", "Resources", "server", "duskbot.js"),
+    ? ["/Applications/Parallax.app", join(home, "Applications", "Parallax.app")].map((app) => ({
+      node: join(app, "Contents", "MacOS", "Parallax"), script: join(app, "Contents", "Resources", "server", "duskbot.js"),
     }))
     : platform === "linux" ? [{ node: "/opt/dusk-bot/duskbot", script: "/opt/dusk-bot/resources/server/duskbot.js" }] : [];
   return candidates.find((cli) => exists(cli.node) && exists(cli.script) && hasSentinel(cli.script)) ?? null;
@@ -219,7 +219,7 @@ export function sentinelSystemdService(spec: SentinelServiceSpec): string {
   return [
     "# Written by `duskbot service install --sentinel`. Started by its timer.",
     "[Unit]",
-    "Description=dusk bot Sentinel health scan",
+    "Description=Parallax Sentinel health scan",
     "",
     "[Service]",
     "Type=oneshot",
@@ -236,7 +236,7 @@ export function sentinelSystemdTimer(): string {
   return [
     "# Written by `duskbot service install --sentinel`.",
     "[Unit]",
-    "Description=Run the dusk bot Sentinel health scan every two minutes",
+    "Description=Run the Parallax Sentinel health scan every two minutes",
     "",
     "[Timer]",
     `OnBootSec=${SENTINEL_INTERVAL_SECONDS}s`,

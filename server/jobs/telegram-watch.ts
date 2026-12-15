@@ -1,6 +1,6 @@
 // The ready Telegram watcher a bot starts as a background job (template telegram_watch): long-polls the Bot API with
 // the person's bot token and hands each batch of new messages to the bot (dusk-notify), which decides what to tell the
-// person. Node's standard library only, so it runs on every computer dusk bot runs on, through the box's egress proxy.
+// person. Node's standard library only, so it runs on every computer Parallax runs on, through the box's egress proxy.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -194,7 +194,7 @@ async function main(): Promise<void> {
     let taken = true;
     for (const note of notesFor(updates, chats, keywords)) {
       const sent = await sendJobNote(note.text, false);
-      // Not taken (dusk bot restarting, too many at once): what was not delivered is read again on the next poll.
+      // Not taken (Parallax restarting, too many at once): what was not delivered is read again on the next poll.
       if (!sent.ok) { taken = false; console.error(`dusk-notify: ${sent.body}`); break; }
       if (note.offset > (state.offset ?? 0)) { state.offset = note.offset; save(); }
     }

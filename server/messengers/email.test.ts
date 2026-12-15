@@ -275,7 +275,7 @@ describe("a bot's chat email address", () => {
     expect(f.mails).toHaveLength(1);
   });
 
-  it("sends one reply per message, keeps an approval in dusk bot, and stops at the hourly cap", async () => {
+  it("sends one reply per message, keeps an approval in Parallax, and stops at the hourly cap", async () => {
     const f = await fixture();
     await f.claim();
     await f.deliver(raw({ id: "<ask@home.example.test>" }));
@@ -283,7 +283,7 @@ describe("a bot's chat email address", () => {
     f.threads.get(turn.threadId)!.push({ id: "card-1", role: "bot", kind: "text", text: "", card: { title: "Run this command?", subtitle: "", options: [], requestId: "req-1", tool: "Bash" } } as unknown as Message);
     f.reply(turn.threadId, "Waiting on you.");
     const asked = await until(() => f.mails[0]);
-    expect(asked.text).toContain("Answer it in dusk bot.");
+    expect(asked.text).toContain("Answer it in Parallax.");
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(f.mails).toHaveLength(1);
 
@@ -301,7 +301,7 @@ describe("a bot's chat email address", () => {
     expect(f.mails.length).toBe(EMAIL_SENDS_PER_HOUR - 1);
   });
 
-  it("runs a let-in person's mail as outside work and leaves the reply to them in dusk bot", async () => {
+  it("runs a let-in person's mail as outside work and leaves the reply to them in Parallax", async () => {
     const f = await fixture();
     await f.claim();
     f.host.allow("bot-nova", "email", STRANGER);

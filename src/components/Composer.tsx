@@ -856,7 +856,7 @@ export const Composer = memo(function Composer({
       return;
     }
     const pasted = e.clipboardData.getData("text/plain");
-    // notes another AI wrote for dusk bot come in, wherever they are pasted, instead of being sent
+    // notes another AI wrote for Parallax come in, wherever they are pasted, instead of being sent
     if (looksLikeNotes(pasted)) {
       e.preventDefault();
       takeNotes(pasted, undefined, "paste", group ? null : bot?.id);

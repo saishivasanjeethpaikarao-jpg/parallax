@@ -24,7 +24,7 @@ export function macPermissionsBridge(): MacPermissionsBridge | null {
 
 const PANES: Record<MacPermission, string> = { accessibility: "Privacy_Accessibility", screen: "Privacy_ScreenCapture" };
 
-/** System Settings at this permission's own list, where any app (dusk bot or its helper) is turned on. */
+/** System Settings at this permission's own list, where any app (Parallax or its helper) is turned on. */
 export async function openMacPermissionPane(kind: MacPermission): Promise<void> {
   const desktop = typeof window === "undefined" ? undefined : window.duskDesktop;
   try {
@@ -33,7 +33,7 @@ export async function openMacPermissionPane(kind: MacPermission): Promise<void> 
   await desktop?.openExternal?.(`x-apple.systempreferences:com.apple.preference.security?${PANES[kind]}`).catch(() => {});
 }
 
-/** Screen Recording granted in System Settings only takes effect once dusk bot reopens. */
+/** Screen Recording granted in System Settings only takes effect once Parallax reopens. */
 export function screenNeedsReopen(status: MacPermissionStatus | null): boolean {
   return status?.supported === true && status.screen === "asked";
 }

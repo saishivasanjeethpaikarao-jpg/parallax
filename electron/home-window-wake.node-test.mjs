@@ -48,7 +48,7 @@ function sleepingWorld({ bootMs = 150_000, phase = "asleep", signedIn = true, ho
   const contents = { id: 7, mainFrame: { get url() { return w.url; } }, getURL: () => w.url, reload: () => {} };
   w.window = { isDestroyed: () => false, webContents: contents };
   w.contents = contents;
-  const edgeAsleep = () => new Response("This dusk bot is asleep. It wakes when someone uses it.", { status: 503, headers: { "retry-after": "5", "x-dusk-cloud-power": "asleep" } });
+  const edgeAsleep = () => new Response("This Parallax is asleep. It wakes when someone uses it.", { status: 503, headers: { "retry-after": "5", "x-dusk-cloud-power": "asleep" } });
   w.home = createHomeWindow({
     journal: () => done(), frozen: async () => null, account: () => account,
     window: () => w.window,

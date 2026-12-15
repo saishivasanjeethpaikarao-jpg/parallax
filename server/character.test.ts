@@ -21,7 +21,7 @@ describe("bot voice", () => {
   it("leaves a bot whose setup says nothing about its role open", () => {
     expect(botVoice({ name: "Kiran" })).toBe("open");
     expect(botVoice({ name: "Atlas", title: "Personal assistant" })).toBe("open");
-    expect(botVoice({ name: "dusk bot" })).toBe("open");
+    expect(botVoice({ name: "Parallax" })).toBe("open");
   });
 
   it("gives a work bot the output-first colleague, and every other bot the funny friend", () => {

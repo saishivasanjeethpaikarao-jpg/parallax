@@ -42,16 +42,16 @@ describe("Dusk, every person's helper", () => {
     store.patchMessage(dusk.threadId, intro.id, { text: legacy.text, card: legacy.card });
     const typed = store.appendMessage(dusk.threadId, { role: "user", kind: "text", text: "is MausBot your old name?" });
     expect(renameLegacyDefaultBots(store)).toBe(1);
-    expect(store.bot(dusk.id)?.name).toBe("dusk bot");
+    expect(store.bot(dusk.id)?.name).toBe("Parallax");
     const after = store.messagesFor(dusk.threadId);
     const rewritten = after.find((message) => message.id === intro.id)!;
-    expect(rewritten.text).toBe(helperIntroMessage({ name: "dusk bot", chiefOfStaff: true }).text);
-    expect(rewritten.card?.title).toBe("Hi! I'm dusk bot. Hand me one real job and I'll get it done.");
+    expect(rewritten.text).toBe(helperIntroMessage({ name: "Parallax", chiefOfStaff: true }).text);
+    expect(rewritten.card?.title).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done.");
     expect(after.find((message) => message.id === typed.id)?.text).toBe("is MausBot your old name?");
     expect(renameLegacyDefaultBots(store)).toBe(0);
   });
 
-  it("renames a helper still called Dusk to dusk bot, intro included, and leaves a bot someone else named Dusk alone", () => {
+  it("renames a helper still called Dusk to Parallax, intro included, and leaves a bot someone else named Dusk alone", () => {
     const store = new Store(selection);
     store.seedIfEmpty();
     const dusk = boot(store)!;
@@ -61,11 +61,11 @@ describe("Dusk, every person's helper", () => {
     store.patchMessage(dusk.threadId, intro.id, { text: old.text, card: old.card });
     const later = store.createBot({ name: "Dusk" });
     expect(renameLegacyDefaultBots(store)).toBe(1);
-    expect(store.bot(dusk.id)?.name).toBe("dusk bot");
+    expect(store.bot(dusk.id)?.name).toBe("Parallax");
     expect(store.bot(later.id)?.name).toBe("Dusk");
     const rewritten = store.messagesFor(dusk.threadId).find((message) => message.id === intro.id)!;
-    expect(rewritten.text).toBe(helperIntroMessage({ name: "dusk bot", chiefOfStaff: true }).text);
-    expect(rewritten.card?.title).toBe("Hi! I'm dusk bot. Hand me one real job and I'll get it done.");
+    expect(rewritten.text).toBe(helperIntroMessage({ name: "Parallax", chiefOfStaff: true }).text);
+    expect(rewritten.card?.title).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done.");
   });
 
   it("renames an unmarked first bot still called MausBot, so the next start adopts it, but not a later bot someone named so", () => {
@@ -73,7 +73,7 @@ describe("Dusk, every person's helper", () => {
     const first = store.createBot({ name: "MausBot", color: "silver" });
     const later = store.createBot({ name: "MausBot" });
     expect(renameLegacyDefaultBots(store)).toBe(1);
-    expect(store.bot(first.id)?.name).toBe("dusk bot");
+    expect(store.bot(first.id)?.name).toBe("Parallax");
     expect(store.bot(later.id)?.name).toBe("MausBot");
     expect(boot(store)?.id).toBe(first.id);
   });
@@ -88,7 +88,7 @@ describe("Dusk, every person's helper", () => {
     boot(again);
     expect(again.bots).toHaveLength(1);
     const maus = placeDusks(again)[0]!;
-    expect(maus).toMatchObject({ name: "dusk bot", color: "chrome", chiefOfStaff: true, defaultBot: {} });
+    expect(maus).toMatchObject({ name: "Parallax", color: "chrome", chiefOfStaff: true, defaultBot: {} });
     expect(intros(again, maus)).toHaveLength(1);
   });
 
@@ -109,7 +109,7 @@ describe("Dusk, every person's helper", () => {
     store.createBot({ name: "Writer", title: "Writer", soul: "Write." });
     const before = structuredClone(store.bot(chief.id));
     const maus = boot(store)!;
-    expect(maus).toMatchObject({ name: "dusk bot", color: "chrome", defaultBot: {} });
+    expect(maus).toMatchObject({ name: "Parallax", color: "chrome", defaultBot: {} });
     expect(maus.chiefOfStaff).toBeFalsy();
     expect(chiefLevel(maus)).toBe(true);
     expect(store.bot(chief.id)).toEqual(before);
@@ -155,7 +155,7 @@ describe("Dusk, every person's helper", () => {
     const maus = boot(store)!;
     expect(store.bot(maus.id)?.chiefOfStaff).toBe(true);
     expect(briefChief(store)?.id).toBe(maus.id);
-    expect(intros(store, maus)[0]?.text).toBe("Hi! I'm dusk bot. Hand me one real job and I'll get it done. What should we start with?");
+    expect(intros(store, maus)[0]?.text).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done. What should we start with?");
   });
 
   it("makes an adopted Dusk the Chief when its place has none left", () => {
@@ -235,7 +235,7 @@ describe("Dusk, every person's helper", () => {
     const store = new Store(selection);
     const maus = boot(store)!;
     const other = store.createBot({ name: "Writer" });
-    expect(() => store.deleteBot(maus.id)).toThrow("dusk bot is your Chief of Staff. Make another bot the Chief of Staff first.");
+    expect(() => store.deleteBot(maus.id)).toThrow("Parallax is your Chief of Staff. Make another bot the Chief of Staff first.");
     expect(store.bot(maus.id)).toBeTruthy();
     expect(defaultBotPatchRefusal(store.bot(maus.id), { hidden: true }, store.bots)).toMatch(/is your Chief of Staff/);
     expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toMatch(/Only your helper/);
@@ -268,7 +268,7 @@ describe("Dusk, every person's helper", () => {
     const maus = boot(store)!;
     store.patchBot(maus.id, { chiefOfStaff: false });
     const alone = store.bot(maus.id)!;
-    expect(() => store.deleteBot(maus.id)).toThrow("dusk bot is your only bot. Make another bot first, or choose Hide in its menu to take it off the sidebar.");
+    expect(() => store.deleteBot(maus.id)).toThrow("Parallax is your only bot. Make another bot first, or choose Hide in its menu to take it off the sidebar.");
     expect(defaultBotPatchRefusal(alone, { hidden: true }, store.bots)).toMatch(/is your only bot/);
     const archived = store.createBot({ name: "Old" });
     store.patchBot(archived.id, { hidden: true });
@@ -301,7 +301,7 @@ describe("Dusk, every person's helper", () => {
     const ada = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "Ada@Example.com", team: "Acme" })!;
     const bea = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "bea@example.com", team: "Acme" })!;
     expect(ensureDefaultBot(store, { dataDir: DATA_DIR, person: "ada@example.com", team: "Acme" })?.id).toBe(ada.id);
-    expect(ada).toMatchObject({ name: "dusk bot", defaultBot: { person: "ada@example.com" }, visibility: { people: ["ada@example.com"] } });
+    expect(ada).toMatchObject({ name: "Parallax", defaultBot: { person: "ada@example.com" }, visibility: { people: ["ada@example.com"] } });
     expect(bea).toMatchObject({ defaultBot: { person: "bea@example.com" }, visibility: { people: ["bea@example.com"] } });
     expect(ada.chiefOfStaff).toBeFalsy();
     expect(intros(store, ada)[0]?.text).toContain("On Acme, I'm here for you and look after your own bots.");

@@ -67,19 +67,19 @@ test("a gone child names its process and reads its Windows exit code", () => {
 test("a child whose own code reports its exits is not reported again, and a mac exit status reads as its code", () => {
   const { errors, calls } = setup();
   const app = new EventEmitter();
-  errors.watch(app, new EventEmitter(), { owned: (details) => details.name === "dusk bot companion", platform: "darwin" });
-  app.emit("child-process-gone", {}, { type: "Utility", name: "dusk bot companion", reason: "abnormal-exit", exitCode: 256 });
-  app.emit("child-process-gone", {}, { type: "Utility", name: "dusk bot server", reason: "abnormal-exit", exitCode: 19968 });
-  assert.deepEqual(calls.map(call => call.body.message), ["Utility process dusk bot server abnormal-exit (exit 78)"]);
+  errors.watch(app, new EventEmitter(), { owned: (details) => details.name === "Parallax companion", platform: "darwin" });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Parallax companion", reason: "abnormal-exit", exitCode: 256 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Parallax server", reason: "abnormal-exit", exitCode: 19968 });
+  assert.deepEqual(calls.map(call => call.body.message), ["Utility process Parallax server abnormal-exit (exit 78)"]);
 });
 
 test("our own server, dev server and companion are reported by the code that forked them, not again as a gone child", () => {
   const { errors, calls } = setup();
   const app = new EventEmitter();
   errors.watch(app, new EventEmitter(), { platform: "win32" });
-  for (const name of ["dusk bot server", "dusk bot dev server", "dusk bot companion"]) app.emit("child-process-gone", {}, { type: "Utility", name, reason: "crashed", exitCode: -36861 });
-  app.emit("child-process-gone", {}, { type: "GPU", name: "dusk bot server", reason: "crashed", exitCode: -36861 });
-  assert.deepEqual(calls.map(call => call.body.message), ["GPU process dusk bot server crashed (exit 0xFFFF7003 native crash, no crash handler)"]);
+  for (const name of ["Parallax server", "Parallax dev server", "Parallax companion"]) app.emit("child-process-gone", {}, { type: "Utility", name, reason: "crashed", exitCode: -36861 });
+  app.emit("child-process-gone", {}, { type: "GPU", name: "Parallax server", reason: "crashed", exitCode: -36861 });
+  assert.deepEqual(calls.map(call => call.body.message), ["GPU process Parallax server crashed (exit 0xFFFF7003 native crash, no crash handler)"]);
 });
 
 test("a GPU process that keeps crashing in one launch is reported once", () => {

@@ -181,7 +181,7 @@ describe("mobile link", () => {
     expect(after.body.channels.some((one: { kind: string }) => one.kind === "device")).toBe(false);
   });
 
-  it("posts a typed code where the phone looks it up, even when the server's link agent lives on another dusk bot node", async () => {
+  it("posts a typed code where the phone looks it up, even when the server's link agent lives on another Parallax node", async () => {
     const mobile = link({ publicOrigin: () => null, lookupRelay: null });
     const agent = { base: "https://link-in.dusk.bot", tunnel: "abcdefghij", pub: "A".repeat(43) };
     await call(mobile, owner, "POST", "/api/mobile/relay/sync", { ...agent, applied: 0, wait: 0 });

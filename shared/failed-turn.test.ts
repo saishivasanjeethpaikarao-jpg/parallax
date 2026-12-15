@@ -43,7 +43,7 @@ describe("a failed turn's row", () => {
 });
 
 // A Python engine's KeyError on the prompt, through the ACP SDK's -32603 and acpRpcError, as a desktop user's group got it.
-const PROMPT = "You are Campaign Manager, a personal bot in dusk bot.\n\nAbout you: you are Campaign Manager, a dusk bot. dusk bot is the app you live in; you are not ChatGPT, Claude, Codex or any vendor's assistant. "
+const PROMPT = "You are Campaign Manager, a personal bot in Parallax.\n\nAbout you: you are Campaign Manager, a Parallax. Parallax is the app you live in; you are not ChatGPT, Claude, Codex or any vendor's assistant. "
   + "Your memory is kept in \"/Users/someone/.duskbot/workspaces/0f6c2a4e-1111-4222-8333-944455556666/MEMORY.md\" with topic notes beside it.\n\n".repeat(4);
 const ECHO = `Internal error: '${PROMPT.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n")}' (session/prompt)`;
 
@@ -65,7 +65,7 @@ describe("an error that repeats the prompt back", () => {
   });
 });
 
-describe("text bound for someone outside dusk bot", () => {
+describe("text bound for someone outside Parallax", () => {
   it("is a dump when it is a failure report, an internal error, the system prompt or a bot's folder", () => {
     expect(isErrorDump(`Bot failed to respond\n${ECHO.slice(0, 600)}…`)).toBe(true);
     expect(isErrorDump("Internal error: 'anything'")).toBe(true);

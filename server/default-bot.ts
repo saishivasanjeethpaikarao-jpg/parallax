@@ -88,7 +88,7 @@ export function forgetDefaultBot(dataDir: string, person: string): void {
 }
 
 /** A new install's own Dusk from before it was marked: the place's oldest bot, still live, outside any department,
- * not installed from a package, and still named dusk bot (or an earlier name) or still in the colour a new install gave it. */
+ * not installed from a package, and still named Parallax (or an earlier name) or still in the colour a new install gave it. */
 export function seededDusk(bots: readonly BotRecord[], legacy = false): BotRecord | undefined {
   const oldest = bots.reduce<BotRecord | undefined>((first, bot) => !first || bot.createdAt < first.createdAt ? bot : first, undefined);
   if (!oldest || oldest.hidden || oldest.movedTo || oldest.section?.trim() || oldest.installedPackage) return undefined;
@@ -123,7 +123,7 @@ export const LEGACY_DEFAULT_BOT_NAME = LEGACY_DEFAULT_BOT_NAMES[0];
 const legacyName = (bot: Pick<BotRecord, "name">): string | undefined => LEGACY_DEFAULT_BOT_NAMES.find((name) => bot.name.trim() === name);
 const legacyNamed = (bot: Pick<BotRecord, "name">): boolean => legacyName(bot) !== undefined;
 
-/** Every helper still called by an earlier name becomes dusk bot, and its seeded intro (and the task that holds it) says so. Runs
+/** Every helper still called by an earlier name becomes Parallax, and its seeded intro (and the task that holds it) says so. Runs
  * at every start, on any place, frozen or not, so a copy the island or the dock still reads never shows the old
  * name. A bot someone renamed keeps its name; only an intro still naming the old name is rewritten. */
 export function renameLegacyDefaultBots(store: LegacyNameStore): number {

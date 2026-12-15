@@ -1,7 +1,7 @@
 export const BROWSER_UPLOAD_TOOL = "agent_browser_upload";
 export const BROWSER_HOVER_TOOL = "agent_browser_hover";
 export const BROWSER_DIALOG_TOOL = "agent_browser_dialog";
-/** agent-browser 0.37.0 offers upload, hover and dialog only in its 156-tool "all" profile, so dusk bot runs these through the daemon's relay. */
+/** agent-browser 0.37.0 offers upload, hover and dialog only in its 156-tool "all" profile, so Parallax runs these through the daemon's relay. */
 export const RELAYED_TOOL_SPECS = [
   {
     name: BROWSER_UPLOAD_TOOL,

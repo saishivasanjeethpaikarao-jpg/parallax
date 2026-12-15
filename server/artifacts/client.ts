@@ -21,11 +21,11 @@ export type Read = { ok: true; artifact: ArtifactMeta; version: number; content:
 export type Exported = { ok: true; artifact: ArtifactMeta | null; bytes: Buffer; extension: "md" | "html" | "docx" };
 export type Listed = { ok: true; artifacts: ArtifactMeta[]; cursor: string | null };
 
-export const SIGN_IN_MESSAGE = "Making an artifact needs a dusk bot account. Sign in to dusk bot in the app's Settings, then ask again.";
+export const SIGN_IN_MESSAGE = "Making an artifact needs a Parallax account. Sign in to Parallax in the app's Settings, then ask again.";
 const UNAVAILABLE = "Artifacts aren't available right now. Try again in a few minutes.";
 const NOT_TURNED_ON = "Artifacts aren't turned on for this account yet. There is no setting the person can change for it, so don't send them to Settings: use create_document instead.";
 export const SELF_HOSTED_MESSAGE = "Artifacts aren't available on self-hosted servers yet.";
-const ENDED = "Your dusk bot sign-in has ended. Sign in to dusk bot again in the app's Settings, then ask again.";
+const ENDED = "Your Parallax sign-in has ended. Sign in to Parallax again in the app's Settings, then ask again.";
 // FRESH_GAP_MS: a Cloud home mints for Try again at most this often
 const TOKEN_TIMEOUT_MS = 15_000, CALL_TIMEOUT_MS = 60_000, EXPIRY_MARGIN_MS = 60_000, FRESH_GAP_MS = 10_000;
 

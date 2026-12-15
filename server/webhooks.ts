@@ -288,7 +288,7 @@ function serializePayload(payload: JsonValue): string {
     }
   }
   if (text.length <= MAX_EVENT_CHARS) return text;
-  return `${text.slice(0, MAX_EVENT_CHARS)}\n\n[Payload truncated by dusk bot]`;
+  return `${text.slice(0, MAX_EVENT_CHARS)}\n\n[Payload truncated by Parallax]`;
 }
 
 function previewPayload(payload: JsonValue): string {
@@ -700,7 +700,7 @@ export class WebhookManager {
       payload: real ? sample : { event: "dusk.test", message: "Test webhook delivery" },
       contentType: "application/json",
       eventName: trigger.eventTypes?.[0] ?? (real ? undefined : "dusk.test"),
-      ...(real ? {} : { userAgent: "dusk bot webhook tester" }),
+      ...(real ? {} : { userAgent: "Parallax webhook tester" }),
       deliveryId: real ? randomUUID() : `test-${randomUUID()}`,
     }, true);
   }

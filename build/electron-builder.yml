@@ -1,7 +1,7 @@
-appId: bot.dusk.app
-productName: Dusk Bot
+appId: app.parallax
+productName: Parallax
 copyright: Copyright © 2026 dusk bot
-artifactName: DuskBot-${version}-${arch}.${ext}
+artifactName: Parallax-${version}-${arch}.${ext}
 
 protocols:
   - name: Dusk Bot package install

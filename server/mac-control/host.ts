@@ -32,7 +32,7 @@ type MacBot = { id: string; name: string; macControl?: boolean };
 /** a Mac not seen for this long no longer gets the tools mounted */
 const FORGET_MS = 30 * 24 * 60 * 60_000;
 const SAVE_SEEN_MS = 10 * 60_000;
-const NOT_HOST = "Only the owner's own dusk bot app on their Mac can serve this server's bots.";
+const NOT_HOST = "Only the owner's own Parallax app on their Mac can serve this server's bots.";
 const SCREEN_JOB_MS = 60_000;
 const SCREEN_LIST_MS = 15_000;
 const CLOUD = { id: "cloud", name: "dusk cloud" };
@@ -234,7 +234,7 @@ export function createMacControl(deps: MacControlDeps) {
   }
 
   async function received(turn: Turn, file: { name: string; data: string } | undefined): Promise<MacToolResult> {
-    if (!file) return macErrorResult("The Mac sent no file: update dusk bot on the Mac.");
+    if (!file) return macErrorResult("The Mac sent no file: update Parallax on the Mac.");
     try {
       const bytes = Buffer.from(file.data, "base64");
       const saved = await deps.saveFile(turn, file.name, bytes);
@@ -307,7 +307,7 @@ export function createMacControl(deps: MacControlDeps) {
     }
     if (path === "/api/mac/self/jobs" && method === "GET") {
       const macKey = url.searchParams.get("key");
-      if (cloud && !isMacSealKey(macKey)) return json(res, 400, { error: "Send this Mac's sealing key: update dusk bot on the Mac." });
+      if (cloud && !isMacSealKey(macKey)) return json(res, 400, { error: "Send this Mac's sealing key: update Parallax on the Mac." });
       const signer = cloud ? linkKey() : null;
       if (cloud && !signer) return json(res, 503, { error: "This cloud has no link key yet, so it cannot reach your Mac safely." });
       remember(cleanName(url.searchParams.get("name")));

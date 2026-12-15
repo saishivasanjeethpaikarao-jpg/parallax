@@ -22,7 +22,7 @@ afterEach(() => {
 
 /** The store's refreshInstances, as it behaves when the harness can't be reached: it throws only when asked to report. */
 const unreachable = vi.fn(async (options?: { reportErrors?: boolean }) => {
-  if (options?.reportErrors) throw new Error("The dusk bot server isn't answering.");
+  if (options?.reportErrors) throw new Error("The Parallax server isn't answering.");
 });
 
 it("Check again on the host-needs-an-AI screen says when the check itself failed, instead of just stopping", async () => {

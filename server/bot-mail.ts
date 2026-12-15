@@ -222,7 +222,7 @@ export function createBotMail(deps: BotMailDeps) {
       delete box.problem;
     } catch (error) {
       box.secretHash = previous;
-      box.problem = "Mail can't reach this bot right now; dusk bot tries again on its own.";
+      box.problem = "Mail can't reach this bot right now; Parallax tries again on its own.";
       deps.log?.(`bot-mail: could not register a mailbox: ${error instanceof Error ? error.message : String(error)}`);
     }
   }

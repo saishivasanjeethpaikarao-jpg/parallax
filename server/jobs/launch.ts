@@ -16,9 +16,9 @@ export const JOB_NOTIFY_PATH = "/api/internal/jobs/notify";
 export const NOTIFY_SCRIPT = resolveProxy("jobs/dusk-notify");
 export const TELEGRAM_WATCH_SCRIPT = resolveProxy("jobs/telegram-watch");
 
-/** What a job's environment starts from, taken from the server's own: never a key, a token or a dusk bot setting. */
+/** What a job's environment starts from, taken from the server's own: never a key, a token or a Parallax setting. */
 const BASE_NAMES = ["PATH", "LANG", "LANGUAGE", "TZ", "TERM", "USER", "LOGNAME", "SHELL", "TMPDIR", "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "DUSK_TELEGRAM_API_URL"];
-/** Names a job may not set itself: its placement, its network path and dusk bot's own. */
+/** Names a job may not set itself: its placement, its network path and Parallax's own. */
 const RESERVED = new Set(["PATH", "HOME", "PWD", "SHELL", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY", "NODE_OPTIONS", "LD_PRELOAD", "LD_LIBRARY_PATH"]);
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 
@@ -27,7 +27,7 @@ export function envNameRefusal(name: string): string | null {
   if (!ENV_NAME.test(name)) return `${name} is not a plain environment name (letters, digits and _).`;
   const upper = name.toUpperCase();
   if (RESERVED.has(upper) || upper.startsWith("DUSK_") || upper.startsWith("DYLD_") || BOX_ENV_NEVER.has(name) || BOX_ENV_NEVER_PREFIXES.some((prefix) => upper.startsWith(prefix))) {
-    return `${name} is set by dusk bot; pick another name.`;
+    return `${name} is set by Parallax; pick another name.`;
   }
   return null;
 }
@@ -62,7 +62,7 @@ export function labelSlug(label: string): string {
   return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "job";
 }
 
-/** The command line that runs a script of dusk bot's own with the node it runs on (Electron's binary, as node). */
+/** The command line that runs a script of Parallax's own with the node it runs on (Electron's binary, as node). */
 export function nodeScriptCommand(script: string, execPath = process.execPath): string {
   return `${shellQuote(execPath)} ${shellQuote(script)}`;
 }

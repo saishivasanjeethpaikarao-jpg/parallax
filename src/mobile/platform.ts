@@ -228,7 +228,7 @@ export interface MobilePlatform {
     set(key: string, value: string): Promise<void>;
     remove(key: string): Promise<void>;
   };
-  /** Keychain/Keystore items a build from before the rename to dusk bot kept under its own prefix, by their key past it;
+  /** Keychain/Keystore items a build from before the rename to Parallax kept under its own prefix, by their key past it;
    * a phone updated from such a build still holds its sign-ins and place tokens there. */
   legacySecrets?: {
     keys(): Promise<string[]>;

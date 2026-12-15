@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import en from "../locales/en.json";
 import { SETTINGS_PANES } from "@/lib/open-settings";
 
-// the note after hiding dusk bot names where its switch is (Models, under New bots); a pane with no rail row cannot be
+// the note after hiding Parallax names where its switch is (Models, under New bots); a pane with no rail row cannot be
 // found from Settings, so the note must never send the person there
-describe("hiding dusk bot from the sidebar", () => {
+describe("hiding Parallax from the sidebar", () => {
   for (const key of ["defaultBot.hidden", "defaultBot.hideHint"] as const) {
     it(`${key} names a pane Settings lists`, () => {
       const named = /settings → ([^.]+)\./.exec(en[key])?.[1];

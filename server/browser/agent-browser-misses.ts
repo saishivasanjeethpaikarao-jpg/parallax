@@ -73,7 +73,7 @@ export async function answerMisses(result: unknown, call: {
   return { isError: true, content: [{ type: "text", text: staleRefText(stale, Boolean(fresh)) }, ...(fresh ?? [])] };
 }
 
-/** A plain wait needs no page, so it is waited out by dusk bot: it answers while the browser starts, is busy with another
+/** A plain wait needs no page, so it is waited out by Parallax: it answers while the browser starts, is busy with another
  * call or did not answer one, which agent-browser would have refused (a model told "try again in a moment" waits). */
 export async function plainWait(ms: unknown, limitMs: number, checkpoint: () => void): Promise<unknown> {
   if (typeof ms !== "number") return { isError: true, content: [{ type: "text", text: 'agent_browser_wait_ms needs ms, how long to wait in milliseconds, such as {"ms": 2000}.' }] };

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "dusk bot",
-  "short_name": "dusk bot",
+  "name": "Parallax",
+  "short_name": "Parallax",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

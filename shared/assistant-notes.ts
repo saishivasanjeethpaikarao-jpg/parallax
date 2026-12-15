@@ -11,7 +11,7 @@ import {
 
 export const NOTES_FORMAT = "dusk-bot-notes";
 export const NOTES_MAX_CHARS = 4 * 1024 * 1024;
-/** 3 is a markdown file with front matter, a setup block for dusk bot, contacts, skills and per-bot personality; 2 (JSON)
+/** 3 is a markdown file with front matter, a setup block for Parallax, contacts, skills and per-bot personality; 2 (JSON)
  * is still read. */
 export const NOTES_VERSION = 3;
 export const NOTES_FILE_NAME = "dusk-bot-notes.md";
@@ -20,7 +20,7 @@ const OLD_TEMPLATE_FROM = "your app's name";
 
 export { NOTES_END };
 
-export const NOTES_PROMPT = `I'm moving to a new assistant called dusk bot and want it to pick up where you and I are, so I don't start over. Please make me one complete export of everything you know about me and everything I've set up with you. Don't change or delete anything on your side.
+export const NOTES_PROMPT = `I'm moving to a new assistant called Parallax and want it to pick up where you and I are, so I don't start over. Please make me one complete export of everything you know about me and everything I've set up with you. Don't change or delete anything on your side.
 
 Go through all of it: your saved memories, my custom instructions and personalization, every custom GPT, Project, Gem, companion, agent or bot I made (its instructions, personality and attached files), my scheduled tasks, my connected apps, and what you've learned about me from our chats.
 
@@ -40,7 +40,7 @@ exported: <today's date, YYYY-MM-DD>
 
 # SETUP INSTRUCTIONS FOR DUSK BOT
 
-<Write this part yourself, to dusk bot, in 3 to 6 sentences: which app this export comes from and who I am in one line; how many bots are listed under Bots, and that each is an assistant I built here which dusk bot should recreate as its own bot with the instructions, personality, memories, skills and routines given; that About me, Contacts and Memories are facts about me for the memory all my bots share; that Skills are mine for every bot; and that Routines are things you did for me on a schedule, to set up again.>
+<Write this part yourself, to Parallax, in 3 to 6 sentences: which app this export comes from and who I am in one line; how many bots are listed under Bots, and that each is an assistant I built here which Parallax should recreate as its own bot with the instructions, personality, memories, skills and routines given; that About me, Contacts and Memories are facts about me for the memory all my bots share; that Skills are mine for every bot; and that Routines are things you did for me on a schedule, to set up again.>
 
 # About me
 ## Basics
@@ -153,7 +153,7 @@ export interface AssistantNotes {
   recurring: NotesRoutine[];
   /** The person's own skills, for every bot: kept on the first bot. */
   skills: GrokSkill[];
-  /** What the other AI wrote to dusk bot about the file (SETUP INSTRUCTIONS FOR DUSK BOT). */
+  /** What the other AI wrote to Parallax about the file (SETUP INSTRUCTIONS FOR DUSK BOT). */
   setup: string;
   /** Apps it was connected to for the person, by name. */
   apps: string[];

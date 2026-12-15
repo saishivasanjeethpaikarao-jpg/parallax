@@ -34,7 +34,7 @@ function feed(opts: { sums?: string; cli?: object | null; tamperSums?: boolean; 
   const key = opts.signedBy ?? signingKey;
   const manifest = {
     v: 1, version: "0.2.33", sha256sums: sha(sums),
-    signature: signRelease({ kind: "desktop", name: "dusk bot", version: "0.2.33", sha256: sha(sums), signedAt: 1 }, key),
+    signature: signRelease({ kind: "desktop", name: "Parallax", version: "0.2.33", sha256: sha(sums), signedAt: 1 }, key),
     ...(opts.cli === null ? {} : { cli: opts.cli ?? { version: "0.2.33", url: `${FEED}/0.2.33/duskbot-0.2.33.tgz`, sha256: sha(tgz) } }),
   };
   const files: Record<string, string | Buffer> = {
@@ -128,7 +128,7 @@ describe("duskbot update for each install", () => {
   it("tells it is up to date", async () => {
     const p = probes({ current: "0.2.33" });
     expect(await runUpdate(args({ check: true }), p.value)).toBe(0);
-    expect(p.out).toEqual(["dusk bot 0.2.33 is up to date."]);
+    expect(p.out).toEqual(["Parallax 0.2.33 is up to date."]);
   });
 
   it("npm --check: the news and the update step, nothing downloaded", async () => {
@@ -137,7 +137,7 @@ describe("duskbot update for each install", () => {
     expect(detectInstall(p.value)).toBe("npm");
     expect(await runUpdate(args({ check: true }), p.value)).toBe(EXIT_UPDATE_AVAILABLE);
     expect(p.out.join("\n")).toBe([
-      "dusk bot 0.2.33 is out (you have 0.2.31).",
+      "Parallax 0.2.33 is out (you have 0.2.31).",
       "",
       "What's new for your server:",
       "  0.2.33",
@@ -159,7 +159,7 @@ describe("duskbot update for each install", () => {
     expect(await runUpdate(args({ yes: true }), p.value)).toBe(0);
     expect(p.run).toHaveBeenCalledExactlyOnceWith("npm", ["install", "--global", "--no-fund", "--no-audit", "--prefix", root.prefix, expect.stringMatching(/duskbot-0\.2\.33\.tgz$/)]);
     expect(JSON.parse(readFileSync(join(root.packageDir, "package.json"), "utf8")).version).toBe("0.2.33");
-    expect(p.out.slice(-2)).toEqual(["Installed dusk bot 0.2.33.", "If the server is running, stop it and start it again to use the new version."]);
+    expect(p.out.slice(-2)).toEqual(["Installed Parallax 0.2.33.", "If the server is running, stop it and start it again to use the new version."]);
   });
 
   it("npm: names the service restart when duskbot service install made one", async () => {
@@ -173,7 +173,7 @@ describe("duskbot update for each install", () => {
     const root = npmRoot();
     const declined = probes({ serverRoot: root.serverRoot, isTTY: true, confirm: vi.fn(async () => false) });
     expect(await runUpdate(args(), declined.value)).toBe(EXIT_UPDATE_AVAILABLE);
-    expect(declined.value.confirm).toHaveBeenCalledWith("Install dusk bot 0.2.33 now?");
+    expect(declined.value.confirm).toHaveBeenCalledWith("Install Parallax 0.2.33 now?");
     expect(declined.out.at(-1)).toBe("Nothing was changed.");
     const piped = probes({ serverRoot: root.serverRoot });
     expect(await runUpdate(args(), piped.value)).toBe(EXIT_UPDATE_AVAILABLE);
@@ -238,7 +238,7 @@ describe("duskbot update for each install", () => {
     expect(detectInstall(user.value)).toBe("link");
     expect(await runUpdate(args({ yes: true }), user.value)).toBe(EXIT_UPDATE_AVAILABLE);
     expect(user.out.slice(-2)).toEqual([
-      "This server was set up from the dusk bot app and installs new versions itself while no bot is working. It looks every 15 minutes.",
+      "This server was set up from the Parallax app and installs new versions itself while no bot is working. It looks every 15 minutes.",
       "To look for it now instead of waiting: sudo systemctl start duskbot-server-update.service",
     ]);
     expect(user.run).not.toHaveBeenCalled();
@@ -251,7 +251,7 @@ describe("duskbot update for each install", () => {
     ["docker", ["/.dockerenv"], {}, "This server runs in a container and is updated from the host. In the folder with its compose file, run: docker compose pull dusk && docker compose up -d"],
     ["docker", ["/.dockerenv"], { DUSK_COMPOSE_IMAGE: "ghcr.io/duskbotai/duskbot:v0.2.31" }, "This server runs in a container pinned to ghcr.io/duskbotai/duskbot:v0.2.31. On the host, set DUSK_IMAGE to ghcr.io/duskbotai/duskbot:v0.2.33, then run: docker compose up -d"],
     ["podman", ["/run/.containerenv"], {}, "This server runs in a container and is updated from the host. In the folder with its compose file, run: podman compose pull dusk && podman compose up -d"],
-    ["desktop", [], { DUSK_DESKTOP_PARENT: "1" }, "The dusk bot app runs this server and updates it. Update the app, or get it from https://dusk.bot/download"],
+    ["desktop", [], { DUSK_DESKTOP_PARENT: "1" }, "The Parallax app runs this server and updates it. Update the app, or get it from https://dusk.bot/download"],
     ["managed", [], { DUSK_CLOUD_ROLE: "home" }, "dusk cloud keeps this server up to date for you. Nothing to do."],
     ["git", [join(["", "srv", "duskbot", "dist-server"].join(sep), "..", ".git")], {}, `This server runs from a git checkout. In ${["", "srv", "duskbot"].join(sep)}, run: git pull && pnpm install && pnpm build:server, then restart the server.`],
     ["unknown", [], {}, "Get the server package from https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.33 and follow https://dusk.bot/docs/your-own-server"],
@@ -259,7 +259,7 @@ describe("duskbot update for each install", () => {
     const p = probes({ markers: [...markers], env: { DUSK_RELEASE_FEED: FEED, DUSK_RELEASE_PUBLIC_KEYS: `${kid}:${x}`, ...env } });
     expect(detectInstall(p.value)).toBe(kind);
     expect(await runUpdate(args({ yes: true }), p.value)).toBe(EXIT_UPDATE_AVAILABLE);
-    expect(p.out[0]).toBe("dusk bot 0.2.33 is out (you have 0.2.31).");
+    expect(p.out[0]).toBe("Parallax 0.2.33 is out (you have 0.2.31).");
     expect(p.out).toContain("  - duskbot pair --phone ios makes a phone pairing  https://github.com/DuskBotAI/duskbot/issues/352");
     expect(p.out.at(-1)).toBe(step);
     expect(p.run).not.toHaveBeenCalled();
@@ -285,7 +285,7 @@ describe("duskbot update for each install", () => {
     const root = npmRoot();
     const p = probes({ serverRoot: root.serverRoot, fetch: vi.fn() as unknown as typeof fetch });
     expect(await runUpdate(args({ command: "version" }), p.value)).toBe(0);
-    expect(p.out).toEqual([`dusk bot 0.2.31 (npm, ${root.prefix})`]);
+    expect(p.out).toEqual([`Parallax 0.2.31 (npm, ${root.prefix})`]);
     expect(p.value.fetch).not.toHaveBeenCalled();
   });
 });

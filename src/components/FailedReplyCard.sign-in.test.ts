@@ -48,7 +48,7 @@ beforeEach(() => {
   fixture.dispatch.mockClear();
   // the Mac's own desktop bridge is there and local; it is never asked about the workspace's AIs
   vi.stubGlobal("window", Object.assign(window, { duskDesktop: { platform: "darwin", remoteClient: { active: false } } }));
-  fixture.bots = [{ id: "dusk", name: "dusk bot", modelSelection: { instanceId: "githubCopilot", model: "auto" } } as Bot];
+  fixture.bots = [{ id: "dusk", name: "Parallax", modelSelection: { instanceId: "githubCopilot", model: "auto" } } as Bot];
 });
 afterEach(async () => { await act(async () => root?.unmount()); root = null; });
 
@@ -98,7 +98,7 @@ describe("a bot on the signed-out ChatGPT account while the other one is signed 
   const press = async (instances: InstanceInfo[], selection: Bot["modelSelection"]) => {
     vi.useFakeTimers();
     fixture.instances = instances;
-    fixture.bots = [{ id: "dusk", name: "dusk bot", threadId: "main", modelSelection: selection } as Bot];
+    fixture.bots = [{ id: "dusk", name: "Parallax", threadId: "main", modelSelection: selection } as Bot];
     const retry = vi.fn();
     await mount(createElement(FailedReplyCard, { rows: trailingRows([ask, signedOut()]), botId: "dusk", threadId: "main", onRetry: retry }));
     const signIn = [...document.querySelectorAll<HTMLButtonElement>("[data-chat-error] button")].find((button) => button.textContent === "Sign in")!;

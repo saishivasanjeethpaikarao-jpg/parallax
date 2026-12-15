@@ -6,7 +6,7 @@
 //     | session-slow (answers new_session after FAKE_PI_SESSION_DELAY_MS, default 800, and dumps {sessionReplied})
 //   FAKE_PI_MODELS  provider/model pairs (default "ollama-cloud/glm-5.2,openai/gpt-4o")
 //   FAKE_PI_DUMP  path to append {argv, env} JSON to
-//   FAKE_PI_SCOPE_READY  confirm the tool selection the way the dusk bot extension does
+//   FAKE_PI_SCOPE_READY  confirm the tool selection the way the Parallax extension does
 //   FAKE_PI_STEER_REFUSE  answer a steer with an explicit success:false
 //   FAKE_PI_STEER_OUT_OF_ORDER  hold the first steer until a second arrives, then refuse the first and accept the second
 
@@ -61,7 +61,7 @@ if (argv[0] === "update" && argv.includes("--models")) {
 }
 
 if (mode === "exit-early") {
-  process.stderr.write("dusk bot Pi MCP configuration could not be read\n");
+  process.stderr.write("Parallax Pi MCP configuration could not be read\n");
   process.exit(1);
 }
 

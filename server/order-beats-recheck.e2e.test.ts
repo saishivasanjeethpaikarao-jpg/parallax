@@ -53,7 +53,7 @@ it("pushes on the person's order past their own stall rule, when the turn first 
     expect(after.find((row) => row.kind === "activity" || (row.role === "bot" && row.kind === "text"))).toMatchObject({ kind: "activity" });
     expect(after.filter((row) => row.role === "bot" && row.kind === "text").map((row) => row.text), JSON.stringify(all.map((row) => [row.role, row.kind, row.text ?? row.tool?.name]))).toEqual([PUSHED]);
     const sent = readFileSync(prompts, "utf8");
-    expect(sent, sent.match(/\[dusk bot:[^\]]*\]/g)?.join("\n")).toContain(JSON.stringify(orderHeldNote([ORDER])).slice(1, -1));
+    expect(sent, sent.match(/\[Parallax:[^\]]*\]/g)?.join("\n")).toContain(JSON.stringify(orderHeldNote([ORDER])).slice(1, -1));
   } finally {
     await fixture.close();
     rmSync(scratch, { recursive: true, force: true });

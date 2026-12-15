@@ -262,7 +262,7 @@ export interface RoutineManagerOptions {
 }
 
 export const WAKE_HORIZON_MS = 60 * 60_000;
-export const ROUTINE_RESTARTED = "dusk bot restarted while this routine was running";
+export const ROUTINE_RESTARTED = "Parallax restarted while this routine was running";
 const MAX_RUNS = 2_000;
 export class RoutineManager {
   private readonly file: string; private readonly disk: OwnedFile;
@@ -739,7 +739,7 @@ export class RoutineManager {
     return cloneRun(run);
   }
 
-  /** trigger action=again: one more run of `routineId`, the routine the running `runId` works for, at `at`, within its limits. */ scheduleAgain(runId: string, routineId: string, at: number, perDay: number): AgainOutcome { const run = this.runs.find((one) => one.id === runId), routine = this.routines.find((one) => one.id === routineId); const refusal = this.closing ? { kind: "refused" as const, status: 503, error: "dusk bot is shutting down" } : againRefusal(run, routine, this.runs, perDay, this.now()); if (refusal) return refusal.kind === "already" ? { kind: "already", run: cloneRun(refusal.run) } : refusal; let next!: RoutineRun; const allocations: ResultsThreadAllocation[] = []; this.commitMutation(() => { next = Object.assign(this.newRun(routine!, at, false, allocations, run!.sourceThreadId), { retryAt: at, againOf: run!.id, againHops: (run!.againHops ?? 0) + 1 }); }, () => this.discardResultsThreads(allocations)); this.emitRun(next); return { kind: "set", run: cloneRun(next) }; }
+  /** trigger action=again: one more run of `routineId`, the routine the running `runId` works for, at `at`, within its limits. */ scheduleAgain(runId: string, routineId: string, at: number, perDay: number): AgainOutcome { const run = this.runs.find((one) => one.id === runId), routine = this.routines.find((one) => one.id === routineId); const refusal = this.closing ? { kind: "refused" as const, status: 503, error: "Parallax is shutting down" } : againRefusal(run, routine, this.runs, perDay, this.now()); if (refusal) return refusal.kind === "already" ? { kind: "already", run: cloneRun(refusal.run) } : refusal; let next!: RoutineRun; const allocations: ResultsThreadAllocation[] = []; this.commitMutation(() => { next = Object.assign(this.newRun(routine!, at, false, allocations, run!.sourceThreadId), { retryAt: at, againOf: run!.id, againHops: (run!.againHops ?? 0) + 1 }); }, () => this.discardResultsThreads(allocations)); this.emitRun(next); return { kind: "set", run: cloneRun(next) }; }
   webhookRunReceipt(webhookId: string, deliveryId: string): { id: string } | null {
     const receipt = this.webhookRunReceipts.find((candidate) =>
       candidate.webhookId === webhookId && candidate.deliveryId === deliveryId &&

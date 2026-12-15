@@ -382,7 +382,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       try {
         if (configured.includes("apns")) return await sendApns(target, { type: "alert", priority: 5 }, badgeApnsBody(count));
         if (!relay || !await relayDraws(relay, "badges")) return "skipped";
-        return await sendRelay(relay, target, { message: { id: BADGE_KIND, kind: BADGE_KIND, botId: BADGE_KIND, botName: "dusk bot", threadId: BADGE_KIND, badge: count } });
+        return await sendRelay(relay, target, { message: { id: BADGE_KIND, kind: BADGE_KIND, botId: BADGE_KIND, botName: "Parallax", threadId: BADGE_KIND, badge: count } });
       } catch {
         return "failed";
       }

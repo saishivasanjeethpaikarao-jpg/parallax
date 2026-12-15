@@ -12,7 +12,7 @@ const { privateKey } = generateKeyPairSync("ed25519");
 const keys = [{ kid: "test-desk", x: createPublicKey(privateKey).export({ format: "jwk" }).x }];
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 function manifest(version, sums) {
-  const head = `r1.test-desk.${Buffer.from(JSON.stringify({ v: 1, kind: "desktop", name: "dusk bot", version, sha256: sha(sums), signedAt: 1 })).toString("base64url")}`;
+  const head = `r1.test-desk.${Buffer.from(JSON.stringify({ v: 1, kind: "desktop", name: "Parallax", version, sha256: sha(sums), signedAt: 1 })).toString("base64url")}`;
   return { v: 1, version, sha256sums: sha(sums), signature: `${head}.${sign(null, Buffer.from(head), privateKey).toString("base64url")}` };
 }
 
@@ -142,10 +142,10 @@ test("a version whose installer ran but did not install is offered by hand, unti
 });
 
 test("only an NSIS install it can write updates itself; the portable zip is pointed at the installer", async () => {
-  const exe = join("C:", "Users", "a", "AppData", "Local", "Programs", "dusk-bot", "Dusk Bot.exe");
-  assert.equal(windowsPlace(exe, { list: () => ["Dusk Bot.exe", "Uninstall Dusk Bot.exe"], writable: () => true }), null);
-  assert.equal(windowsPlace(exe, { list: () => ["Dusk Bot.exe", "Uninstall Dusk Bot.exe"], writable: () => false }), "readonly");
-  assert.equal(windowsPlace(exe, { list: () => ["Dusk Bot.exe", "resources"], writable: () => true }), "portable");
+  const exe = join("C:", "Users", "a", "AppData", "Local", "Programs", "dusk-bot", "Parallax.exe");
+  assert.equal(windowsPlace(exe, { list: () => ["Parallax.exe", "Uninstall Parallax.exe"], writable: () => true }), null);
+  assert.equal(windowsPlace(exe, { list: () => ["Parallax.exe", "Uninstall Parallax.exe"], writable: () => false }), "readonly");
+  assert.equal(windowsPlace(exe, { list: () => ["Parallax.exe", "resources"], writable: () => true }), "portable");
   assert.equal(windowsPlace(exe, { list: () => { throw new Error("gone"); } }), "portable");
 
   const w = world({ blocked: "portable" });

@@ -87,7 +87,7 @@ function Lab() {
       <header className="mx-auto mb-6 max-w-[1400px]">
         <h1 className="m-0 text-[24px] font-semibold leading-tight">Working line lab</h1>
         <p className="mb-4 mt-2 max-w-[72ch] text-[15px] leading-[1.6] text-ink-secondary">
-          Five versions of the mascot and words shown while dusk bot replies, all playing the same turn: you send, it shows it is working at once, the words change twice, then the reply streams in. Each version stays in one spot and moves smoothly the whole time.
+          Five versions of the mascot and words shown while Parallax replies, all playing the same turn: you send, it shows it is working at once, the words change twice, then the reply streams in. Each version stays in one spot and moves smoothly the whole time.
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="ui-pill min-h-11 px-5" onClick={() => setRun((n) => n + 1)}>Replay</button>

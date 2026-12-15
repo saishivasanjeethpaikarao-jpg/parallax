@@ -217,7 +217,7 @@ export interface UpdateReport {
 function actionFor(install: UpdateInstall, latest: string, probes: UpdateProbes): UpdateReport["action"] {
   switch (install) {
     case "desktop":
-      return { kind: "app", message: "The dusk bot app runs this server and updates it. Update the app, or get it from https://dusk.bot/download" };
+      return { kind: "app", message: "The Parallax app runs this server and updates it. Update the app, or get it from https://dusk.bot/download" };
     case "managed":
       return { kind: "managed", message: "dusk cloud keeps this server up to date for you. Nothing to do." };
     case "docker":
@@ -231,7 +231,7 @@ function actionFor(install: UpdateInstall, latest: string, probes: UpdateProbes)
       return { kind: "command", command, message: `This server runs in a container and is updated from the host. In the folder with its compose file, run: ${command}` };
     }
     case "link":
-      return { kind: "automatic", command: `sudo systemctl start ${LINK_UPDATE_SERVICE}`, message: "This server was set up from the dusk bot app and installs new versions itself while no bot is working. It looks every 15 minutes." };
+      return { kind: "automatic", command: `sudo systemctl start ${LINK_UPDATE_SERVICE}`, message: "This server was set up from the Parallax app and installs new versions itself while no bot is working. It looks every 15 minutes." };
     case "npm": {
       const where = npmInstallOf(probes.serverRoot, probes.platform);
       if (!where) return { kind: "manual", message: `This copy of duskbot does not run from a lasting npm install, so it can't update itself. Install it as ${SERVER_DOCS} shows.` };
@@ -327,7 +327,7 @@ async function installNpm(probes: UpdateProbes, feed: ReturnType<typeof feedOf>,
   const dir = probes.tmpDir();
   try {
     const file = join(dir, `duskbot-${latest}.tgz`);
-    say(`Downloading dusk bot ${latest}...`);
+    say(`Downloading Parallax ${latest}...`);
     const got = await download(probes, url, file);
     if (got !== expected) throw new UpdateError("The downloaded server package doesn't match the signed release, so nothing was installed.", new Error(`sha256 ${got}, expected ${expected}`));
     say(`Installing into ${where.prefix}...`);
@@ -346,10 +346,10 @@ function printReport(report: UpdateReport, probes: UpdateProbes): void {
   const { current, latest } = report;
   if (!latest) return;
   if (!report.available) {
-    probes.log(newerVersion(current, latest) ? `dusk bot ${current} is newer than the latest release (${latest}).` : `dusk bot ${current} is up to date.`);
+    probes.log(newerVersion(current, latest) ? `Parallax ${current} is newer than the latest release (${latest}).` : `Parallax ${current} is up to date.`);
     return;
   }
-  probes.log(`dusk bot ${latest} is out (you have ${current}).`);
+  probes.log(`Parallax ${latest} is out (you have ${current}).`);
   if (report.changes.length) {
     probes.log("");
     probes.log("What's new for your server:");
@@ -369,7 +369,7 @@ export async function runUpdate(args: UpdateArgs, probes: UpdateProbes): Promise
   if (args.command === "version" && !args.check) {
     const where = install === "npm" || install === "link" ? npmInstallOf(probes.serverRoot, probes.platform)?.prefix : undefined;
     if (args.json) probes.log(JSON.stringify({ version: probes.current, install, ...(where ? { prefix: where } : {}) }, null, 2));
-    else probes.log(`dusk bot ${probes.current} (${install === "link" ? "linked server" : install}${where ? `, ${where}` : ""})`);
+    else probes.log(`Parallax ${probes.current} (${install === "link" ? "linked server" : install}${where ? `, ${where}` : ""})`);
     return 0;
   }
   const report: UpdateReport = {
@@ -433,13 +433,13 @@ export async function runUpdate(args: UpdateArgs, probes: UpdateProbes): Promise
         return EXIT_UPDATE_AVAILABLE;
       }
       say("");
-      if (!(await probes.confirm(`Install dusk bot ${latest} now?`))) {
+      if (!(await probes.confirm(`Install Parallax ${latest} now?`))) {
         say("Nothing was changed.");
         return EXIT_UPDATE_AVAILABLE;
       }
     }
     report.installed = await installNpm(probes, feed, manifest, latest, signed.sha256, say);
-    say(`Installed dusk bot ${report.installed}.`);
+    say(`Installed Parallax ${report.installed}.`);
     say(restartHint(probes));
     if (args.json) probes.log(JSON.stringify(report, null, 2));
     return 0;

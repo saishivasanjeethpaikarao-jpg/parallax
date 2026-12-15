@@ -125,7 +125,7 @@ export function createDuskManage(deps: DuskManageDeps) {
       const keys = Object.keys(body.changes);
       const refused = deps.refusal(from.id, ctx.threadId, body.action === "set_bot" && keys.includes("soul"));
       if (refused) return ctx.json(ctx.res, 403, { error: refused });
-      if (deps.frozen()) return ctx.json(ctx.res, 409, { error: "dusk bot is moving or restoring this workspace; try again when it is done." });
+      if (deps.frozen()) return ctx.json(ctx.res, 409, { error: "Parallax is moving or restoring this workspace; try again when it is done." });
       if (!keys.length) return ctx.json(ctx.res, 400, { error: "changes is empty: name the settings to change." });
       if (body.action === "set_app") {
         const off = keys.filter((key) => !(MANAGED_APP_FIELDS as readonly string[]).includes(key));

@@ -61,7 +61,7 @@ it("an offline server at launch keeps the link, retries, and offers the other sa
 it("a dusk cloud its edge says was deleted is said once, never retried, and Remove takes it off and opens the next place", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   fetcher.mockImplementation(async (input) => String(input).startsWith("https://mac.example.test")
-    ? new Response("This dusk bot was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } })
+    ? new Response("This Parallax was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } })
     : new Response("{}"));
   await mount(); await settle();
   expect(host.querySelector("h1")?.textContent).toBe("Studio Mac was deleted");

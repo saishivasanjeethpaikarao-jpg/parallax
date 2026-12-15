@@ -1,8 +1,8 @@
 {
-  "name": "duskbot",
+  "name": "parallax",
   "private": true,
   "version": "0.2.46",
-  "description": "A local-first chat app for running a team of AI agents.",
+  "description": "Parallax: a local-first app for a team of AI agents, one account per person.",
   "homepage": "https://dusk.bot",
   "repository": {
     "type": "git",
@@ -13,7 +13,7 @@
     "email": "hello@dusk.bot"
   },
   "license": "SEE LICENSE IN LICENSE",
-  "desktopName": "bot.dusk.app.desktop",
+  "desktopName": "app.parallax.desktop",
   "type": "module",
   "main": "electron/main.mjs",
   "engines": {

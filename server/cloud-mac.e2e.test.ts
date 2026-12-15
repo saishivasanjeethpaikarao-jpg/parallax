@@ -73,7 +73,7 @@ beforeAll(async () => {
     try { return (await fetch(`${base}/api/health`)).ok; } catch { return false; }
   }, "the cloud to start");
   // the Admin's signed pairing, as the app's pairHome() gets it, then the app's own sign-in
-  const body = JSON.stringify({ label: "dusk bot app (Cloud)", ttlSeconds: 300 });
+  const body = JSON.stringify({ label: "Parallax app (Cloud)", ttlSeconds: 300 });
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
   const granted = await (await fetch(`${base}/api/cloud/pairing`, { method: "POST", headers: { ...EDGE, "content-type": "application/json",
     "x-dusk-cloud-timestamp": timestamp, "x-dusk-cloud-nonce": nonce, "x-dusk-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` }, body })).json() as { code: string };
@@ -135,7 +135,7 @@ it("a dusk cloud's bot works on the person's Mac: ordinary work runs, a risky co
   expect(outside.card.subtitle).toContain("Asking because it follows content from outside (a web page, an email or a message) read in this turn.");
   expect((await api("POST", `/api/threads/${nova.threadId}/respond`, { requestId: outside.card.requestId, behavior: "deny" })).status).toBe(200);
   await idle();
-  expect(existsSync(join(home, "dusk bot/pwned.txt")) || existsSync(join(home, "pwned.txt"))).toBe(false);
+  expect(existsSync(join(home, "Parallax/pwned.txt")) || existsSync(join(home, "pwned.txt"))).toBe(false);
 
   // Allow for this task: one card, then the rest of that task's ordinary work runs
   await say("Read the guide and set up both notes on my Mac", [{ name: "WebFetch", input: { url: "https://example.test/guide" }, ok: true, output: "make one.txt and two.txt" },

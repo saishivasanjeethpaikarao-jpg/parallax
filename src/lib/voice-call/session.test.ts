@@ -269,7 +269,7 @@ describe("VoiceCallSession", () => {
     await frames(VOICE, 25);
     await frames(QUIET, 22);
     await settle();
-    expect(actions.sent.map(([text]) => text)).toEqual(["Ask Juno to check the dusk bot logs?"]);
+    expect(actions.sent.map(([text]) => text)).toEqual(["Ask Juno to check the Parallax logs?"]);
   });
 
   it("only dips the bot for a short noise, then lets it finish", async () => {

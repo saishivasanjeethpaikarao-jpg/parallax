@@ -1,4 +1,4 @@
-// Email sign-in through the dusk bot control plane: the code exchange is server-side, so a browser only talks to this
+// Email sign-in through the Parallax control plane: the code exchange is server-side, so a browser only talks to this
 // server, and a server with an empty allow-list does not expose the routes. The result is an ordinary local session.
 import { hostname } from "node:os";
 
@@ -59,7 +59,7 @@ export function createEmailSignIn(options: {
   const now = options.now ?? Date.now;
   const log = options.log ?? ((line: string) => console.warn(line));
   const allow = () => (typeof options.allow === "function" ? options.allow() : options.allow);
-  const device = { name: `${hostname().slice(0, 80) || "server"} (dusk bot server)`, platform: process.platform, appVersion: options.version ?? "0.0.0" };
+  const device = { name: `${hostname().slice(0, 80) || "server"} (Parallax server)`, platform: process.platform, appVersion: options.version ?? "0.0.0" };
   const pending = new Map<string, { attempt: string; expiresAt: number }>();
   let client: ControlPlaneClient | null = options.client ?? null;
   const controlPlane = (): ControlPlaneClient => {

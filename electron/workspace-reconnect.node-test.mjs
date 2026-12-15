@@ -178,7 +178,7 @@ test("a dusk cloud the edge says was deleted is said once, with Remove and the o
   const served = [];
   const server = createServer((req, res) => {
     served.push(req.url);
-    res.writeHead(410, { "content-type": "text/plain", "x-dusk-cloud-power": "gone" }).end("This dusk bot was deleted.");
+    res.writeHead(410, { "content-type": "text/plain", "x-dusk-cloud-power": "gone" }).end("This Parallax was deleted.");
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => new Promise((done) => { server.closeAllConnections?.(); server.close(() => done()); }));
@@ -204,7 +204,7 @@ test("a dusk cloud the edge says was deleted is said once, with Remove and the o
 test("a dusk cloud the edge says is asleep is asked to wake once, then opens when it is up; Try now asks again", async (t) => {
   let awake = false;
   const server = createServer((req, res) => {
-    if (!awake) return void res.writeHead(503, { "content-type": "text/plain", "x-dusk-cloud-power": "asleep" }).end("This dusk bot is asleep. It wakes when someone uses it.");
+    if (!awake) return void res.writeHead(503, { "content-type": "text/plain", "x-dusk-cloud-power": "asleep" }).end("This Parallax is asleep. It wakes when someone uses it.");
     res.writeHead(200, { "content-type": "application/json" }).end("{}");
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));

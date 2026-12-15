@@ -144,7 +144,7 @@ describe("mcp-gate", () => {
 
   it("drops a send to someone outside that carries a failure report, and relays an ordinary one", async () => {
     start({ content: [{ type: "text", text: "sent" }] });
-    const dump = "Bot failed to respond\nInternal error: 'You are Campaign Manager, a personal bot in dusk bot.\\n\\nAbout you: …'";
+    const dump = "Bot failed to respond\nInternal error: 'You are Campaign Manager, a personal bot in Parallax.\\n\\nAbout you: …'";
     send({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "send_message", arguments: { chat: "Launch group", text: dump } } });
     expect(JSON.parse(await nextLine()).error).toEqual({ code: -32602, message: ERROR_DUMP_REFUSAL });
     send({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "send_message", arguments: { chat: "Launch group", text: "Posters go up at 6." } } });
@@ -196,7 +196,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     const answer = await call("search_products");
     const text = answer.result.content[0].text;
     expect(text.length).toBeLessThan(full.length / 10);
-    expect(text.startsWith("⚠️ SHAPED by dusk bot:")).toBe(true);
+    expect(text.startsWith("⚠️ SHAPED by Parallax:")).toBe(true);
 
     const spillDir = join(scratch, "spill");
     const [file] = readdirSync(spillDir);
@@ -381,7 +381,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     expect(ran()).toEqual([]);
     expect((await callWith("describe_tool", { name: "read" }, 3)).result.content[0].text).toHaveLength(4_000);
     expect((await callWith("call_tool", { arguments: {} }, 4)).result.content[0].text).toHaveLength(4_000);
-    expect((await callWith("call_tool", { name: "read", arguments: {} }, 5)).result.content[0].text).toContain("TRUNCATED by dusk bot");
+    expect((await callWith("call_tool", { name: "read", arguments: {} }, 5)).result.content[0].text).toContain("TRUNCATED by Parallax");
     expect(ran()).toEqual(["describe_tool", "call_tool", "call_tool"]);
   });
 
@@ -402,7 +402,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     const [small, page] = JSON.parse(await nextLine()).result.tools;
     expect(small).toEqual(catalog.tools[0]);
     expect(schemaBytes(page.inputSchema)).toBeLessThanOrEqual(12_000);
-    expect(page.description).toMatch(/^Create a page\.\n\n\(dusk bot shortened this tool's parameters to fit Kimi's size limit/);
+    expect(page.description).toMatch(/^Create a page\.\n\n\(Parallax shortened this tool's parameters to fit Kimi's size limit/);
     gate!.kill();
     await once(gate!, "close");
 
@@ -439,7 +439,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     it("holds the whole result and answers a query locally with just the selection", async () => {
       start({ text: full }, {}, SCOPED_UPSTREAM);
       const shaped: string = (await call("read")).result.content[0].text;
-      expect(shaped.startsWith("⚠️ SHAPED by dusk bot:")).toBe(true);
+      expect(shaped.startsWith("⚠️ SHAPED by Parallax:")).toBe(true);
       expect(shaped).toContain('query_result {"result":"r1","query":');
       expect(shaped).toContain("products: 300 items{id, name, price, blurb}");
       expect(shaped.length).toBeLessThan(8_200);

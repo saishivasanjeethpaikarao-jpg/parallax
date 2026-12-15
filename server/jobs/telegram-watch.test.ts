@@ -129,7 +129,7 @@ describe.skipIf(process.platform === "win32")("telegram_watch process", () => {
     for (const note of notify.notes) expect(note.length).toBeLessThanOrEqual(3_800);
   });
 
-  it("reads again what dusk bot did not take, and saves no offset past it", async () => {
+  it("reads again what Parallax did not take, and saves no offset past it", async () => {
     const fake = await telegram();
     let refuse = true;
     const notify = await notifier(() => (refuse ? 503 : 200));

@@ -1,4 +1,4 @@
-// Real provider adapters against the scripted ACP peer: proves dusk bot's flags and residual-request handling,
+// Real provider adapters against the scripted ACP peer: proves Parallax's flags and residual-request handling,
 // not a native engine's classifier.
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";

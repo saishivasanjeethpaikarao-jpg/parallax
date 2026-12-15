@@ -145,7 +145,7 @@ linuxBox("the box's egress gate", () => {
     host: "server", ownPort: (port) => port === 8799, botPort: async () => false, localNetwork: false, allowed: allowList(undefined), ...over,
   });
 
-  it("on a self-hosted server follows the owner's allow-list and sites switch, a Tailscale address included, and keeps dusk bot's own port shut", async () => {
+  it("on a self-hosted server follows the owner's allow-list and sites switch, a Tailscale address included, and keeps Parallax's own port shut", async () => {
     const tailnet = { host: "nas.tail1234.ts.net", port: 443 }, address = [{ address: "100.101.7.9", family: 4 }];
     expect(await boxDecider(() => null)(tailnet, address)).toBe("local-network");
     expect(await boxDecider(() => serverRules())(tailnet, address)).toBe("local-network");

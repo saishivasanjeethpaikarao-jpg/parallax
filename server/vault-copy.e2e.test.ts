@@ -26,9 +26,9 @@ let asCloud: { origin: string };
 beforeAll(async () => {
   fx = await launchCloudSendFixture({ onePasswordToken: `fake-op-${hex(6)}` });
   asCloud = { origin: fx.cloudBase };
-  const grant = await fx.grant("dusk bot app (Cloud)");
+  const grant = await fx.grant("Parallax app (Cloud)");
   const paired = await fetch(`${fx.cloudBase}/api/auth/pair`, { method: "POST", headers: { ...fx.edge, "content-type": "application/json" },
-    body: JSON.stringify({ code: grant.code, cookie: true, label: "dusk bot app (Cloud)" }) });
+    body: JSON.stringify({ code: grant.code, cookie: true, label: "Parallax app (Cloud)" }) });
   expect(paired.status).toBe(200);
   cookie = (paired.headers.get("set-cookie") ?? "").split(";")[0]!;
   expect(cookie).toContain("=");

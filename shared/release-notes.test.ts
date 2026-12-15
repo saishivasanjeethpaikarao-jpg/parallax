@@ -52,7 +52,7 @@ describe("latest.json for Android", () => {
     expect(apkBehind(parseLatestFeed(null), { version: "1.2.9" })).toBe(false);
   });
 
-  it("links only dusk bot's own downloads", () => {
+  it("links only Parallax's own downloads", () => {
     expect(feed({ version: "1.2.12", code: 13, url: "https://github.com/DuskBotAI/duskbot-releases/releases/download/v0.2.31/DuskBot.apk" }).android)
       .toEqual({ version: "1.2.12", code: 13, url: "https://github.com/DuskBotAI/duskbot-releases/releases/download/v0.2.31/DuskBot.apk" });
     expect(feed({ version: "1.2.12", url: "https://evil.example/DuskBot.apk" }).android).toEqual({ version: "1.2.12", code: null, url: LATEST_APK_URL });

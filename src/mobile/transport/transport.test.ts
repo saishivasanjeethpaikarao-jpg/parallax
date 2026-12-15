@@ -476,7 +476,7 @@ describe("a sleeping Cloud behind the phone's stream", () => {
     expect(failed).toHaveBeenCalledOnce();
   });
   it("the probe and the stream both hear a deleted dusk cloud, and say it is gone", async () => {
-    const gone = () => new Response("This dusk bot was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } });
+    const gone = () => new Response("This Parallax was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } });
     asleepProbe(vi.fn(async () => gone()), "https://workspace.test", "secret", () => 0)();
     await vi.waitFor(() => expect(cloudGone()).toBe(true));
     expect(cloudAsleep()).toBe(false);

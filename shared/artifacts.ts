@@ -149,8 +149,8 @@ export interface ArtifactPendingInvite {
 export interface ArtifactMember { id: string; email: string; name?: string; avatarUrl?: string; role: Exclude<Role, "none" | "owner">; accepted: boolean; invitedAt?: number }
 
 /**
- * Sharing reaches dusk bot accounts only.
- * POST members `{ email, role }` (owner): "added" when the address is a dusk bot account, which now has the role and sees
+ * Sharing reaches Parallax accounts only.
+ * POST members `{ email, role }` (owner): "added" when the address is a Parallax account, which now has the role and sees
  * the artifact in its app; "not_a_user" when it is not, and nothing changed (offer the sign-up invite).
  */
 export type ArtifactInviteResult =
@@ -161,7 +161,7 @@ export type ArtifactInviteResult =
 export type ArtifactLookupResult = { status: "user"; name: string; avatarUrl?: string } | { status: "not_a_user" };
 
 /**
- * POST members/invite `{ email, role }` (owner): the dusk bot sign-up invite to someone without an account. "invited"
+ * POST members/invite `{ email, role }` (owner): the Parallax sign-up invite to someone without an account. "invited"
  * keeps a waiting place with the role, given when they sign up with that address; `mailed` is false when no email went
  * out this time (one already went for this artifact in the last week, the address had its invites for the day, or mail
  * is off here). "added" when the address has an account by now. Too many invites from the owner answer 429 rate_limited.

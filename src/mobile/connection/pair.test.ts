@@ -452,7 +452,7 @@ describe("workspace reconnect", () => {
   it("says a dusk cloud whose edge answers gone was deleted, never unreachable or unpaired", async () => {
     const { record, token, platform } = await saved();
     record.via = [{ kind: "https", url: "https://workspace.test" }];
-    const gone = () => new Response("This dusk bot was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } });
+    const gone = () => new Response("This Parallax was deleted.", { status: 410, headers: { "x-dusk-cloud-power": "gone" } });
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => gone()));
     await expect(connectToWorkspace(record, token, platform, new AbortController().signal)).rejects.toBeInstanceOf(PlaceGoneError);
     // a 410 without the edge's word is no more than a failed route

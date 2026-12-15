@@ -18,7 +18,7 @@ const block = (extra: Record<string, unknown> = {}) => JSON.stringify({
 const code = (error: unknown) => (error instanceof GrokImportError ? error.code : String(error));
 
 describe("the copy prompt", () => {
-  it("asks for one self-describing file with a setup block for dusk bot and every part the importer splits", () => {
+  it("asks for one self-describing file with a setup block for Parallax and every part the importer splits", () => {
     for (const part of [
       "format: dusk-bot-notes", "version: 3", "# SETUP INSTRUCTIONS FOR DUSK BOT", "# About me", "## Basics", "## Work", "## Projects", "## Goals",
       "## Preferences", "## Writing style", "## Tools", "## Schedule", "# Contacts", "# How I like answers", "# Memories", "# Open threads",

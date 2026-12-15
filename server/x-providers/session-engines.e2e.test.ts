@@ -1,5 +1,5 @@
 // The X sign-in route on both browser engines, against a stand-in x.com search page that fetches a recorded
-// SearchTimeline answer the way x.com's app does: dusk bot's own Chrome engine (BrowserService.readResponses) and
+// SearchTimeline answer the way x.com's app does: Parallax's own Chrome engine (BrowserService.readResponses) and
 // agent-browser's Chrome over its DevTools socket. No X account and no real x.com is used.
 // Runs with DUSK_CDP_E2E=1 (or DUSK_CDP_CHROME); the agent-browser half also needs agent-browser (DUSK_AGENT_BROWSER_PATH).
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -53,7 +53,7 @@ suite("X sign-in route on both browser engines", () => {
     return createSessionProvider({ browser, store, origin });
   }
 
-  it("reads the search page's own answer on dusk bot's Chrome engine", async () => {
+  it("reads the search page's own answer on Parallax's Chrome engine", async () => {
     const real: RealService = await startService();
     try {
       const target = { key: "bot:x-engine-cdp", session: "x-engine-cdp" };

@@ -10,7 +10,7 @@ export interface EngineInstall {
   managed?: { label: string; downloadBytes: number };
   server?: { package?: string; standalone?: { version: string; downloadBytes: number }; script?: boolean };
   settings?: "connections";
-  /** The CLI runs the copy dusk bot installed, which the person's terminal does not reach: set up in the app, not there. */
+  /** The CLI runs the copy Parallax installed, which the person's terminal does not reach: set up in the app, not there. */
   appCopy?: boolean;
 }
 
@@ -25,7 +25,7 @@ function hostPlatform(): Platform {
   return "linux";
 }
 
-/** dusk bot can install this engine itself on the computer the bots run on. */
+/** Parallax can install this engine itself on the computer the bots run on. */
 export function installsHere(install: EngineInstall | undefined): boolean {
   return Boolean(install?.server || install?.managed);
 }

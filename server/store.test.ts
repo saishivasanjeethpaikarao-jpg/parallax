@@ -1662,15 +1662,15 @@ describe("Store", () => {
     const store = new Store(selection);
     store.seedIfEmpty();
     const chief = store.bots[0]!;
-    expect(chief).toMatchObject({ name: "dusk bot", color: "chrome", chiefOfStaff: true, defaultBot: {} });
+    expect(chief).toMatchObject({ name: "Parallax", color: "chrome", chiefOfStaff: true, defaultBot: {} });
     expect(store.messagesFor(chief.threadId).map((message) => [message.kind, message.helperIntro, message.card?.options.length])).toEqual([["options", true, 3]]);
-    expect(store.messagesFor(chief.threadId)[0]!.text).toBe("Hi! I'm dusk bot. Hand me one real job and I'll get it done. What should we start with?");
+    expect(store.messagesFor(chief.threadId)[0]!.text).toBe("Hi! I'm Parallax. Hand me one real job and I'll get it done. What should we start with?");
     const later = Array.from({ length: 25 }, () => store.createBot());
     expect(later.map((bot) => bot.color)).not.toContain("silver");
     expect(later.map((bot) => bot.color)).not.toContain("chrome");
     expect(later[0]?.color).toBe("blue");
-    expect(later.map((bot) => bot.name)).not.toContain("dusk bot");
-    expect(new Store(selection).bot(chief.id)).toMatchObject({ name: "dusk bot", color: "chrome", defaultBot: {} });
+    expect(later.map((bot) => bot.name)).not.toContain("Parallax");
+    expect(new Store(selection).bot(chief.id)).toMatchObject({ name: "Parallax", color: "chrome", defaultBot: {} });
   });
 
   it("seedIfEmpty leaves an existing workspace without a Chief as it is", () => {

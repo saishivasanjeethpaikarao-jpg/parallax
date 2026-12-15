@@ -19,12 +19,12 @@ export const DEVS_TOOL_DEFINITIONS = [
   {
     name: "report_bug",
     description:
-      "Send the person's bug report to dusk bot's developers with the app's diagnostics. Only for a message that tags @devs, once. No passwords, keys, tokens or file contents.",
+      "Send the person's bug report to Parallax's developers with the app's diagnostics. Only for a message that tags @devs, once. No passwords, keys, tokens or file contents.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        message: { type: "string", maxLength: 40, description: "The @devs message's ref, from dusk bot's note." },
+        message: { type: "string", maxLength: 40, description: "The @devs message's ref, from Parallax's note." },
         went_wrong: { type: "string", maxLength: 2000, description: "What the person says went wrong." },
         you_saw: { type: "string", maxLength: 3000, description: "What you saw here: errors, failed tools, stuck steps, or nothing unusual." },
         steps: { type: "string", maxLength: 2000, description: "Steps to reproduce." },

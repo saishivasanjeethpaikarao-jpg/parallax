@@ -85,7 +85,7 @@ export interface SettingsSyncDeps {
   config(): AppConfig;
   /** Saves a settings patch as Settings would, with every check and effect a save has. */
   saveConfig(patch: Record<string, unknown>): Promise<Applied>;
-  /** "Help improve dusk bot". `account`: this place takes it from the account service, which every linked place tells
+  /** "Help improve Parallax". `account`: this place takes it from the account service, which every linked place tells
    * their own changes; a value from another place would arrive here as a stale echo, so it is only offered from here. */
   usageSignals?: { get(): boolean; set(enabled: boolean): void; account?(): boolean };
   /** Which account each app uses by default, when it has more than one. */

@@ -268,7 +268,7 @@ function AntigravityAccountAction({ instance, action }: { instance: InstanceInfo
   </>;
 }
 
-/** A provider dusk bot found here by itself: it is offered, never used, until the person says so. */
+/** A provider Parallax found here by itself: it is offered, never used, until the person says so. */
 export function FoundProvider({ instance }: { instance: InstanceInfo }) {
   const { refreshInstances } = useStore();
   const [busy, setBusy] = useState(false);
@@ -294,7 +294,7 @@ export function FoundProvider({ instance }: { instance: InstanceInfo }) {
   );
 }
 
-/** Out of every list and every automatic choice until Reconnect; bots on it move to another AI. Where dusk bot can sign
+/** Out of every list and every automatic choice until Reconnect; bots on it move to another AI. Where Parallax can sign
  * out of it, Disconnect does that too, so a signed-in app on this computer cannot bring it back; Keep sign-in only hides it. */
 export function DisconnectProvider({ instance }: { instance: InstanceInfo }) {
   const { refreshInstances } = useStore();
@@ -529,7 +529,7 @@ export function EnginesSettings({ simple = false, more }: { simple?: boolean; mo
   const { state } = useStore();
   const [autoSignInId, setAutoSignInId] = useState<string | null>(null);
   const { order: aiOrder } = useAiOrder();
-  // Leaving Settings ends the "now uses the copy dusk bot installed" lines.
+  // Leaving Settings ends the "now uses the copy Parallax installed" lines.
   useEffect(() => forgetAppCopySwitches, []);
   const listed = listedEngines(state.instances);
   // A provider's accounts share one card, which takes the place of its first account.

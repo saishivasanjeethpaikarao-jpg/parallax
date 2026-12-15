@@ -51,7 +51,7 @@ describe("updateClaudeCli", () => {
     };
 
     await expect(updateClaudeCli("claude", {}, execute, noAppCopy)).rejects.toThrow(
-      "Claude finished updating, but dusk bot could not verify",
+      "Claude finished updating, but Parallax could not verify",
     );
   });
 

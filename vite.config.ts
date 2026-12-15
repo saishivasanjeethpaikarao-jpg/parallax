@@ -187,7 +187,10 @@ export default defineConfig({
     // trigger dev full-page reloads
     watch: {
       // only this checkout's own .claude: a dev server run inside .claude/worktrees still sees its edits
-      ignored: ["**/release/**", "**/build/**", "**/dist/**", "**/electron/resources/**", `${root.replace(/\\/g, "/")}.claude/**`],
+      // a machine whose inotify watch limit is small (a container, a locked-down Linux) dies with ENOSPC before the dev
+      // server starts: only the UI needs hot reload, so the rest of the tree stays unwatched
+      ignored: ["**/release/**", "**/build/**", "**/dist/**", "**/electron/resources/**", `${root.replace(/\\/g, "/")}.claude/**`,
+        "**/server/**", "**/electron/**", "**/apps/**", "**/docs/**", "**/scripts/**", "**/deploy/**", "**/third_party/**", "**/skills/**"],
     },
     // the harness server owns every provider process; the app only ever
     // talks to /api — clients hold no transports
