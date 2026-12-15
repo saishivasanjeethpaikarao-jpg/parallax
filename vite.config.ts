@@ -81,6 +81,8 @@ const include = [
   // the dashboard's pages and pieces in a happy-dom page
   "apps/dashboard/src/**/*.dom.test.ts",
   "apps/artifacts/**/*.test.ts",
+  // the phone app's own modules (it has no tests of its own otherwise; its screens are proved on a device)
+  "apps/mobile/src/**/*.test.ts",
   "apps/cloud-service/**/*.test.ts",
   "server/**/*.test.ts",
   "electron/**/*.test.mjs",

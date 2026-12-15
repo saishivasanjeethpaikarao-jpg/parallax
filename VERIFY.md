@@ -445,6 +445,14 @@ Still not proved: none of this has been seen on a screen. There is no display he
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## The phone as a cloud: the contract, before the service
+
+`apps/mobile/src/run-as-cloud.ts` is the switch's half that can be proved without a phone: the typed contract with the native service (`state`, `start`, `stop`, `askBatteryExemption`), the one place the key comes back (the answer to `start`, shown once, never stored by this module), and the screen's own words. Those words say plainly that the phone should stay on charge and that Android will pause it otherwise, and a test holds them to that and to naming nothing for sale.
+
+5 tests in `apps/mobile/src/run-as-cloud.test.ts`, run in the main gate: `vite.config.ts` now includes `apps/mobile/src/**/*.test.ts`, which the phone app had none of before. They cover start-and-stop with the key handed back once, an empty name box sending no name, a service that answers without an address or a key never counting as started, a build with no phone service offering nothing, and the copy.
+
+Not done, and it is the bigger half: the native foreground service, its persistent notification, the battery-optimisation request and the plugin that answers this contract do not exist yet. None of that can be compiled here either: the phone's own `tsc -p apps/mobile/tsconfig.json` is killed for memory on this box (1,993 MB), the same ceiling that stops the APK build, and Gradle would need more. So the Java side is next, written against this contract, and it stays unproved until a machine can build it.
+
 ## Building the APK without CI: not on this box
 
 `scripts/parallax-apk-here.sh` is the whole APK build in one command for any Linux machine: it installs its own Temurin JDK 21 and Android SDK (platform 36, build-tools 36) under `~/.cache/parallax-build`, makes a throwaway signing key, builds the phone's web bundle, then runs the repo's own `apps/mobile/scripts/build-android-apk.sh` and prints the APK's path and SHA-256. Nothing is uploaded.
