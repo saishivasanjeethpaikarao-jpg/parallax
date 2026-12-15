@@ -1,0 +1,62 @@
+{
+  "run_id": "49584225869",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49584225869",
+  "commit": "eede69999b0b14141ce4bd740544b89e8c6621a1",
+  "tag": "ci-eede699",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-eede699",
+  "jobs": {
+    "windows": {
+      "result": "failure"
+    },
+    "linux": {
+      "result": "failure"
+    },
+    "android": {
+      "result": "success"
+    }
+  },
+  "job_details": [
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49584225869/job/152686142914",
+      "name": "Linux packages",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49584225869/job/152686144234",
+      "name": "Windows installer",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49584225869/job/152686144348",
+      "name": "Android APK",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49584225869/job/152690344314",
+      "name": "Report status",
+      "status": "in_progress"
+    }
+  ],
+  "type_diagnostics": {
+    "windows": [
+      "src/components/ConnectOwnCloudSheet.test.ts:22:69:TS2769",
+      "src/components/RunAsCloudPanel.test.ts:26:5:TS2769"
+    ],
+    "linux": [
+      "src/components/ConnectOwnCloudSheet.test.ts:22:69:TS2769",
+      "src/components/RunAsCloudPanel.test.ts:26:5:TS2769"
+    ]
+  }
+}
