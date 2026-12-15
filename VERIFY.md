@@ -458,7 +458,16 @@ The files, hashed from the downloaded artifacts rather than from the build log:
 9b5e638c7f406e59e5ee90f1f0792cafa8f5ec024387b28812e70402a53bc29b  Parallax-0.2.46-x86_64.AppImage
 ```
 
-There is no release page for it. The workflow's "Publish as a test build" step is gated on `github.event.repository.private`, which was written when the repo was private so a test build could never be world-readable; with the repo public the step is skipped and the files stay as run artifacts. Whether to drop that condition, and so make every tagged build a public download of an unsigned installer, is the owner's decision, not a fix to make quietly.
+That run published nothing: its "Publish as a test build" step was gated on `github.event.repository.private`, written when the repo was private. With the owner's decision to go public, the gate is dropped (a3251d985) and a tagged build now publishes a public prerelease.
+
+**The release that exists: https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-2026-12-15-2209** (run 49592033279, head a3251d985, all jobs green). Its notes carry GitHub's own SHA-256 for each file:
+
+```
+6a6db7f5037328d2023e8b3327f77d41a7d0352a1a6394a951dc8b416a2bd89e  Parallax-1.2-test.apk
+5dc4b67e84932dc812a8eca7cf20d8c66e927029ee812d8e36768d26e7b96d6f  Parallax-0.2.46-setup.exe
+c977c91309e6e949b87e9a6f4e0026ced5a1c3e6024b20298e0ebfa70625e0fe  Parallax-0.2.46-amd64.deb
+822428181202201d3569178cbcf4c32f78eef4095d6064e6d78801c6ae4b5944  Parallax-0.2.46-x86_64.AppImage
+```
 
 ## What the packaged builds prove, as of tonight
 
