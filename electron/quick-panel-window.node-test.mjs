@@ -88,6 +88,19 @@ test("an ask expands the same panel to the conversation height instead of a seco
   assert.deepEqual(panel.bounds, { x: 370, y: 36, width: 700, height: 400 });
 });
 
+test("the panel returns to the ready card without closing or losing the panel", async () => {
+  const { windows, made, ipc, loaded } = harness();
+  windows.dock();
+  await loaded(made[0]);
+  windows.open();
+  const panel = made[1];
+  await loaded(panel);
+  ipc(panel, "quick-panel:action", "chat");
+  ipc(panel, "quick-panel:action", "ready");
+  assert.equal(made.length, 2, "still one panel window");
+  assert.deepEqual(panel.bounds, { x: 370, y: 36, width: 700, height: 198 });
+});
+
 test("closing the panel returns to the dock and never ends the app's only window", async () => {
   const { windows, made, loaded } = harness();
   windows.dock();

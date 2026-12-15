@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import skins from "./skin-overlay.cjs";
 import { createTalkPanel } from "./talk-panel.mjs";
 import { createTalkServer } from "./talk-server.mjs";
@@ -16,7 +17,7 @@ export function installTalk({ ipcMain, localOnly, placePage, BrowserWindow, appl
   // dictation and calls listen natively on the Mac and on Windows (speech.mjs); the talk shortcut stays Mac-only
   const nativeSpeech = appleSpeech || platform === "win32";
   const callPresence = createCallPresence();
-  let shortcut = null, session = null, panel = null, theme = null;
+  let shortcut = null, session = null, panel = null, theme = null, talkServer = null, typed = null;
   // a place the person chose (home, or the server this window shows): its calls listen here, whichever server runs the bot
   const localOrPlace = (channel, handler) => (event, ...args) => (placePage(event) ? handler : localOnly(channel, handler))(event, ...args);
   ipcMain.on("place:page", (event) => { try { event.returnValue = placePage(event) === true; } catch { event.returnValue = false; } });
@@ -58,9 +59,10 @@ export function installTalk({ ipcMain, localOnly, placePage, BrowserWindow, appl
       const request = (route, init) => (packaged ? localRequest(route, init) : fetch(new URL(route, devUrl), init));
       try {
         panel = createTalkPanel({ BrowserWindow, screen, nativeImage, iconPath, theme, onOpen: logged("open", () => session.open()), onDismiss: logged("dismiss", () => session.dismiss()) });
+        talkServer = createTalkServer({ request, prefs, starting, serverKey: () => (packaged ? dataDir() : devUrl) ?? "local" });
         session = createTalkSession({
           speech,
-          server: createTalkServer({ request, prefs, starting, serverKey: () => (packaged ? dataDir() : devUrl) ?? "local" }),
+          server: talkServer,
           panel,
           voiceInUse: () => speech.busy() || callPresence.active(),
           release: () => shortcut.releaseModifiers(),
@@ -82,6 +84,24 @@ export function installTalk({ ipcMain, localOnly, placePage, BrowserWindow, appl
     },
     /** Listening, or an ask on its way that has not been answered yet. */
     busy: () => session?.busy() ?? false,
+    /** A typed ask from the quick panel: the same Quick asks conversation and the same reply tracking voice uses, but no
+     * microphone and no panel of its own. The caller draws the answer. Resolves to the same states the voice box shows;
+     * `stop()` aborts it, which the server treats as an interrupted turn. */
+    askTyped(text, onUpdate) {
+      if (!talkServer) return Promise.reject(new Error("talk-unavailable"));
+      if (typed) typed.controller.abort();
+      const controller = new AbortController();
+      typed = { controller };
+      const ask = typed;
+      const finish = () => { if (typed === ask) typed = null; };
+      return talkServer.prepare().then(chat => talkServer.ask({ chat, text, sendId: randomUUID(), signal: controller.signal, onUpdate }))
+        .then(result => { finish(); return result; }, error => { finish(); throw error; });
+    },
+    /** The person pressed Stop, or closed the panel mid-answer. */
+    stopTyped() {
+      typed?.controller.abort();
+      typed = null;
+    },
     close() {
       logged("close", () => session?.close())();
       logged("close", () => shortcut?.close())();

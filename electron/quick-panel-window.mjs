@@ -52,7 +52,7 @@ export function createQuickPanelWindows({ BrowserWindow, screen, preload, dockHt
       if (channel !== "quick-panel:action" || event.senderFrame !== win.webContents.mainFrame) return;
       if (isDock) { if (action === "open") showPanel(); return; }
       if (action === "collapse") { showDock(); return; }
-      if (action === "chat") { activeMode = "chat"; place(win, activeMode); return; }
+      if (action === "chat" || action === "ready") { activeMode = action; place(win, activeMode); return; }
       // No generic IPC route is exposed. These are UI intents, not authorization for anything on the desktop.
       if (["draft", "send", "theme", "stop"].includes(action)) onAction?.(action, value);
     });

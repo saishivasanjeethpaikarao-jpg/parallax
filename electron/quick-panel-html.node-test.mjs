@@ -57,6 +57,13 @@ test("answers and receipts are written as text, never as markup", () => {
   assert.equal(/insertAdjacentHTML/.test(html), false);
 });
 
+test("the panel asks for the short card until an answer makes it a conversation", () => {
+  const html = quickPanelHtml({});
+  assert.match(html, /window\.quickPanel\[ready\?"ready":"chat"\]\(\)/);
+  assert.equal(/paint\(null\);window\.quickPanel\.chat\(\)/.test(html), false, "the panel does not open tall before an answer");
+  assert.match(html, /paint\(null\);/);
+});
+
 test("voice and computer controls start disabled until their features exist", () => {
   const html = quickPanelHtml({});
   assert.match(html, /id="mode-voice"[^>]*disabled/);

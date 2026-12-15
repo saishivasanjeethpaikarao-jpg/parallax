@@ -16,6 +16,8 @@ import { finishSpeech, speechBusy, startSpeech, stopSpeech } from "./speech.mjs"
 import { installTalk, isTalkPanel } from "./talk-main.mjs";
 import { installVoiceInput } from "./voice-input-main.mjs";
 import { installAmbient, isAmbientWindow } from "./ambient-main.mjs";
+import { createQuickPanelWindows, isQuickPanelWindow } from "./quick-panel-window.mjs";
+import { quickDockHtml, quickPanelHtml } from "./quick-panel-html.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 import { linuxDisablesGpu } from "./linux-gpu.mjs"; import { installGpuCrashFallback } from "./gpu-crash-fallback.mjs";
 import { pasteMenuItem } from "./paste-menu-item.mjs";
@@ -179,7 +181,7 @@ let desktopWorkspaceOwner = null;
 process.argv.splice(0, process.argv.length, ...process.argv.map(fromLegacyLink));
 let pendingOrganizationEntry = takeOrganizationDeepLink(process.argv);
 function appWindows() {
-  return BrowserWindow.getAllWindows().filter((win) => !isTalkPanel(win) && !isAmbientWindow(win));
+  return BrowserWindow.getAllWindows().filter((win) => !isTalkPanel(win) && !isAmbientWindow(win) && !isQuickPanelWindow(win));
 }
 const cloudEntry = createCloudEntry({
   reveal: () => { if (!desktopTray?.show()) activateExistingWindow(appWindows()); },
@@ -2782,6 +2784,77 @@ ipcMain.handle("desktop:relaunch", localOnly("desktop:relaunch", (event) => {
 
 const talk = installTalk({ ipcMain, localOnly, placePage: event => homeWindow.homePage(event) || Boolean(activePageOrigin(event)), BrowserWindow, appleSpeech: nativeActions.appleSpeech,
   speech: { start: startSpeech, stop: stopSpeech, finish: finishSpeech, busy: speechBusy }, packaged: app.isPackaged, devUrl: DEV_URL, nativeImage, iconPath: APP_ICON, openLink: queueChatLink, reveal: revealForLink, log: slog });
+// The quick panel's own state. It holds only what the typed ask reported, so the panel never invents an answer,
+// a receipt or a success of its own; the stop button aborts the ask instead of hiding the window.
+let quickPanel = null;
+const quickView = { state: "ready", asks: [], receipts: [], answer: "", status: "", busy: false, dot: 0, mood: "idle" };
+function quickPanelView() {
+  return { ...quickView, state: quickView.busy || quickView.answer ? "chat" : quickView.state };
+}
+function quickPanelStatus(error) {
+  const code = error?.code ?? error?.message ?? "";
+  if (code === "starting") return "The app is still starting. Try again in a moment.";
+  if (code === "server-down") return "Open Parallax to ask.";
+  if (code === "no-dusk") return "Set up your helper in the full app first.";
+  if (code === "moved") return "Your bots live in the cloud now: ask them there.";
+  if (code === "lost" || code === "refused") return "That ask didn't finish. Try again.";
+  return "That ask didn't finish. Try again.";
+}
+async function quickPanelAction(action, value) {
+  if (!quickPanel) return;
+  if (action === "stop") {
+    talk.stopTyped();
+    quickView.busy = false;
+    quickView.status = "Stopped";
+    quickPanel.send(quickPanelView());
+    return;
+  }
+  if (action !== "send") return;
+  const text = String(value ?? "").trim().slice(0, 4000);
+  if (!text || quickView.busy) return;
+  quickView.asks.push(text);
+  quickView.answer = "";
+  quickView.receipts = [];
+  quickView.status = "Thinking…";
+  quickView.busy = true;
+  quickView.dot = 1;
+  quickPanel.send(quickPanelView());
+  try {
+    const result = await talk.askTyped(text, update => {
+      if (update.kind === "reply") { quickView.answer = update.text; quickView.status = ""; }
+      else if (update.kind === "needs-you") quickView.status = "Needs you in the full app";
+      else if (update.kind === "thinking") quickView.status = "Thinking…";
+      quickView.busy = update.kind !== "done";
+      quickPanel?.send(quickPanelView());
+    });
+    quickView.busy = false;
+    quickView.dot = 0;
+    quickView.status = result === "failed" ? "No answer came back. Try again." : "";
+  } catch (error) {
+    quickView.busy = false;
+    quickView.dot = 0;
+    quickView.status = quickPanelStatus(error);
+  }
+  quickPanel?.send(quickPanelView());
+}
+function startQuickPanel() {
+  if (quickPanel) return quickPanel;
+  try {
+    quickPanel = createQuickPanelWindows({
+      BrowserWindow, screen,
+      preload: fileURLToPath(new URL("./quick-panel-preload.cjs", import.meta.url)),
+      dockHtml: quickDockHtml({ faceId: "sprout" }),
+      panelHtml: quickPanelHtml({ faceId: "sprout", standby: "Ready. Say Hey Parallax." }),
+      onAction: (action, value) => void quickPanelAction(action, value),
+      report: error => slog(`quick panel: ${error?.message ?? error}`),
+    });
+    quickPanel.dock();
+  } catch (error) {
+    quickPanel = null;
+    slog(`quick panel unavailable: ${error?.message ?? error}`);
+  }
+  return quickPanel;
+}
 // voice input through a speech service set up in Settings > Voice; the keys stay in credentials.bin
 installVoiceInput({ ipcMain, localOnly, placePage: event => homeWindow.homePage(event) || Boolean(activePageOrigin(event)),
   readCredentials: () => secureCredentialState?.read() ?? secureCredentials,
@@ -3501,6 +3574,9 @@ app.whenReady().then(async () => {
     },
     page: event => senderIsLocal(event) ? "local" : cloudPageAsking(event) ?? (workspaceSenderAllowed(event, mainWindow?.webContents, environmentsState, rendererOrigin()) ? "server" : null) });
   talk.start({ globalShortcut, screen, prefs: desktopPrefs, remote: () => Boolean(desktopRemoteAccess), away: () => homeWindow.current().kind !== "computer", starting: () => !serverReady, localRequest: localServerRequest, dataDir: () => runningDataDir });
+  // The quick panel: a notch-sized dock at the top of this screen that opens one small panel. It draws only what the
+  // talk server's typed ask reports, and its own controls are intents, not authority for anything on this desktop.
+  if (!desktopRemoteAccess) startQuickPanel();
   ambientSurfaces.start(screen);
   ownOriginSettled();
   session.defaultSession.webRequest.onCompleted({ urls: ["https://*/api/*"] }, details => homeWindow.responded(details));
@@ -3738,7 +3814,7 @@ ipcMain.handle("app-update:seen", localOrAppPage("app-update:seen", () => { if (
 void app.whenReady().then(() => { companionWake.watchPower(powerMonitor); powerMonitor.on("resume", () => includedArtifacts.resumed()); });
 void app.whenReady().then(() => installSessionEndFlush({ app, windows: () => BrowserWindow.getAllWindows(), powerMonitor, flusher: browsersFlush, quit: () => app.quit(), log: slog, onSessionEnd: () => { windowsSessionEnding = true; } }));
 app.on("before-quit", (e) => {
-  talk.close(); ambientSurfaces.close();
+  talk.close(); ambientSurfaces.close(); quickPanel?.close();
   desktopShutdownStarted = true;
   startupScreen?.dispose();
   companyBackupSchedule?.close();

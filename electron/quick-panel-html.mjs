@@ -115,6 +115,7 @@ function paint(view){
   for(const item of (view&&view.asks)||[]) chips.append(el("p","chip",item));
   state.textContent=(view&&view.status)||"";
   document.body.dataset.ready=String(ready);
+  window.quickPanel[ready?"ready":"chat"]();
   const busy=Boolean(view&&view.busy);input.disabled=busy;send.disabled=busy;
   document.querySelectorAll("#dots i").forEach((dot,index)=>dot.dataset.on=String(index===(view&&view.dot)||(!view&&index===0)));
 }
@@ -124,6 +125,6 @@ document.getElementById("mode-edit").addEventListener("click",()=>{window.quickP
 document.getElementById("ask").addEventListener("submit",event=>{event.preventDefault();const text=input.value.trim();if(!text)return;window.quickPanel.send(text);input.value=""});
 window.quickPanel.subscribe(paint);
 document.documentElement.dataset.theme=${JSON.stringify(theme)};eyes.dataset.theme=${JSON.stringify(theme)};
-paint(null);window.quickPanel.chat();
+paint(null);
 </script></body></html>`;
 }
