@@ -144,6 +144,10 @@ def main():
         foreground.paste(artwork, ((canvas - inner) // 2, (canvas - inner) // 2), artwork)
         write_png(foreground, folder / "ic_launcher_foreground.png")
 
+    # The phone's first screen shows the drawing itself, on the dark sheet, so it is the face with the field
+    # around it made transparent.
+    write_png(resized(face, 512), ROOT / "src/assets/parallax-mark.png")
+
     # Tray: macOS tints a template image, so it is the drawing's ink as a black silhouette; Windows shows the
     # colour face itself on a transparent background.
     def silhouette(image, size):

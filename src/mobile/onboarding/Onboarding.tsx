@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { storeApp } from "@/lib/store-app";
 import { AnimatePresence } from "motion/react";
-import { ChevronRight, ClipboardPaste, Cloud, Keyboard, Laptop, QrCode, UserRound } from "../../icons";
+import { ChevronRight, ClipboardPaste, Cloud, Keyboard, Laptop, QrCode } from "../../icons";
 import { WorkingDots } from "@/components/WorkingIndicator";
 import { t } from "@/lib/i18n";
 import { upperFirst } from "@/lib/lower-first";
@@ -20,7 +20,7 @@ import { useConnections } from "../connection/connections";
 import { LoadingMascot } from "../Illustration";
 import { MobileSignIn } from "../account/MobileSignIn";
 import { useMobileAccount } from "../account/AccountGate";
-import { MascotTrio } from "./SkyScene";
+import { ParallaxMark } from "../Illustration";
 import { editCode, formatCode, fullCode, typedCodeComplete } from "./code-field";
 import { BackButton, ErrorLine, FIELD, HEADLINE, LINE, PRIMARY, QUIET, Screen, StepPane, TONAL } from "./parts";
 
@@ -42,7 +42,6 @@ export function phoneCodeFailure(outcome: Exclude<PhoneCodeOutcome, "signed-in">
   }
 }
 
-export const DOWNLOAD_URL = "https://dusk.bot/download";
 /** the account sign-in a desktop's QR carries waits this long at most, then the pairing goes on without it */
 const CARRIED_SIGN_IN_MS = 5_000;
 /** how long the account's places may take to list before the computer just linked opens on its own */
@@ -402,28 +401,20 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
 
   const back = (to: Step = home) => <BackButton onClick={() => go(to)} />;
   const close = startAtLink && onCancel ? <BackButton close onClick={leave} /> : null;
-  const download = (
-    <p className="mt-5 text-[14px] leading-5 text-ink-secondary">
-      {t("mobile.entry.noApp")}{" "}
-      <button type="button" className="font-semibold text-ink underline underline-offset-2" onClick={() => void platform.openExternal(DOWNLOAD_URL)}>{t("mobile.entry.download")}</button>
-    </p>
-  );
 
   return (
     <main ref={mainRef} className="dusk-mobile relative size-full overflow-hidden bg-app text-ink" data-scan-clear aria-busy={busy}>
       <AnimatePresence mode="wait" initial={false}>
         {step === "welcome" && (
           <StepPane id="welcome">
-            <Screen top={close} art={<MascotTrio scale={1.4} />} actions={<>
+            <Screen top={close} art={<ParallaxMark size={132} />} actions={<>
               <button type="button" data-entry="scan" className={PRIMARY} onClick={() => void openScanner()}><QrCode size={20} />{t("mobile.entry.scan")}</button>
-              <button type="button" data-entry="signin" className={TONAL} onClick={() => { signInFrom.current = "welcome"; go(signedIn ? "clouds" : "signin"); }}><UserRound size={20} />{t("mobile.entry.signInCloud")}</button>
               <button type="button" data-entry="code" className={`${QUIET} gap-2`} onClick={() => go("code")}><Keyboard size={18} />{t("mobile.entry.code")}</button>
             </>}>
               {reason === "revoked" && <ErrorLine>{t("mobile.pair.revoked")}</ErrorLine>}
               <h1 className={`${HEADLINE} ${reason === "revoked" ? "mt-5" : ""}`}>{t(startAtLink ? "mobile.entry.addTitle" : "mobile.entry.title")}</h1>
               <p className={LINE}>{t(storeApp() ? "mobile.entry.bodyStore" : "mobile.entry.body")}</p>
               {cameraLine}
-              {download}
             </Screen>
           </StepPane>
         )}

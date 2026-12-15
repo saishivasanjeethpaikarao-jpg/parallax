@@ -56,13 +56,6 @@ const entries = () => [...host.querySelectorAll<HTMLButtonElement>("[data-entry]
 const press = (selector: string) => act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); });
 const heading = () => host.querySelector("h1")?.textContent;
 
-it("log in opens the account sign-in straight away", async () => {
-  await mount(onboarding());
-  await press("[data-entry=signin]");
-  expect(heading()).toBe("Log in to Parallax");
-  expect(host.querySelector("input[type=email]")).not.toBeNull();
-});
-
 it("enter a code opens the code field straight away, with no intro in between", async () => {
   await mount(onboarding());
   await press("[data-entry=code]");
@@ -80,7 +73,7 @@ it("android back steps back through onboarding and leaves the app from the first
   let handled: boolean | undefined;
   await act(async () => { handled = back?.(); });
   expect(handled).toBe(true);
-  expect(entries().map((button) => button.dataset.entry)).toEqual(["scan", "signin", "code"]);
+  expect(entries().map((button) => button.dataset.entry)).toEqual(["scan", "code"]);
 });
 
 it("scan without a camera falls back to the code field", async () => {
@@ -100,16 +93,14 @@ it("picks the first screen from what the phone already has", () => {
   expect(firstStep({ incoming: true, signedIn: false, adding: true, startAt: "signin" })).toBe("confirm");
 });
 
-it("leads with scanning your own computer, logging in to a dusk cloud next to it, and typing a code as the quiet way", async () => {
+it("leads with scanning your own computer, and typing a code as the quiet way", async () => {
   await mount(onboarding());
-  const [scan, signIn, code] = entries();
+  const [scan, code] = entries();
   expect(scan?.dataset.entry).toBe("scan");
-  expect(signIn?.dataset.entry).toBe("signin");
   expect(code?.dataset.entry).toBe("code");
   expect(scan?.className).toContain("bg-ink ");
-  expect(signIn?.className, "a real choice, never outranking the scan").toContain("bg-ink/[0.05]");
   expect(code?.className).not.toContain("bg-ink");
-  expect(entries().map((button) => button.textContent)).toEqual(["Scan a QR code", "Log in to dusk cloud", "Enter a code"]);
+  expect(entries().map((button) => button.textContent)).toEqual(["Scan a QR code", "Enter a code"]);
   expect(host.textContent).not.toContain("demo");
 });
 
@@ -210,8 +201,7 @@ describe("a sign-in the Keychain kept through a delete and reinstall", () => {
 
   it("another account picked on the places screen goes back to the places", async () => {
     keptSignIn();
-    await mount(onboarding({ startAtLink: true, onCancel: vi.fn() }));
-    await press("[data-entry=signin]");
+    await mount(onboarding({ startAtLink: true, onCancel: vi.fn(), startAt: "signin" }));
     await settle();
     expect(heading()).toBe("Pick where to work");
     await press("[data-entry=other-account]");
@@ -237,7 +227,7 @@ describe("a sign-in the Keychain kept through a delete and reinstall", () => {
     await mount(onboarding());
     await settle();
     expect(secrets.has("dusk.account")).toBe(false);
-    expect(entries().map((button) => button.dataset.entry)).toEqual(["scan", "signin", "code"]);
+    expect(entries().map((button) => button.dataset.entry)).toEqual(["scan", "code"]);
   });
 
   it("a sign-in made on the phone still opens its only cloud by itself", async () => {
@@ -621,7 +611,7 @@ describe("linking can always be left", () => {
     await act(async () => { handled = back?.(); });
     expect(handled).toBe(true);
     expect(seen?.aborted).toBe(true);
-    expect(entries().map((button) => button.dataset.entry)).toEqual(["scan", "signin", "code"]);
+    expect(entries().map((button) => button.dataset.entry)).toEqual(["scan", "code"]);
   });
 });
 

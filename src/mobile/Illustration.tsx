@@ -10,6 +10,7 @@ import mailbox from "@/assets/pixel-art/mailbox.webp";
 import phone from "@/assets/pixel-art/phone.webp";
 import computer from "@/assets/pixel-art/computer.webp";
 import signpost from "@/assets/pixel-art/signpost.webp";
+import parallaxMark from "@/assets/parallax-mark.png";
 import cloud from "@/assets/pixel-art/cloud.webp";
 import books from "@/assets/pixel-art/books.webp";
 import parcel from "@/assets/pixel-art/parcel.webp";
@@ -27,6 +28,11 @@ export function PixelArt({ name, size = 88, className }: { name: PixelArtName; s
 }
 
 /** A single mascot standing in for the art, for the moments that are about a bot rather than a thing. */
+/** The owner's own drawing, used wherever the phone needs the app's mark rather than a mascot. */
+export function ParallaxMark({ size = 120, className }: { size?: number; className?: string }) {
+  return <img src={parallaxMark} alt="" width={size} height={size} draggable={false} className={cn("select-none", className)} />;
+}
+
 export function PixelMascot({ color = "blue", size = 64 }: { color?: MausColor; size?: number }) {
   return <MausAvatar color={color} size={size} state="idle" label="" />;
 }
