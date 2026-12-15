@@ -57,6 +57,14 @@ pnpm build                         # vite build + the packaged pieces
 - `vite.config.ts`: the dev server no longer watches the non-UI folders. The dev
   server starts and paints on this box, so this one is seen working.
 
+## Blocked on a typechecking machine
+
+- The cat-to-face swap in `src/components/Avatar.tsx`. Attempted and reverted: replacing the mascot inside `BotAvatar`
+  broke six tests across `Avatar.test.ts`, `BotFaces.test.ts` and `BotIdentityAvatars.test.ts`, because `BotAvatar` is
+  used for room face stacks, deleted-sender receipts and group headers as well as the sidebar, and each asserts mascot
+  behaviour. `faceSpecFor` (id to preset, stored face wins) is committed and tested, so the swap starts from there. Do it
+  one surface at a time, suite green after each: sidebar and list avatars, room face stacks, receipts, group headers.
+
 ## Queued features, designed but not built
 
 - Face builder: docs/face-builder.md. The model and the eight presets are in the repo (src/components/BotFace.tsx, four
