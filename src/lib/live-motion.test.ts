@@ -45,4 +45,32 @@ describe("live motion", () => {
     const { liveMotionActive } = await import("./live-motion");
     expect(liveMotionActive()).toBe(false);
   });
+  it("shares one viewport observer, pauses only hidden faces, and cleans up after the last face", async () => {
+    let report: IntersectionObserverCallback | undefined;
+    const observe = vi.fn();
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    const constructors = vi.fn();
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: IntersectionObserverCallback) { report = callback; constructors(); }
+      observe = observe;
+      unobserve = unobserve;
+      disconnect = disconnect;
+    });
+    const { observeFaceMotion } = await import("./live-motion");
+    const face = () => document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const first = face(), second = face();
+    const stopFirst = observeFaceMotion(first), stopSecond = observeFaceMotion(second);
+    expect(constructors).toHaveBeenCalledOnce();
+    expect(observe).toHaveBeenCalledTimes(2);
+    report!([{target: first, isIntersecting: false}, {target: second, isIntersecting: true}] as IntersectionObserverEntry[], {} as IntersectionObserver);
+    expect(first.hasAttribute("data-face-offscreen")).toBe(true);
+    expect(second.hasAttribute("data-face-offscreen")).toBe(false);
+    stopFirst();
+    expect(unobserve).toHaveBeenCalledWith(first);
+    expect(disconnect).not.toHaveBeenCalled();
+    stopSecond();
+    expect(disconnect).toHaveBeenCalledOnce();
+  });
+
 });

@@ -49,3 +49,28 @@ export function liveMotionActive(): boolean {
 export function useLiveMotion(): boolean {
   return useSyncExternalStore(subscribeLiveMotion, liveMotionActive, () => true);
 }
+
+let viewportObserver: IntersectionObserver | undefined;
+let observedFaces = 0;
+
+/** One observer for all face SVGs. Offscreen faces stay in the layout but stop their animation clocks. */
+export function observeFaceMotion(face: SVGSVGElement): () => void {
+  if (typeof IntersectionObserver === "undefined") return () => {};
+  viewportObserver ??= new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      (target as SVGSVGElement).toggleAttribute("data-face-offscreen", !isIntersecting);
+    }
+  });
+  const observer = viewportObserver;
+  observer.observe(face);
+  observedFaces += 1;
+  return () => {
+    observer.unobserve(face);
+    face.removeAttribute("data-face-offscreen");
+    observedFaces -= 1;
+    if (observedFaces === 0) {
+      observer.disconnect();
+      viewportObserver = undefined;
+    }
+  };
+}

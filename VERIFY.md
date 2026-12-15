@@ -181,3 +181,9 @@ still in all sixteen locale files as dead data; nothing reads them.
 The private fork's first reported package run failed all three jobs. The workflow now records job conclusions and failed step names with GitHub job links on `ci-status`, without copying raw build logs into Git. Wait for the exact pushed commit before calling any package available. Android's per-run test signature does not support in-place upgrades across runs. Desktop installers still need launch verification and native icon checks.
 
 The Android CI candidate uses `app.parallax.mobile` so it does not replace an installed dusk bot app. It has no Firebase push configuration and does not register upstream app links; launch and manual local use are the test scope. Normal Android build paths still require their existing push configuration. CI checks that the APK installs and remains in the foreground on an Android emulator before publishing it. A physical device and pairing are still unverified.
+
+## Low-end performance checks
+
+Bot face animations now pause offscreen using one viewport observer; motion already pauses when the window loses focus and respects reduced-motion preferences. The observer sharing and cleanup are covered by tests. No real low-end laptop profile or packaged desktop build has been measured. Before calling it ready, check cold start, idle CPU and memory, faces in a long sidebar, scrolling while loading messages, and the Computer pane on an entry-level machine. Keep resource-heavy optional features off unless needed and reduce work if those cases stutter.
+
+Voice is not implemented. On first opt-in, measure local first-audio delay and sustained speech generation with a short fixed phrase; use a verified lighter local engine if Kokoro cannot keep up, and show the choice once. Test the same path with an older CPU and low memory alongside chat, and measure filler onset and stop latency. Typing is unchanged and voice turns must not add chat transcript entries.

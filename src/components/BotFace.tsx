@@ -5,10 +5,10 @@
 // The rules that keep a made-up face looking like it belongs: one flat colour and ink, no gradients, no outlines, every
 // shape drawn on the same 100-unit grid with the head centred at 50,52 and the features in the upper half, and one
 // silhouette feature per shape so the face still reads at 24 pixels in a sidebar.
-import type { CSSProperties, JSX } from "react";
+import { useEffect, useRef, type CSSProperties, type JSX } from "react";
 
 import type { InkFace } from "./inkFaces";
-import { useLiveMotion } from "@/lib/live-motion";
+import { observeFaceMotion, useLiveMotion } from "@/lib/live-motion";
 import { usePrefersReducedMotion } from "./mascot-clock";
 
 export type FaceShape = "circle" | "ellipse" | "ghost" | "robot" | "sprout" | "pebble" | "cloud" | "scallop";
@@ -184,6 +184,10 @@ export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", cla
 }) {
   const live = useLiveMotion();
   const reduced = usePrefersReducedMotion();
+  const svg = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    return !reduced && svg.current ? observeFaceMotion(svg.current) : undefined;
+  }, [reduced]);
   const dx = live && !reduced ? Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4 : 0;
   const dy = live && !reduced ? Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.8 : 0;
   const rhythm = rhythmFor(seed ?? face.id);
@@ -194,7 +198,7 @@ export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", cla
     else rest.push(shape);
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-ink-face={face.id} data-mood={mood}
+    <svg ref={svg} width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-ink-face={face.id} data-mood={mood}
       data-live={live ? "on" : "off"} style={{ width: size, height: size, ...rhythm } as CSSProperties} className={`bot-face-live ${className ?? ""}`}>
       {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={FACE_SURFACE_LIGHT} /> : null}
       {rest.map((shape, index) => {

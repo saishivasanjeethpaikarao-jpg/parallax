@@ -172,7 +172,8 @@ a.link-pill:focus-visible {
   0%, 95%, 100% { transform: scaleY(1); }
   96.5%, 98% { transform: scaleY(0.08); }
 }
-.bot-face-live[data-live="off"], .bot-face-live[data-live="off"] .bot-face-eyes { animation-play-state: paused; }
+.bot-face-live:is([data-live="off"], [data-face-offscreen]),
+.bot-face-live:is([data-live="off"], [data-face-offscreen]) .bot-face-eyes { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   :is(.bot-face-live, .bot-face-eyes) { animation: none; }
 }
