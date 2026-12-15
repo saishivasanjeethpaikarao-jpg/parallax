@@ -783,3 +783,26 @@ tool-scope-coverage (1), box-memory (2), legacy-migration (2), web-app-assets (1
 Still red and being narrowed: cloud-home-server (6, one of them the Windows-path rewrite line), remote-sessions,
 `server/mcp-server` (its seed folder was already correct, so its cause is elsewhere), and the skin-contrast guard,
 left alone on purpose as the parent asked.
+
+## Startup: the window before the keychain (16 Dec)
+
+What ran before any window existed on the icon-to-window path, in order: the Windows install check (main.mjs:3371), the
+encrypted credential store being read through safeStorage (main.mjs:3373, secure-credentials.mjs:59-71), the cache
+eviction beside it, and settleStaleServer (main.mjs:3398). The window was only made at main.mjs:3530, after all of it,
+and then the server started and the page loaded.
+
+Changed: the window is made at main.mjs:3370, right after the splash, so Chromium's own start runs beside those four.
+It stays hidden and is navigated once the server answers. The call at 3530 is now a no-op.
+
+Correcting one number from the first report: settleStaleServer is not four seconds on an ordinary launch. It returns at
+once when no delegated-server lease is on record (data-dir-lease.mjs:457-458) and only waits up to four seconds when a
+previous server really is recorded, which is the case after a quick quit and relaunch.
+
+Still in front of the window, in cost order: the keychain read (now overlapping Chromium's start, not before it) and the
+server start itself, about one second. Next: a fast path for a recorded pid that is already gone, and a check that
+nothing downstream reads the credential before the window navigates.
+
+Tests: electron/cloud-account-ipc.node-test.mjs was failing three of six with `installOwnCloudChannels is not defined`
+after the own-cloud work landed; each VM context now has the no-op it needs (db29b7783), 6 of 6 pass.
+electron/held-until-released.node-test.mjs passes (2). Not run here: the packaged app under a window manager, because
+this box has no session bus or keyring.
