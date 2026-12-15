@@ -84,7 +84,7 @@ export function ChatHeadPill({ bot, avatar, privacy = null, room, onToggle }: Ch
       aria-controls={open && bot ? BOT_PANEL_ID : undefined}
       className={CHAT_HEAD_PILL}
     >
-      {room ? room.faces : bot && <BotAvatar bot={bot} size={24} {...avatar} />}
+      {room ? room.faces : bot && <BotAvatar bot={bot} size={24} {...avatar} face />}
       <span dir="auto" className="min-w-0 truncate text-[14px] font-medium leading-5">{room ? room.name : bot?.name}</span>
       {conversation && (
         <>
