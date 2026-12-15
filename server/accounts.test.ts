@@ -72,6 +72,13 @@ describe("two accounts on one machine", () => {
     expect(JSON.stringify(accounts.vault(father.id).list())).not.toContain("example.test");
   });
 
+  it("refuses to hand a vault to an id that names no account", () => {
+    const accounts = new Accounts({ dataDir: dir });
+    accounts.create({ name: "Sai", code: "123456" });
+    expect(() => accounts.vault("not-an-account")).toThrow(/no account/u);
+    expect(() => accounts.vault("")).toThrow();
+  });
+
   it("does not leave one account's file readable by the others", () => {
     const accounts = new Accounts({ dataDir: dir });
     const sai = accounts.create({ name: "Sai", code: "123456" });

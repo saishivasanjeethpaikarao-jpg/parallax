@@ -44,8 +44,10 @@ export class Accounts {
     return join(this.root, id);
   }
 
-  /** One vault per account, rooted in that account's folder, so two accounts never share a key file. */
+  /** One vault per account, rooted in that account's folder, so two accounts never share a key file. An id that names
+   * no account gets nothing: a route that passes a stale or invented id cannot conjure a vault to read or write. */
   vault(id: string): LoginStore {
+    if (!this.find(id)) throw new Error(`no account ${id}`);
     const existing = this.vaults.get(id);
     if (existing) return existing;
     const store = new LoginStore({ dataDir: this.dataDir(id), now: this.now });
