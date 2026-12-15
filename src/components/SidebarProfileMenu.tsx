@@ -13,7 +13,6 @@ import {
   LayoutDashboard,
   Laptop,
   LifeBuoy,
-  MessageSquareText,
   Loader2,
   RefreshCw,
   Settings as SettingsIcon,

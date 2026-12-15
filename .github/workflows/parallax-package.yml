@@ -43,11 +43,26 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Package
+      - name: Build and typecheck desktop UI
+        run: pnpm build
+      - name: Build desktop seal bundle
+        run: node scripts/bundle-cloud-seal.mjs
+      - name: Build desktop server
+        run: pnpm build:server
+      - name: Build desktop companion
+        run: pnpm build:companion
+      - name: Stage desktop native dependencies
         shell: bash
         run: |
-          pnpm package:prepare
-          pnpm build:cua:win
+          pnpm build:android-tools
+          pnpm build:cloudflared
+          pnpm build:browser
+          pnpm build:duckdb
+      - name: Stage Computer runtime
+        run: pnpm build:cua:win
+      - name: Assemble installer
+        shell: bash
+        run: |
           pnpm exec electron-builder --config build/electron-builder.yml --win --x64 --publish never '-c.nsis.artifactName=Parallax-${version}-setup.${ext}'
       - name: Report what was built
         shell: bash
@@ -94,10 +109,26 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Package
+      - name: Build and typecheck desktop UI
+        run: pnpm build
+      - name: Build desktop seal bundle
+        run: node scripts/bundle-cloud-seal.mjs
+      - name: Build desktop server
+        run: pnpm build:server
+      - name: Build desktop companion
+        run: pnpm build:companion
+      - name: Stage desktop native dependencies
+        shell: bash
         run: |
-          pnpm package:prepare
-          pnpm build:cua:linux
+          pnpm build:android-tools
+          pnpm build:cloudflared
+          pnpm build:browser
+          pnpm build:duckdb
+      - name: Stage Computer runtime
+        run: pnpm build:cua:linux
+      - name: Assemble installer
+        shell: bash
+        run: |
           pnpm exec electron-builder --config build/electron-builder.yml --linux --x64 --publish never -c.productName=Parallax
       - name: Report what was built
         run: |

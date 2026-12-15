@@ -127,8 +127,9 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   const [offer, setOffer] = useState<Offer | null>(null);
   // Parallax pairs with the machine that shows the code and with nothing else. Their account service is never offered
   // here, so no code, link or scan from this card can create an account on it.
-  const cloudCodes = null;
-  const desktopAccount = useMemo(() => null, [remote, cloudHome]);
+  const hostedAccountPairingEnabled = false;
+  const cloudCodes = cloudCodeBridge(cloudHome && hostedAccountPairingEnabled);
+  const desktopAccount = useMemo(() => desktopAccountBridge(remote || !hostedAccountPairingEnabled, cloudHome), [remote, cloudHome, hostedAccountPairingEnabled]);
   // null while asked; false shows only the sign-in card
   const [deskSignedIn, setDeskSignedIn] = useState<boolean | null>(desktopAccount ? null : true);
   // the account's presence check is asked once a panel open: "approved" renews quietly, "declined" never asks again

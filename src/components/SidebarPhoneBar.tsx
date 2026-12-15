@@ -1,4 +1,4 @@
-import { LayoutGrid, MessageSquareText, Puzzle, Search, X } from "../icons";
+import { LayoutGrid, Puzzle, Search, X } from "../icons";
 
 
 import { t } from "@/lib/i18n";

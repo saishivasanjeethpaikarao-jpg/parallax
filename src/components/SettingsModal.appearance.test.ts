@@ -15,7 +15,6 @@ const fixture = vi.hoisted(() => ({
   setShowRunCard: vi.fn(),
   toolsLayout: "rows" as "rows" | "toolbar",
   setSidebarToolsLayout: vi.fn(),
-  setSidebarFeedbackHidden: vi.fn(),
   notificationSounds: true,
   setNotificationSounds: vi.fn(),
   sendKey: "enter" as SendKey,

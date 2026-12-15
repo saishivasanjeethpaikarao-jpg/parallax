@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { friendlyError } from "@/lib/plain-error";
 import { AiCards } from "./onboarding/AiCards";
 import { ConnectAiDialog } from "./onboarding/ConnectAi";
-import { StepArt, StepFrame } from "./onboarding/FunnelSteps";
+import { StepFrame } from "./onboarding/FunnelSteps";
 
 export function NoEngines() {
   const { refreshInstances } = useStore();

@@ -11,7 +11,7 @@ import { AiCards, bringBackAi } from "./AiCards";
 import { ConnectAiDialog } from "./ConnectAi";
 import { aiTileOf, aiTiles, autoConnects, freeModel, type AiTileId } from "./funnel";
 import { ParallaxMark } from "@/components/ParallaxMark";
-import { PRIMARY, QUIET, StepArt, StepFrame } from "./FunnelSteps";
+import { PRIMARY, QUIET, StepFrame } from "./FunnelSteps";
 import type { WelcomeAiNow } from "./welcome-ai";
 
 export type AiChoice = "connected" | "free" | "later";

@@ -12,8 +12,6 @@ import { HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/l
 import { DESKTOP_AREAS, useReleases } from "@/lib/release-notes";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
 import { setColorUserBubbles, useColorUserBubbles } from "@/lib/user-bubble-preference";
-import { resolveSkin } from "@/lib/skins";
-import { setDressUp, useDressUp } from "@/lib/halloween-dress";
 import type { LocaleKey } from "@/locales";
 import { productName } from "../lib/brand";
 import { AccountsSheet, useAccounts } from "./AccountMenu";
@@ -66,7 +64,7 @@ import { SettingsSelect } from "./SettingsSelect";
 import { personFace, useServerUpdateItem } from "./SidebarProfileMenu";
 import { SkillsSection } from "./SkillsSection";
 import { TalkShortcutRow } from "./TalkShortcutRow";
-import { ThemeRow, useSkinChoice } from "./ThemeRow";
+import { ThemeRow } from "./ThemeRow";
 import { UsageSection } from "./UsageSection";
 import { WorkspaceBackupSettings } from "./WorkspaceBackupSettings";
 import { ModelDirectory } from "./models/ModelDirectory";
@@ -183,13 +181,6 @@ export function AccentRow() {
   );
 }
 
-/** The Halloween look's bats and hats, while that look is on. */
-function DressUpRow() {
-  const dressed = useDressUp();
-  if (resolveSkin(useSkinChoice()) !== "halloween") return null;
-  return <SwitchRow title={t("settings.skin.dressUp.title")} checked={dressed} onChange={() => setDressUp(!dressed)} />;
-}
-
 export function GeneralPane({ has, remoteActive }: { has: Has; remoteActive: boolean }) {
   const { at } = useSubPage();
   const { state } = useStore();
@@ -214,7 +205,6 @@ export function GeneralPane({ has, remoteActive }: { has: Has; remoteActive: boo
       <SettingsGroup label={tPreferred("settings.docs.look", "settings.section.appearance")} block="appearance" footnote={t("settings.docs.followsYou")}>
         <SettingsRows>
           <ThemeRow />
-          <DressUpRow />
           <AccentRow />
           <TalkingStyleRow />
           <LanguageRow simple />
