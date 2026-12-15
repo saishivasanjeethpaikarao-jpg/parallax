@@ -7,26 +7,33 @@ def svg(name, size, surface="light", extra_class=""):
     f = F[name]
     bg = PAPER if surface == "light" else DARK
     fill = f["colour"]
-    # a face whose fill matches its surface swaps to the other surface's paper, so it never disappears
     if fill.lower() == bg.lower(): fill = DARK if surface == "light" else PAPER
-    parts = [f'<svg width="{size}" height="{size}" viewBox="0 0 100 100" data-face="{name}">']
-    parts.append(f'<path d="{f["outer"]}" fill="{INK}"/>')
+    p = [f'<svg width="{size}" height="{size}" viewBox="0 0 100 100" data-face="{name}">']
+    p.append('<g transform="translate(50 52) scale(0.94) translate(-50 -52) translate(0 1.2)">')
+    body = f["outer"]
+    # the ink: the silhouette stroked at 6.5, so the contour is genuinely thick
+    p.append(f'<path d="{body}" fill="{INK}" stroke="{INK}" stroke-width="6.5" stroke-linejoin="round"/>')
+    # a second, heavier pass along the bottom edge: the pressed-ink look
+    p.append(f'<path d="{body}" fill="none" stroke="{INK}" stroke-width="7.5" stroke-dasharray="72 400" stroke-dashoffset="-56" stroke-linecap="round"/>')
+    # leaves, antenna, ears: outlined parts in ink, then filled
     for kind, d in f["extras"]:
-        if kind == "leaf": parts.append(f'<path d="{d}" fill="{INK}" stroke="{INK}" stroke-width="3.4" stroke-linejoin="round"/>')
-        if kind == "stem": parts.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="4.4" stroke-linecap="round"/>')
-        if kind == "ball": parts.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]}" fill="{INK}"/>')
-        if kind == "ear": parts.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]}" fill="{INK}"/>')
-    parts.append(f'<path d="{f["inner"]}" fill="{fill}"/>')
-    # leaves and ears again, inside the ink, so they read as filled parts
+        if kind == "leaf": p.append(f'<path d="{d}" fill="{INK}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>')
+        if kind == "stem": p.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>')
+        if kind == "ball": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]}" fill="{INK}" stroke="{INK}" stroke-width="3.5"/>')
+        if kind == "ear": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]}" fill="{INK}" stroke="{INK}" stroke-width="6"/>')
+    # the colour, offset right and up, so it crosses the ink on one side and leaves it thick on the other
+    p.append(f'<g transform="translate(0.8 -0.4)">')
+    p.append(f'<path d="{body}" fill="{fill}"/>')
     for kind, d in f["extras"]:
-        if kind == "leaf": parts.append(f'<path d="{d}" fill="{fill}" transform="translate(0 0) scale(0.86) translate(7.1 8.4)"/>')
-        if kind == "ball": parts.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]*0.45:.2f}" fill="{fill}"/>')
-        if kind == "ear": parts.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]*0.55:.2f}" fill="{fill}"/>')
-    for cx, cy, r in [(43.2,55.4,3.6),(56.8,55.4,3.6)]:
-        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{INK}"/>')
-    parts.append(f'<path d="M46.6 62.2 C48.2 64.8 51.8 64.8 53.4 62.2" fill="none" stroke="{INK}" stroke-width="3.2" stroke-linecap="round"/>')
-    parts.append('</svg>')
-    return "".join(parts)
+        if kind == "leaf": p.append(f'<path d="{d}" fill="{fill}"/>')
+        if kind == "ball": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]*0.5:.2f}" fill="{fill}"/>')
+        if kind == "ear": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]*0.62:.2f}" fill="{fill}"/>')
+    p.append('</g>')
+    # the face: small, low, and wide apart
+    p.append(f'<circle cx="37" cy="49" r="3.5" fill="{INK}"/><circle cx="64" cy="49" r="3.5" fill="{INK}"/>')
+    p.append(f'<path d="M44 61 Q50 66 56 61" fill="none" stroke="{INK}" stroke-width="3.8" stroke-linecap="round"/>')
+    p.append('</g></svg>')
+    return "".join(p)
 
 names = ["sprout","cloud","ghost","square","pebble","flower","oval","bear"]
 labels = ["sprout","cloud","ghost","aerial","pebble","flower","oval","bear"]

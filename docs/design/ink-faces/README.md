@@ -18,3 +18,13 @@ Known gaps, in the order to fix them:
 
 After those: the logo set (1024, 48, 24, light and dark, plus the lockup with the serif wordmark), then wiring the
 silhouettes into BotFace in place of the current eight presets.
+
+## Now built to the reference's measurements
+
+The contour is a 6.5 stroke laid on the silhouette with a second 7.5 pass along the bottom edge, the fill is offset
+0.8 right and 0.4 up, eyes are 3.5 dots at (37,49) and (64,49), the mouth is a 44-to-56 arc at y 61 stroked 3.8, the
+sprout is an outlined two-leaf shape at 5.5 and the antenna a 3.5 line with a small head.
+
+Still to fix: the drawing sits too small in its frame (a 0.94 group scale plus the sheet's cell width), the ghost hem is
+jagged where the reference is a soft wave, the flower reads slightly star rather than scallop, and the long edges wobble
+less than the reference. `compare.py` builds the side-by-side against the reference image.

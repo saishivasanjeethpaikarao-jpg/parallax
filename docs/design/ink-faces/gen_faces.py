@@ -49,7 +49,7 @@ shapes["cloud"] = dict(
     colour="#E7B04A", body=[(26,64),(22,54),(27,44),(37,41),(42,32),(53,31),(61,37),(72,40),(78,50),(74,61),(63,66),(44,68)],
     extras=[])
 shapes["ghost"] = dict(
-    colour="#93BEEA", body=[(28,34),(35,24),(50,21),(65,24),(72,34),(74,66),(68,60),(62,68),(55,61),(48,68),(41,61),(34,68),(28,60)],
+    colour="#93BEEA", body=[(28,34),(35,24),(50,21),(65,24),(72,34),(73,60),(69,66),(63,64),(58,68),(52,65),(46,68),(40,64),(34,67),(29,60)],
     extras=[])
 shapes["square"] = dict(
     colour="#6E7C86", body=[(30,30),(50,27),(70,30),(74,38),(74,68),(70,76),(50,79),(30,76),(26,68),(26,38)],
@@ -58,7 +58,7 @@ shapes["pebble"] = dict(
     colour="#6C8A4E", body=[(30,38),(42,31),(58,31),(70,38),(76,52),(74,64),(62,72),(44,73),(31,66),(25,53)],
     extras=[])
 shapes["flower"] = dict(
-    colour="#C9622F", body=ring(50, 52, 25, 12, [(6, 3.4), (2, 1.0)], 0.3, (1.0, 1.0)), extras=[])
+    colour="#C9622F", body=ring(50, 52, 24, 24, [(6, 3.2), (2, 0.9)], 0.3, (1.0, 1.0)), extras=[])
 shapes["oval"] = dict(
     colour="#C98A93", body=ring(50, 52, 26, 14, [(2, 1.1), (3, 0.7)], 1.1, (0.84, 1.16)),
     extras=[])
@@ -78,8 +78,8 @@ def body_paths(pts):
     for i, (x, y) in enumerate(pts):
         dx, dy = x-cx, y-cy
         a = math.atan2(dy, dx)
-        k = 0.795 + 0.035*math.sin(3*a + 0.9) + 0.02*math.sin(5*a + 2.1)
-        inner_pts.append((cx + dx*k + 0.55, cy + dy*k - 0.45))
+        k = 0.755 + 0.055*math.sin(3*a + 0.9) + 0.030*math.sin(5*a + 2.1) + 0.018*math.sin(7*a + 4.0)
+        inner_pts.append((cx + dx*k + 1.15, cy + dy*k - 0.95))
     return outer, catmull(inner_pts)
 
 out = {}
