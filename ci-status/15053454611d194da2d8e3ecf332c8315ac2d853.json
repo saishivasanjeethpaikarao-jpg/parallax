@@ -1,0 +1,52 @@
+{
+  "run_id": "49596565670",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49596565670",
+  "commit": "15053454611d194da2d8e3ecf332c8315ac2d853",
+  "tag": "ci-1505345",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-1505345",
+  "jobs": {
+    "windows": {
+      "result": "success"
+    },
+    "linux": {
+      "result": "success"
+    },
+    "android": {
+      "result": "success"
+    }
+  },
+  "job_details": [
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49596565670/job/152728108906",
+      "name": "Linux packages",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49596565670/job/152728109486",
+      "name": "Windows installer",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49596565670/job/152728109668",
+      "name": "Android APK",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49596565670/job/152737367876",
+      "name": "Report status",
+      "status": "in_progress"
+    }
+  ],
+  "type_diagnostics": {
+    "windows": [],
+    "linux": []
+  }
+}
