@@ -20,6 +20,10 @@ pnpm build                         # vite build + the packaged pieces
 
 ## Verified on this box
 
+- `server/accounts.test.ts`: 5 tests pass. The owner/member roles, the code stored only as a salted hash with the file
+  at 0600, one vault per account in its own folder, one account's key refusing another account's file, and every file
+  in an account's folder unreadable by group or others.
+
 - `server/drivers/free-chain.test.ts`: 9 tests pass. The hop order, 429 then 200,
   401, a closed socket, first-hop success, starting from the remembered hop, a 400
   that must not move on, every hop refusing, and skipped hops with no key.
@@ -49,6 +53,10 @@ pnpm build                         # vite build + the packaged pieces
   server starts and paints on this box, so this one is seen working.
 
 ## Known follow-ups, not yet changes
+
+- Accounts slice one is only the store: `server/accounts.ts` plus its tests. Nothing resolves a session to an account
+  yet, `request-auth.ts` still answers owner or service per request, and bots and memory have no `accountId`. The next
+  slice is the session resolution and the bot and memory stores, in that order.
 
 - Delete the cloud card, the cloud code card and `universalSignInLink`, with their
   tests. Queue it behind the accounts design.
