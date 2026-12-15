@@ -6,8 +6,9 @@ import type { ModelCatalog } from "../contracts.ts";
 import { CATALOG_DISABLE_ENV } from "./catalog.ts";
 import bundledCatalog from "./dusk-models.json" with { type: "json" };
 
-/** Served from the site (apps/site/public/landing/releases/models.json), so a model can be added without a release. */
-export const DUSK_MODELS_URL = "https://dusk.bot/releases/models.json";
+/** This fork takes its catalog from the copy that ships in the build (dusk-models.json), so the AI step needs nobody's
+ * server to say what a person can pick. DUSK_MODEL_CATALOG_URL points it at a copy of his own if he ever wants one. */
+export const DUSK_MODELS_URL = "";
 export const DUSK_MODELS_URL_ENV = "DUSK_MODEL_CATALOG_URL";
 export const DUSK_MODELS_REFRESH_MS = 30 * 60_000;
 const FETCH_TIMEOUT_MS = 10_000;
@@ -175,6 +176,7 @@ export class DuskModelCatalog {
   /** https on dusk.bot by default; an override must be https too, or http on this machine (tests and fixtures). */
   get url(): string | null {
     const raw = this.env[DUSK_MODELS_URL_ENV] || DUSK_MODELS_URL;
+    if (!raw) return null;
     try {
       const url = new URL(raw);
       if (url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK.has(url.hostname))) return url.href;

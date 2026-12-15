@@ -32,8 +32,10 @@ export function bugReportEndpoint(env: NodeJS.ProcessEnv, cloudOrigin?: string |
       if ((url.protocol === "https:" || loopback) && !url.username && !url.password) return url.href;
     } catch { /* not an address: the default below */ }
   }
-  const origin = cloudOrigin ?? (env.DUSK_CLOUD_STAGING === "1" ? STAGING_CLOUD_ORIGIN : PRODUCTION_CLOUD_ORIGIN);
-  return `${origin.replace(/\/+$/, "")}${BUG_REPORT_PATH}`;
+  // No default in this fork: a report would go to the previous product's team, which is neither his team nor his server.
+  // DUSK_BUG_REPORT_URL above (or a Cloud home's own Admin) still points it somewhere he controls.
+  const origin = cloudOrigin ?? (env.DUSK_CLOUD_STAGING === "1" ? STAGING_CLOUD_ORIGIN : "");
+  return origin ? `${origin.replace(/\/+$/, "")}${BUG_REPORT_PATH}` : "";
 }
 
 async function boundedJson(response: Response): Promise<Record<string, unknown>> {
@@ -81,6 +83,7 @@ async function post(endpoint: string, payload: ReportPayload, fetcher: typeof fe
 export const devsReportSender = (endpoint: string, fetcher: typeof fetch = fetch) => (payload: ReportPayload) => sendDevsReport(endpoint, payload, fetcher);
 
 export async function sendDevsReport(endpoint: string, payload: ReportPayload, fetcher: typeof fetch = fetch): Promise<SendOutcome> {
+  if (!endpoint) return { ok: false, retry: false, why: "refused", detail: "this build has no report endpoint" };
   let answer = await post(endpoint, payload, fetcher);
   // An address the endpoint will not take must not cost the person their report.
   if (answer?.status === 400 && /contact/i.test(sentence(answer.body.error)) && (payload.contactEmail || payload.contact)) {

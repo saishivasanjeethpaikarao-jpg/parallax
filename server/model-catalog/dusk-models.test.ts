@@ -152,7 +152,7 @@ describe("DuskModelCatalog", () => {
   const respond = (body: unknown, init: ResponseInit = {}) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status: 200, ...init });
 
   function store(options: { fetch?: typeof fetch; bundled?: unknown; env?: NodeJS.ProcessEnv; now?: () => number } = {}) {
-    return new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-01T00:00:00Z"), env: {}, log: () => {}, ...options });
+    return new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-01T00:00:00Z"), env: { [DUSK_MODELS_URL_ENV]: "http://127.0.0.1:4400/models.json" }, log: () => {}, ...options });
   }
   const fresh = () => { dir = mkdtempSync(join(tmpdir(), "dusk-models-")); };
 
@@ -163,7 +163,8 @@ describe("DuskModelCatalog", () => {
     const a = store({ fetch: (async (url: string) => { calls.push(url); return respond(remote); }) as typeof fetch });
     expect(a.get().updatedAt).toBe("2026-11-01T00:00:00.000Z");
     expect(await a.refresh()).toBe("updated");
-    expect(calls).toEqual([DUSK_MODELS_URL]);
+    // the store's own address: this fork ships its catalog and has no default URL to fetch
+    expect(calls).toEqual(["http://127.0.0.1:4400/models.json"]);
     expect(a.get().engines.codex!.models[0]!.id).toBe("gpt-9");
     // a restart reads the cache, not the network
     const b = store({ fetch: (async () => { throw new Error("offline"); }) as typeof fetch });
@@ -194,7 +195,7 @@ describe("DuskModelCatalog", () => {
     fresh();
     const lines: string[] = [];
     let offline = true;
-    const a = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-01T00:00:00Z"), env: {}, log: (line) => lines.push(line),
+    const a = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-01T00:00:00Z"), env: { [DUSK_MODELS_URL_ENV]: "http://127.0.0.1:4400/models.json" }, log: (line) => lines.push(line),
       fetch: (async () => { if (offline) throw new TypeError("fetch failed"); return respond(doc("2026-11-18T00:00:00Z")); }) as typeof fetch });
     for (let i = 0; i < 5; i += 1) expect(await a.refresh({ force: true })).toBe("failed");
     expect(lines).toEqual(["[dusk-models] could not refresh the model list from dusk.bot (fetch failed); keeping the current one"]);
@@ -293,7 +294,7 @@ describe("the registry and stale engine lists", () => {
   it("reads an engine's models through the catalog only when the engine names its catalog key, and follows later lists", async () => {
     const dir = mkdtempSync(join(tmpdir(), "dusk-models-reg-"));
     try {
-      const catalog = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-18T00:00:00Z"), env: {}, log: () => {} });
+      const catalog = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-18T00:00:00Z"), env: { [DUSK_MODELS_URL_ENV]: "http://127.0.0.1:4400/models.json" }, log: () => {} });
       let list: ModelCatalog = { default: "gpt-6-sol", options: [{ id: "gpt-6-sol", label: "GPT-6-Sol" }] };
       const registry = new ProviderRegistry([
         fakeDriver("curated", "codex", () => list),
@@ -314,7 +315,7 @@ describe("the registry and stale engine lists", () => {
   it("an engine that says its list is the account's gets no curated additions through the registry", async () => {
     const dir = mkdtempSync(join(tmpdir(), "dusk-models-reg-"));
     try {
-      const catalog = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-18T00:00:00Z"), env: {}, log: () => {} });
+      const catalog = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-18T00:00:00Z"), env: { [DUSK_MODELS_URL_ENV]: "http://127.0.0.1:4400/models.json" }, log: () => {} });
       const list: ModelCatalog = { default: "gpt-6-sol", options: [{ id: "gpt-6-sol", label: "GPT-6-Sol" }] };
       const driver = fakeDriver("listed", "codex", () => list);
       const create = driver.create.bind(driver);
@@ -331,7 +332,7 @@ describe("the registry and stale engine lists", () => {
   it("keeps a curated addition out once the engine's account refused it", async () => {
     const dir = mkdtempSync(join(tmpdir(), "dusk-models-reg-"));
     try {
-      const catalog = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-18T00:00:00Z"), env: {}, log: () => {} });
+      const catalog = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-18T00:00:00Z"), env: { [DUSK_MODELS_URL_ENV]: "http://127.0.0.1:4400/models.json" }, log: () => {} });
       const list: ModelCatalog = { default: "gpt-6-sol", options: [{ id: "gpt-6-sol", label: "GPT-6-Sol" }] };
       const refused: string[] = [];
       const registry = new ProviderRegistry([fakeDriver("curated", "codex", () => list, undefined, () => refused)], { modelCatalog: catalog, npmAvailable: () => false });
