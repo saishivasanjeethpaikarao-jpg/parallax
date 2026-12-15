@@ -3,26 +3,18 @@ import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { MausAvatar } from "@/components/Avatar";
 import type { MausColor } from "@/lib/mascot";
-import key from "@/assets/pixel-art/key.webp";
-import clock from "@/assets/pixel-art/clock.webp";
-import plug from "@/assets/pixel-art/plug.webp";
-import mailbox from "@/assets/pixel-art/mailbox.webp";
-import phone from "@/assets/pixel-art/phone.webp";
-import computer from "@/assets/pixel-art/computer.webp";
-import signpost from "@/assets/pixel-art/signpost.webp";
 import parallaxMark from "@/assets/parallax-mark.png";
-import cloud from "@/assets/pixel-art/cloud.webp";
-import books from "@/assets/pixel-art/books.webp";
-import parcel from "@/assets/pixel-art/parcel.webp";
-import server from "@/assets/pixel-art/server.webp";
-import map from "@/assets/pixel-art/map.webp";
 import { spring } from "./motion";
 
-/** the dusk.bot site's small pixel objects, the same set its docs explain things with */
-export const PIXEL_ART = { key, clock, plug, mailbox, phone, computer, signpost, cloud, books, parcel, server, map } as const;
+/** The drawings that used to sit here were the other app's pixel objects. Each one is now the owner's own mark, so
+ * every place that asked for a small picture gets his drawing and nothing of theirs. The names stay, so a screen
+ * that asked for a key or a signpost still renders, and reads as Parallax rather than as an explanation of a
+ * product that is not this one. */
+const ART_NAMES = ["key", "clock", "plug", "mailbox", "phone", "computer", "signpost", "cloud", "books", "parcel", "server", "map"] as const;
+export const PIXEL_ART = Object.fromEntries(ART_NAMES.map((name) => [name, parallaxMark])) as Record<(typeof ART_NAMES)[number], string>;
 export type PixelArtName = keyof typeof PIXEL_ART;
 
-/** One small piece of explanatory pixel art: decorative, so it carries no name. */
+/** One small picture: decorative, so it carries no name. */
 export function PixelArt({ name, size = 88, className }: { name: PixelArtName; size?: number; className?: string }) {
   return <img src={PIXEL_ART[name]} alt="" aria-hidden draggable={false} className={cn("pointer-events-none select-none object-contain", className)} style={{ width: size, height: size }} />;
 }

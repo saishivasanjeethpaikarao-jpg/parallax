@@ -30,8 +30,8 @@ addresses), 16 pixel-art drawings, and 2 components that draw them.
 | Dashboard favicon, artifact favicon, site favicon | Fixed | Their pixel-art logo in SVG and `.ico`, titled "dusk bot". Now the drawing. |
 | Phone: pairing, first screen | Fixed | Their three pixel-art cats, "On dusk cloud? Log in instead", "Get it at dusk.bot", and the "Log in to dusk cloud" button. Now the drawing, two ways in (scan, code), and pairing copy that only describes pairing. |
 | Phone: scan screen, code screen | Clean | No trace of their name, artwork or links. |
-| Phone: sign-in, "no cloud yet", places, switch account | Open | `dusk cloud` wording in `src/mobile/account/` and `src/mobile/onboarding/`; the pixel-art set is still drawn on some of these screens through `src/mobile/Illustration.tsx`. |
-| Phone: home, chat, sheets, viewers, settings | Open | One string in each of `MobileApp.tsx`, `ContextMenu.tsx`, `CreateBotSheet.tsx`, `AccountGate.tsx`, `ConnectionGate.tsx`, `Unreachable.tsx`, `PausedPlace.tsx`, plus their pixel-art drawings via `Illustration.tsx`. |
+| Phone: sign-in, "no cloud yet", places, switch account | Artwork fixed, wording open | The pixel-art set was drawn on these screens; every `PixelArt` name now renders the owner's mark, so their drawings are gone from all of them. The `dusk cloud` wording is still there, and these screens are part of the removal he approved. |
+| Phone: home, chat, sheets, viewers, settings | Artwork fixed, wording open | Their pixel-art drawings are gone from all of them. One string in each of `MobileApp.tsx`, `ContextMenu.tsx`, `CreateBotSheet.tsx`, `AccountGate.tsx`, `ConnectionGate.tsx`, `Unreachable.tsx`, `PausedPlace.tsx` still names dusk cloud. |
 | Phone: sign-in offer sheet (`SignInOffer.tsx`) | Open | Two strings naming `dusk cloud`. |
 | Desktop: chat, composer, sidebar, approvals, receipts | Clean | No their-name copy found in the components; palette is the ink and cream tokens. |
 | Desktop: computer panel, artifacts pane, calls | Clean | One string each in `ComputerPanel.tsx` and the artifact cards, all technical labels rather than their brand; palette tokens only. |
@@ -60,3 +60,15 @@ addresses), 16 pixel-art drawings, and 2 components that draw them.
 Every app screen that needs a running server, a signed-in account, a live bot or a phone. Those rows say what the
 scan found in their words and drawings, not that the screen was seen. Rendering them needs the owner's machine,
 and the phone rows need his phone.
+
+## Decision from the owner, and what it changes
+
+The cloud product goes rather than being renamed, the pixel drawings are replaced with his mark, and the technical
+identifiers stay with a note. The drawings are done on the phone: every name in `PIXEL_ART` now renders
+`src/assets/parallax-mark.png`, so the phone draws his mark wherever it used to draw one of their objects. The
+desktop's cloud-buy screen still imports four of their drawings, and that screen is part of the removal below.
+
+The cloud removal is a larger change than a sweep: `SettingsModal`, `SettingsPanes` and about thirty `Cloud*`,
+`Vps*`, `AccountMove` and place components carry it, and the phone's sign-in and place screens sit on the same
+machinery. It has to land in one piece, with its tests, so that no settings page opens an empty panel and no
+button leads nowhere. It has not started.
