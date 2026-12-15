@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { AMBIENT_ONLY_STATUSES, ASLEEP_AFTER_MS, HAPPY_STATUSES, MOODS, TIRED_AFTER_MS, WAITING_STATUSES, WORKING_STATUSES, activityWord, moodForAmbientStatus, moodForBot, quickPanelMood } from "./quick-panel-mood.mjs";
+import { ASLEEP_AFTER_MS, HAPPY_STATUSES, MOODS, TIRED_AFTER_MS, WAITING_STATUSES, WORKING_STATUSES, activityWord, moodForAmbientStatus, moodForBot, quickPanelMood } from "./quick-panel-mood.mjs";
 
 const read = name => readFileSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), "utf8");
 
