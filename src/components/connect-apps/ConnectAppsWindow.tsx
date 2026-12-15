@@ -688,7 +688,7 @@ export function ConnectAppsWindow({ page: requested, nonce, onClose, onTemplates
         onAnimationEnd={(event) => { if ((event.target as Element).parentElement?.parentElement === event.currentTarget) setSlideIn(false); }}>
         <div className="ca-layout" data-fit={page.kind === "detail" ? "" : undefined}>
           {nativeBar && (
-            <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+10px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
+            <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+10px)] transition-opacity duration-[var(--motion-base)]", scrolled ? "opacity-100" : "opacity-0")} />
           )}
           <button type="button" data-tour="apps-close" className="ca-icon-button ca-close" aria-label={t("connectApps.close")} onClick={onClose}>
             <Icon name="close" size={16} />

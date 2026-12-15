@@ -207,7 +207,7 @@ export function AvatarImageGenerator({
       )}
       <div className="flex items-center justify-end gap-2">
         {keyConfigured && (
-          <button type="button" onClick={() => void removeKey()} disabled={busy} className="mr-auto cursor-pointer rounded-[6px] py-1 text-[12px] leading-4 text-ink/68 transition-colors duration-[120ms] ease-[ease] hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-50">
+          <button type="button" onClick={() => void removeKey()} disabled={busy} className="mr-auto cursor-pointer rounded-[6px] py-1 text-[12px] leading-4 text-ink/68 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-50">
             {t("botIdentity.ai.removeKey")}
           </button>
         )}
@@ -262,7 +262,7 @@ export function AvatarImageGenerator({
           }
         }}
         disabled={busy || !configured || unsaved}
-        className="flex h-[30px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-ink px-[13px] text-[13px] font-[425] leading-[18px] tracking-[0.195px] text-app transition-[background-color] duration-[120ms] ease-[ease] enabled:hover:bg-[color-mix(in_srgb,var(--color-ink)_88.5%,var(--color-menu))] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-56"
+        className="flex h-[30px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-ink px-[13px] text-[13px] font-[425] leading-[18px] tracking-[0.195px] text-app transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] enabled:hover:bg-[color-mix(in_srgb,var(--color-ink)_88.5%,var(--color-menu))] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-56"
       >
         {generating && <Loader2 size={13} className="animate-spin" />}
         {generating ? t("botIdentity.ai.generating") : t("botPanel.avatar.tabGenerate")}
@@ -271,7 +271,7 @@ export function AvatarImageGenerator({
       {error && <div role="alert" className="text-[12px] leading-4 text-danger">{error}</div>}
       {configured ? (
         <details key={provider} className="-mt-1 [&[open]>summary]:mb-2.5">
-          <summary className="w-fit cursor-pointer rounded-[6px] text-[12px] leading-4 text-ink/56 transition-colors duration-[120ms] ease-[ease] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">{t("botIdentity.ai.connectionSettings")}</summary>
+          <summary className="w-fit cursor-pointer rounded-[6px] text-[12px] leading-4 text-ink/56 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">{t("botIdentity.ai.connectionSettings")}</summary>
           <div className="flex flex-col gap-3">{connection}</div>
         </details>
       ) : connection}

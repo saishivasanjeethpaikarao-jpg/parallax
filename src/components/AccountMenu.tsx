@@ -270,7 +270,7 @@ function AccountCard({ account }: { account: AccountRow }) {
       ? <button ref={faceRef} type="button" data-accounts-avatar="" aria-label={t("accounts.avatar.change")} aria-haspopup="dialog" aria-expanded={picking}
         className="group/face relative shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => setPicking((open) => !open)}>
         {face}
-        <span aria-hidden className="absolute -bottom-0.5 -end-0.5 flex size-5 items-center justify-center rounded-full bg-menu text-ink-secondary shadow-(--shadow-popover) transition-colors duration-150 ease-out group-hover/face:text-ink motion-reduce:transition-none">
+        <span aria-hidden className="absolute -bottom-0.5 -end-0.5 flex size-5 items-center justify-center rounded-full bg-menu text-ink-secondary shadow-(--shadow-popover) transition-colors duration-[var(--motion-base)] ease-[var(--ease-standard)] group-hover/face:text-ink motion-reduce:transition-none">
           <Pencil size={11} />
         </span>
       </button>

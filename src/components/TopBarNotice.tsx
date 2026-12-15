@@ -8,7 +8,7 @@ import { useCaptionChrome } from "./DesktopCapabilities";
 import { MotionDiv, useMotionReduced } from "./ui/SheetMotion";
 
 export const TOP_BAR_PILL = "flex h-[41px] min-w-0 max-w-full items-center gap-1.5 rounded-full border-[0.5px] border-transparent bg-composer py-[7.5px] pl-3.5 pr-[7.5px] text-[13px] font-medium leading-5 text-ink shadow-(--shadow-float)";
-export const TOP_BAR_PILL_CLOSE = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/68 transition-[background-color,color] duration-[120ms] ease-[ease] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
+export const TOP_BAR_PILL_CLOSE = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/68 transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
 
 function noticeMotion(reduced: boolean) {
   const { menu } = desktopMotion();

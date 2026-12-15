@@ -98,7 +98,7 @@ export function SlidingPills<V extends string>({ options, value, onPick, label, 
       <MotionSpan
         aria-hidden="true"
         data-segmented-pill=""
-        className="pointer-events-none absolute inset-y-[3px] left-0 -z-10 rounded-full bg-ink/[0.1] transition-opacity duration-150 ease-[ease]"
+        className="pointer-events-none absolute inset-y-[3px] left-0 -z-10 rounded-full bg-ink/[0.1] transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)]"
         style={{ x: stretch.start, width: stretch.size, opacity: at < 0 || !thumb ? 0 : 1 }}
       />
       {options.map((option, index) => {

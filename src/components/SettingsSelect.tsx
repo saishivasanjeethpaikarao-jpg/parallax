@@ -202,7 +202,7 @@ function SelectMenu({ value, onChange, options: given, children, disabled, class
       >
         {selected?.preview && <span data-select-preview="" className="flex shrink-0 items-center">{selected.preview}</span>}
         <span className="min-w-0 flex-1 truncate text-start">{selected?.label ?? value}</span>
-        <Icon name="chevron-down" size={system ? 16 : 10} className="shrink-0 text-ink/[0.66] transition-[rotate] duration-150 ease-out group-aria-expanded:rotate-180 group-aria-expanded:text-ink motion-reduce:transition-none" />
+        <Icon name="chevron-down" size={system ? 16 : 10} className="shrink-0 text-ink/[0.66] transition-[rotate] duration-[var(--motion-base)] ease-[var(--ease-standard)] group-aria-expanded:rotate-180 group-aria-expanded:text-ink motion-reduce:transition-none" />
       </button>
       {motion.shown && place && createPortal(
         <div

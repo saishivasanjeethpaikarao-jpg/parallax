@@ -121,18 +121,18 @@ export function ConnectAppsButton({ circle, apps: { faces }, engaged = false, on
       onBlur={() => onEngage?.(false)}
       onClick={() => openConnectApps()}
       // grok's folded pill is a 36px circle (its basis), and widens to its content: 16/12 in, 12/9 beside the logos
-      className={circle ? cn(SIMPLE_TOP_BUTTON, "group/apps h-10 min-w-10 w-auto shrink text-[14px] font-medium leading-5 text-ink transition-[flex-grow,padding] duration-300 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
+      className={circle ? cn(SIMPLE_TOP_BUTTON, "group/apps h-10 min-w-10 w-auto shrink text-[14px] font-medium leading-5 text-ink transition-[flex-grow,padding] duration-[var(--motion-settle)] ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
         engaged ? cn("grow basis-auto", logos.length ? "ps-3 pe-[9px]" : "ps-4 pe-3") : "grow-0 basis-10 px-2")
         : cn("group/apps flex h-9 min-w-0 flex-1 items-center justify-center rounded-full border border-ink/[0.08] bg-composer ps-3.5 text-[13px] font-medium leading-5 tracking-[0.01em] text-ink", faces.length ? "pe-3" : "pe-4", GROK_HOVER_TINT, GROK_FOCUS)}
     >
       {circle ? <>
         {/* grok's widened pill trades the grid glyph for the label and the app logos */}
-        <span aria-hidden="true" data-connect-apps-icon="" className={cn("flex h-5 shrink-0 items-center justify-center overflow-hidden transition-[max-width,opacity] duration-300 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
+        <span aria-hidden="true" data-connect-apps-icon="" className={cn("flex h-5 shrink-0 items-center justify-center overflow-hidden transition-[max-width,opacity] duration-[var(--motion-settle)] ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
           engaged && logos.length ? "max-w-0 opacity-0" : "w-5 max-w-5 opacity-100")}><Icon name="grid-plus" size={16} /></span>
-        <span aria-hidden="true" data-connect-apps-label="" className={cn("min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
+        <span aria-hidden="true" data-connect-apps-label="" className={cn("min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-[var(--motion-settle)] ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
           engaged ? cn(!logos.length && "ms-1.5", "max-w-[200px] opacity-100 [transition-duration:300ms,150ms,300ms] [transition-delay:0ms,120ms,0ms]") : "ms-0 max-w-0 opacity-0")}>{t("sidebar.connectApps")}</span>
         {/* grok's strip beside the widened label: 36px of the logos, painting 5px past its edge */}
-        {logos.length > 0 && <span aria-hidden="true" data-connect-apps-faces="" className={cn("flex shrink-0 items-center [overflow-clip-margin:5px] [overflow:clip] transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
+        {logos.length > 0 && <span aria-hidden="true" data-connect-apps-faces="" className={cn("flex shrink-0 items-center [overflow-clip-margin:5px] [overflow:clip] transition-[max-width,opacity,margin] duration-[var(--motion-settle)] ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none",
           engaged ? "ms-1.5 w-9 max-w-9 opacity-100" : "ms-0 w-9 max-w-0 opacity-0")}>
           {logos.map((face, index) => <AppFaceIcon key={face.slug} face={face} className={cn(index > 0 && "-ms-[6px]")} />)}
         </span>}

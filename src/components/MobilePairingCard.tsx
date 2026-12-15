@@ -480,14 +480,14 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   // hit area reaches 44px past the drawn 32
   const appStoreBadge = (
     <a data-phone-app-store="" href={storeUrl("ios")} target="_blank" rel="noreferrer" aria-label={t("settings.phone.appStoreLabel")}
-      className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] bg-ink ps-2.5 pe-3 text-[13px] font-semibold leading-4 tracking-[-0.01em] text-app transition-opacity duration-150 ease-[ease] before:absolute before:-inset-y-1.5 before:inset-x-0 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
+      className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] bg-ink ps-2.5 pe-3 text-[13px] font-semibold leading-4 tracking-[-0.01em] text-app transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)] before:absolute before:-inset-y-1.5 before:inset-x-0 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
       <Apple size={15} aria-hidden="true" className="-mt-px" />{t("settings.phone.appStore")}
     </a>
   );
 
   const apkBadge = (text = t("settings.phone.apk")) => (
     <a data-phone-apk="" href={ANDROID_APP_URL} target="_blank" rel="noreferrer" aria-label={t("settings.phone.apkLabel")}
-      className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] bg-ink ps-3 pe-3 text-[13px] font-semibold leading-4 tracking-[-0.01em] text-app transition-opacity duration-150 ease-[ease] before:absolute before:-inset-y-1.5 before:inset-x-0 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
+      className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] bg-ink ps-3 pe-3 text-[13px] font-semibold leading-4 tracking-[-0.01em] text-app transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)] before:absolute before:-inset-y-1.5 before:inset-x-0 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
       {text}
     </a>
   );
@@ -707,12 +707,12 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   const styles = (
   <style>{`
     @keyframes phone-link-wait { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-    .phone-link-wait { animation: phone-link-wait 1.6s ease-in-out infinite; }
+    .phone-link-wait { animation: phone-link-wait 1.6s ease-[var(--ease-inout)] infinite; }
     @media (prefers-reduced-motion: reduce) { .phone-link-wait { animation-play-state: paused; } }
     [data-reduced-motion="true"] .phone-link-wait { animation-play-state: paused; }
     .phone-wipe { display: grid; }
     .phone-wipe[data-wiping] { overflow: clip; }
-    .phone-wipe-layer { position: relative; z-index: 0; grid-area: 1 / 1; min-width: 0; background-color: var(--color-app); animation-duration: ${WIPE_MS}ms; animation-timing-function: var(--dusk-ease-out); }
+    .phone-wipe-layer { position: relative; z-index: 0; grid-area: 1 / 1; min-width: 0; background-color: var(--color-app); animation-duration: ${WIPE_MS}ms; animation-timing-function: var(--dusk-ease-[var(--ease-standard)]); }
     .phone-wipe-layer[data-wipe-out] { pointer-events: none; animation-fill-mode: forwards; }
     .phone-wipe-layer[data-wipe="push"]:not([data-wipe-out]) { z-index: 1; animation-name: dusk-wipe-push-in; }
     .phone-wipe-layer[data-wipe="push"][data-wipe-out] { animation-name: dusk-wipe-push-out; }

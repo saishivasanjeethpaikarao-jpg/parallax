@@ -4,7 +4,7 @@ import { cssBezier, pacedInOut, pacedMs, pacedOut } from "@/lib/motion-speed";
 
 /** How a card above the composer comes and goes, so the composer and the chat never jump. It comes in with a fade and a
  * short rise, the slot's height following; it leaves by fading where it is while the slot's height collapses under it,
- * on an ease-in-out, and the chat rides that collapse. */
+ * on an ease-[var(--ease-inout)], and the chat rides that collapse. */
 export const NOTICE_MOTION = {
   enterMs: pacedMs(220),
   fadeOutMs: pacedMs(140),

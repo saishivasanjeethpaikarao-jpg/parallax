@@ -135,7 +135,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
           onClick={() => act(run[button]!)}>{t(BUTTON[button])}</button>}
         {view?.screen === "gone" && <OpenThisComputer onFailed={() => setFailed(true)} />}
         {removable && <RemoveFromList name={view.name ?? t("cloudSetup.myCloud")} remove={() => bridge.remove!()} />}
-        {opened && <p role="status" className="animate-[dusk-fade-in_var(--dusk-duration-slow)_var(--dusk-ease-out)] text-[13px] leading-relaxed text-ink-secondary">{t("pausedCloud.opened")}</p>}
+        {opened && <p role="status" className="animate-[dusk-fade-in_var(--dusk-duration-slow)_var(--dusk-ease-[var(--ease-standard)])] text-[13px] leading-relaxed text-ink-secondary">{t("pausedCloud.opened")}</p>}
         {failed && <p role="alert" className="text-[13px] text-danger">{t("cloudAccount.actionFailed")}</p>}
       </div>
     </main>

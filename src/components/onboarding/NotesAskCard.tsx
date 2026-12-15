@@ -66,10 +66,10 @@ export function NotesAskCard({ onDone }: { onDone: (yes: boolean) => void }) {
                 <p id={bodyId} className="m-0 px-2.5 text-pretty text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary">{t("notesAsk.body")}</p>
                 <p className="m-0 px-2.5 text-pretty text-[12px] leading-4 text-ink-tertiary">{t("notesAsk.facts")}</p>
                 <button type="button" data-notes-example="" aria-expanded={example} aria-controls={exampleId} onClick={() => setExample((open) => !open)}
-                  className="inline-flex min-h-8 items-center self-start rounded-full px-2.5 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary transition-[color] duration-[120ms] ease-[ease] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  className="inline-flex min-h-8 items-center self-start rounded-full px-2.5 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary transition-[color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                   {t(example ? "notesAsk.exampleHide" : "notesAsk.example")}
                 </button>
-                <div id={exampleId} className="grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+                <div id={exampleId} className="grid transition-[grid-template-rows,opacity] duration-[var(--motion-slow)] ease-[var(--ease-standard)] motion-reduce:transition-none"
                   style={{ gridTemplateRows: example ? "1fr" : "0fr", opacity: example ? 1 : 0 }} aria-hidden={!example} inert={!example || undefined}>
                   <div className="min-h-0 overflow-hidden">
                     <div className={cn(SIMPLE_CARD, "px-3 py-2.5 text-start")}>

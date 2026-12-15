@@ -45,7 +45,7 @@ export function PanelResizeEdge() {
         tabIndex={0}
         data-panel-resize={dragging ? "dragging" : ""}
         className={cn("absolute inset-y-0 left-0 z-20 hidden w-2 cursor-col-resize touch-none outline-none md:block",
-          "after:absolute after:inset-y-0 after:left-0 after:w-0.5 after:transition-[background-color] after:duration-150 after:ease-[ease]",
+          "after:absolute after:inset-y-0 after:left-0 after:w-0.5 after:transition-[background-color] after:duration-[var(--motion-base)] after:ease-[var(--ease-standard)]",
           "hover:after:bg-ink/15 data-[panel-resize=dragging]:after:bg-ink/25 focus-visible:after:bg-focus")}
         onPointerDown={(event) => {
           if (event.button !== 0) return;

@@ -149,7 +149,7 @@ export function ComposerPlusMenu({ onAttach, attachChoices, circle = false }: {
       data-composer-plus
       className={cn(
         // inside the message pill, at its left edge: a plain glyph, the pill's first 32 px control
-        "flex size-8 items-center justify-center rounded-full text-ink-secondary transition-colors duration-[120ms]",
+        "flex size-8 items-center justify-center rounded-full text-ink-secondary transition-colors duration-[var(--motion-fast)]",
         open ? "text-ink" : "hover:text-ink",
       )}
     >

@@ -15,7 +15,7 @@ export const PRIMARY_WIDE = `${PRIMARY} ui-button-lg w-full`;
 export const QUIET_WIDE = `${QUIET} ui-button-lg w-full`;
 export const ACTIONS = "flex flex-wrap items-center justify-end gap-2";
 export const LINK = "rounded-sm text-[13px] font-medium text-ink underline decoration-ink/30 underline-offset-[3px] hover:decoration-ink disabled:opacity-50";
-export const FIELD = "h-9 w-full rounded-[10px] border border-transparent bg-transparent px-3 text-[14px] text-ink outline-none transition-[border-color] duration-150 placeholder:text-ink-tertiary disabled:opacity-60 motion-reduce:transition-none";
+export const FIELD = "h-9 w-full rounded-[10px] border border-transparent bg-transparent px-3 text-[14px] text-ink outline-none transition-[border-color] duration-[var(--motion-base)] placeholder:text-ink-tertiary disabled:opacity-60 motion-reduce:transition-none";
 const TAG = "inline-flex min-h-5 items-center gap-1 rounded-full bg-ink/[0.06] px-2 text-[12px] font-medium leading-4 text-ink-secondary";
 
 export function Heading({ title, sub }: { title: string; sub?: ReactNode }) {
@@ -60,7 +60,7 @@ export function Checklist({ items, label }: { label?: string; items: Array<{ key
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   const percent = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-1 overflow-hidden rounded-full bg-ink/10">
-    <div className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+    <div className="h-full rounded-full bg-ink transition-[width] duration-500 ease-[var(--ease-standard)] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
   </div>;
 }
 

@@ -74,7 +74,7 @@ export function WebhookEditor({ webhook, bots, initialBotId, onClose, onCredenti
           <div>
             <div className={cn(fieldLabelCls, "mb-1")}>{t("automations.editor.app.who")}</div>
             <div className="grid grid-cols-2 gap-0.5 rounded-[10px] border border-transparent p-1 sm:grid-cols-3">{bots.map((bot) => (
-              <button key={bot.id} type="button" onClick={() => setBotId(bot.id)} aria-pressed={botId === bot.id} className={cn("flex h-8 min-w-0 items-center gap-2 rounded-[8px] px-2 text-left transition-[background-color] duration-[120ms] ease-[ease] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus", botId === bot.id ? "bg-ink/6" : "hover:bg-ink/5")}>
+              <button key={bot.id} type="button" onClick={() => setBotId(bot.id)} aria-pressed={botId === bot.id} className={cn("flex h-8 min-w-0 items-center gap-2 rounded-[8px] px-2 text-left transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus", botId === bot.id ? "bg-ink/6" : "hover:bg-ink/5")}>
                 <BotAvatar bot={bot} state={botId === bot.id ? "happy" : "idle"} size={20} animated={false} /><span className="min-w-0 flex-1 truncate text-[13px] leading-[18px] text-ink">{bot.name}</span>
               </button>
             ))}</div>
@@ -84,7 +84,7 @@ export function WebhookEditor({ webhook, bots, initialBotId, onClose, onCredenti
             <textarea autoFocus value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={3} placeholder={t("automations.editor.app.whatPlaceholder")} className={cn(textAreaCls, "resize-y")} />
           </label>
           <details>
-            <summary className="-ml-1 w-fit cursor-pointer rounded-[6px] px-1 text-[13px] leading-[18px] text-ink/68 transition-[background-color,color] duration-[120ms] ease-[ease] hover:bg-ink/6 hover:text-ink">{t("automations.more")}</summary>
+            <summary className="-ml-1 w-fit cursor-pointer rounded-[6px] px-1 text-[13px] leading-[18px] text-ink/68 transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 hover:text-ink">{t("automations.more")}</summary>
             <div className="mt-4 space-y-4">
               <label className="block"><span className={cn(fieldLabelCls, "mb-1 block")}>{t("automations.editor.app.name")}</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder={suggestedName(prompt, bots.find((bot) => bot.id === botId))} className={FIELD} /></label>
               <div>

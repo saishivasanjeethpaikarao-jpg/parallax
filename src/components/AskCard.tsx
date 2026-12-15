@@ -311,7 +311,7 @@ export function AskReply({ label, placeholder, color, onSend, sending = false, v
     // The lettered row is a choice row that tints under the pointer and the caret; the free reply is a card field.
     <form onSubmit={send} className={row
       ? "-mx-2 flex min-h-10 items-center gap-2.5 rounded-[16px] p-2 transition-[background-color] duration-[140ms] ease-[cubic-bezier(.16,1,.3,1)] hover:bg-ink/[0.06] focus-within:bg-ink/[0.06]"
-      : "flex items-end gap-2 rounded-[12px] bg-ink/[0.04] py-1 pe-1 ps-3 transition-[background-color] duration-150 ease-[ease] hover:bg-ink/[0.06] focus-within:bg-ink/[0.07]"}>
+      : "flex items-end gap-2 rounded-[12px] bg-ink/[0.04] py-1 pe-1 ps-3 transition-[background-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] focus-within:bg-ink/[0.07]"}>
       {row && <ChoiceLetter letter={letter ?? null} />}
       <textarea
         dir="auto"
@@ -446,7 +446,7 @@ export const ASK_QUIET_BUTTON = `${ASK_SMALL_PILL} -my-1 text-ink-tertiary hover
  * (styles.css) leaves it alone.
  */
 export const CARD_FIELD =
-  "h-10 rounded-[10px] bg-ink/[0.04] px-3.5 text-[14px] leading-5 pointer-coarse:h-12 pointer-coarse:text-[16px] text-ink outline-none transition-[background-color] duration-150 ease-[ease] placeholder:text-ink-tertiary hover:bg-ink/[0.06] focus:bg-ink/[0.07] disabled:opacity-60";
+  "h-10 rounded-[10px] bg-ink/[0.04] px-3.5 text-[14px] leading-5 pointer-coarse:h-12 pointer-coarse:text-[16px] text-ink outline-none transition-[background-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] placeholder:text-ink-tertiary hover:bg-ink/[0.06] focus:bg-ink/[0.07] disabled:opacity-60";
 
 export function returnFocusToComposer(): void {
   if (typeof requestAnimationFrame !== "function") return;

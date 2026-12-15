@@ -33,7 +33,7 @@ export function JumpToLatestButton({ shown, onClick, className, style }: { shown
         aria-hidden={leaving || undefined}
         tabIndex={leaving ? -1 : undefined}
         data-leaving={leaving ? "" : undefined}
-        className={cn("chat-jump absolute left-1/2 z-10 flex size-8 -translate-x-1/2 items-center justify-center rounded-full bg-composer text-ink shadow-[0_1px_3px_rgb(28_28_28/0.12)] transition-colors duration-[120ms] ease-out hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_6%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus", leaving && "pointer-events-none", className)}
+        className={cn("chat-jump absolute left-1/2 z-10 flex size-8 -translate-x-1/2 items-center justify-center rounded-full bg-composer text-ink shadow-[0_1px_3px_rgb(28_28_28/0.12)] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_6%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus", leaving && "pointer-events-none", className)}
         style={style}
       >
         <Icon name="arrow-down" size={16} />

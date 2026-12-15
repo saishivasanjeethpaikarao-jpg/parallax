@@ -104,7 +104,7 @@ function RowBody({ lead, name, age }: { lead: ReactNode; name: string; age: stri
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <span className="min-w-0 flex-1 truncate">{name}</span>
         {age && (
-          <span className="shrink-0 text-ink/[0.56] opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-within:opacity-100 touch:opacity-100">{age}</span>
+          <span className="shrink-0 text-ink/[0.56] opacity-0 transition-opacity duration-[var(--motion-fast)] group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-within:opacity-100 touch:opacity-100">{age}</span>
         )}
       </span>
     </>

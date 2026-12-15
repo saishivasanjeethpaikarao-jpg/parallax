@@ -39,8 +39,8 @@ function lineFor(find: LocalFind): string {
   return find.activeDays ? t("bring.summaryDays", { summary, count: Math.min(find.activeDays, 30) }) : `${summary}.`;
 }
 
-const ROW_BUTTON = "ui-button ui-button-pill min-h-9 shrink-0 gap-1.5 px-3.5 text-[13px] transition-[background-color,transform] duration-150 ease-[ease] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100";
-const PRIMARY_BUTTON = "ui-button ui-button-pill ui-button-primary h-8 min-h-8 gap-1.5 px-3.5 py-0 text-[13px] transition-[background-color,transform] duration-150 ease-[ease] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
+const ROW_BUTTON = "ui-button ui-button-pill min-h-9 shrink-0 gap-1.5 px-3.5 text-[13px] transition-[background-color,transform] duration-[var(--motion-base)] ease-[var(--ease-standard)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100";
+const PRIMARY_BUTTON = "ui-button ui-button-pill ui-button-primary h-8 min-h-8 gap-1.5 px-3.5 py-0 text-[13px] transition-[background-color,transform] duration-[var(--motion-base)] ease-[var(--ease-standard)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
 
 /** The one app that knows this person, said as a person would: it already knows you; bring what it's learned. Its bots,
  * skills and tools come along quietly; only the memory is offered. */
@@ -156,7 +156,7 @@ export function BringPrompt({ grokWaiting, folded = false, titled = false }: { g
   const copyPrompt = async () => setCopy((await copyNotesPrompt()) ? "copied" : "failed");
 
   const steps = (
-    <div className={cn("rounded-[18px] bg-ink/[0.035] p-4 transition-[background-color] duration-150 ease-[ease] motion-reduce:transition-none", notes.over && "bg-ink/[0.07]")}>
+    <div className={cn("rounded-[18px] bg-ink/[0.035] p-4 transition-[background-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] motion-reduce:transition-none", notes.over && "bg-ink/[0.07]")}>
       <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
         <How n={1}>{t("bring.howCopy")}</How>
         <How n={2}>{t("bring.howPaste")}</How>
@@ -168,9 +168,9 @@ export function BringPrompt({ grokWaiting, folded = false, titled = false }: { g
           <span>{copy === "copied" ? t("bring.copiedShort") : t("bring.copyPrimary")}</span>
         </button>
         <button type="button" data-bring-see="" aria-expanded={open} aria-controls={`${promptId}-text`} onClick={() => setOpen((was) => !was)}
-          className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] leading-[18px] text-ink-tertiary transition-colors duration-150 ease-[ease] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
+          className="flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] leading-[18px] text-ink-tertiary transition-colors duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
           <span>{open ? t("bring.hidePrompt") : t("bring.seePrompt")}</span>
-          <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform duration-200 ease-[var(--dusk-ease-out)] motion-reduce:transition-none", open && "rotate-180")} />
+          <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform duration-[var(--motion-slow)] ease-[var(--dusk-ease-[var(--ease-standard)])] motion-reduce:transition-none", open && "rotate-180")} />
         </button>
       </div>
       {copy !== "idle" && (
@@ -178,7 +178,7 @@ export function BringPrompt({ grokWaiting, folded = false, titled = false }: { g
           {copy === "failed" ? t("bring.copyFailed") : t("bring.copied")}
         </p>
       )}
-      <div id={`${promptId}-text`} inert={!open} className={cn("grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[var(--dusk-ease-out)] motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+      <div id={`${promptId}-text`} inert={!open} className={cn("grid transition-[grid-template-rows,opacity] duration-[var(--motion-slow)] ease-[var(--dusk-ease-[var(--ease-standard)])] motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
         <div className="min-h-0 overflow-hidden">
           <pre tabIndex={open ? 0 : -1} aria-label={t("bring.promptLabel")}
             className="m-0 mt-3 max-h-[200px] overflow-y-auto overscroll-contain whitespace-pre-wrap break-words rounded-[12px] bg-app px-3.5 py-3 font-mono text-[12px] leading-[18px] text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
@@ -200,13 +200,13 @@ export function BringPrompt({ grokWaiting, folded = false, titled = false }: { g
       {folded ? (
         <h2 className="m-0">
           <button type="button" id={`${promptId}-label`} data-bring-online="" aria-expanded={unfolded} aria-controls={`${promptId}-steps`} onClick={() => setUnfolded((was) => !was)}
-            className="flex min-h-9 w-full items-center gap-1 rounded-full px-1 text-start text-[12px] font-normal leading-4 text-ink-tertiary transition-colors duration-150 ease-[ease] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
+            className="flex min-h-9 w-full items-center gap-1 rounded-full px-1 text-start text-[12px] font-normal leading-4 text-ink-tertiary transition-colors duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
             <span className="min-w-0">{t("bring.onlineLabel")}</span>
-            <ChevronDown size={14} aria-hidden="true" className={cn("shrink-0 transition-transform duration-200 ease-[var(--dusk-ease-out)] motion-reduce:transition-none", unfolded && "rotate-180")} />
+            <ChevronDown size={14} aria-hidden="true" className={cn("shrink-0 transition-transform duration-[var(--motion-slow)] ease-[var(--dusk-ease-[var(--ease-standard)])] motion-reduce:transition-none", unfolded && "rotate-180")} />
           </button>
         </h2>
       ) : <h2 id={`${promptId}-label`} className={titled ? "m-0 mb-2 px-1 text-[12px] font-normal leading-4 text-ink-tertiary" : "sr-only"}>{t("bring.onlineLabel")}</h2>}
-      <div id={`${promptId}-steps`} inert={!shown} className={cn("grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[var(--dusk-ease-out)] motion-reduce:transition-none", shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+      <div id={`${promptId}-steps`} inert={!shown} className={cn("grid transition-[grid-template-rows,opacity] duration-[var(--motion-slow)] ease-[var(--dusk-ease-[var(--ease-standard)])] motion-reduce:transition-none", shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
         <div className={cn("min-h-0 overflow-hidden", folded && "pt-1")}>{steps}</div>
       </div>
       {notes.said && <StatusLine data-bring-notes={notes.said.state} state={notes.said.state} line={notes.said.line} />}
@@ -311,7 +311,7 @@ export function BringIn({ finds, choice, grokWaiting, run, onImport, step = fals
           </ul>
           {hidden > 0 && (
             <button type="button" data-bring-more="" onClick={() => setAll(true)}
-              className="ms-2 mt-1 flex min-h-9 items-center gap-1 rounded-full px-2 text-[13px] leading-[18px] text-ink-tertiary transition-colors duration-150 ease-[ease] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
+              className="ms-2 mt-1 flex min-h-9 items-center gap-1 rounded-full px-2 text-[13px] leading-[18px] text-ink-tertiary transition-colors duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none">
               <span>{t("bring.showMore", { count: hidden })}</span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>

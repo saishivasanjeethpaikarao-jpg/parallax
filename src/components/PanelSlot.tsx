@@ -58,7 +58,7 @@ export function PanelSlot({ open, children }: { open: boolean; children: ReactNo
       ref={slot}
       data-panel-slot={open ? "open" : "closing"}
       inert={!open}
-      className="relative h-full w-0 shrink-0 overflow-hidden transition-[width] duration-[260ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none max-md:contents"
+      className="relative h-full w-0 shrink-0 overflow-hidden transition-[width] duration-[var(--motion-slow)] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none max-md:contents"
     >
       <div className="absolute inset-y-0 left-0 flex w-[var(--side-panel-w,320px)] max-md:contents md:[&>aside]:animate-none!">
         {open ? children : last.current}

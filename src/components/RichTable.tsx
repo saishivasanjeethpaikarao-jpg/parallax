@@ -128,7 +128,7 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
         )}
       </div>
       {!phone && (
-        <div className="table-plate absolute end-0 top-1 flex flex-col gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/table:opacity-100 touch:opacity-100">
+        <div className="table-plate absolute end-0 top-1 flex flex-col gap-1 opacity-0 transition-opacity duration-[var(--motion-base)] focus-within:opacity-100 group-hover/table:opacity-100 touch:opacity-100">
           {copyButton(TABLE_TOOL, 15)}
           {expandButton(TABLE_TOOL, 15)}
         </div>

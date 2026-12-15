@@ -64,7 +64,7 @@ export function UpdateNotes({ releases, label, heading, phone = false }: { relea
       ))}
       {!expanded && all.length > NOTES_SHOWN_FIRST && (
         <button type="button" data-whats-new-all="" onClick={() => setExpanded(true)}
-          className={cn("mt-2 -ms-2 cursor-pointer rounded-full border-0 bg-transparent px-2 font-medium text-ink underline-offset-[3px] transition-colors duration-150 ease-[ease] hover:bg-ink/6 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
+          className={cn("mt-2 -ms-2 cursor-pointer rounded-full border-0 bg-transparent px-2 font-medium text-ink underline-offset-[3px] transition-colors duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-ink/6 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
             phone ? "h-10 text-[15px]" : "h-7 text-[13px]")}>
           {t("whatsNew.seeAll", { count: all.length })}
         </button>
@@ -90,7 +90,7 @@ function WhatsNewSheet({ releases, version, updated, onClose }: { releases: read
         className="settings-dialog" style={{ width: "min(460px, 100vw - 32px)", maxHeight: "min(640px, 100dvh - 48px)" }}>
         <UpdateArt updated={updated}>
           <button type="button" aria-label={t("common.close")} onClick={() => close.current()}
-            className="absolute right-2.5 top-2.5 flex size-7 cursor-pointer items-center justify-center rounded-full border-0 bg-[#fdfdfd]/82 text-[#1c1c1c] transition-colors duration-[120ms] ease-[ease] hover:bg-[#fdfdfd] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+            className="absolute right-2.5 top-2.5 flex size-7 cursor-pointer items-center justify-center rounded-full border-0 bg-[#fdfdfd]/82 text-[#1c1c1c] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-[#fdfdfd] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
             <X size={13} aria-hidden="true" />
           </button>
         </UpdateArt>

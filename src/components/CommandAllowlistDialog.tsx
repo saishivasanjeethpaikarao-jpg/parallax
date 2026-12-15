@@ -176,7 +176,7 @@ export function CommandAllowlistDialog({ botId, botName, threadId, onClose }: {
                 <button type="button" disabled={Boolean(saving)} onClick={() => void save(rule)}
                   aria-label={t("commandAllowlist.removeAria", { command: rule.command })}
                   title={t(saving === rule.id ? "commandAllowlist.removing" : "commandAllowlist.remove")}
-                  className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink/68 transition-[background-color,color] duration-[120ms] ease-[ease] enabled:hover:bg-ink/6 enabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus disabled:cursor-default disabled:opacity-40">
+                  className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink/68 transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] enabled:hover:bg-ink/6 enabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus disabled:cursor-default disabled:opacity-40">
                   {saving === rule.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                 </button>
               </li>)}

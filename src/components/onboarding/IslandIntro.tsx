@@ -361,7 +361,7 @@ export function IslandIntro({ onDone, titleId = "welcome-title" }: { onDone: (ch
   );
 }
 
-const PILL_BASE = "flex h-12 w-full items-center justify-center rounded-full px-5 text-[15px] leading-5 transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.96] disabled:opacity-60 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-transparent";
+const PILL_BASE = "flex h-12 w-full items-center justify-center rounded-full px-5 text-[15px] leading-5 transition-[background-color,transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-standard)] active:scale-[0.96] disabled:opacity-60 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-transparent";
 
 function StatusWord({ status }: { status: Shown }) {
   return (

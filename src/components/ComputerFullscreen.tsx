@@ -176,7 +176,7 @@ export function ComputerFullscreen({
           aria-label={exit}
           title={exit}
           data-computer-exit=""
-          className="flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-white/85 transition-[background-color,color] duration-[120ms] ease-[ease] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white/70"
+          className="flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-white/85 transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white/70"
         >
           <Icon name="arrows-contract-simple" size={14} />
         </button>
@@ -264,7 +264,7 @@ function ControlPill({ control, hint, compact = false }: { control: ScreenContro
             disabled={control.busy}
             aria-busy={control.busy || undefined}
             className={cn(
-              "relative inline-flex cursor-pointer items-center rounded-full px-2 text-[13px] leading-[18px] transition-[background-color] duration-[120ms] ease-[ease] enabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-wait disabled:opacity-60 motion-reduce:enabled:active:scale-100",
+              "relative inline-flex cursor-pointer items-center rounded-full px-2 text-[13px] leading-[18px] transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] enabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-wait disabled:opacity-60 motion-reduce:enabled:active:scale-100",
               compact ? "min-h-[26px] justify-center py-1 text-center leading-4 before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']" : "h-[26px]",
               secondary
                 ? "bg-ink/[0.06] text-ink enabled:hover:bg-ink/[0.1]"
@@ -299,4 +299,4 @@ export function ComputerFullscreenNote({ mark, text, busy, children }: { mark: R
   );
 }
 
-export const fullscreenActionCls = "inline-flex h-[26px] cursor-pointer items-center rounded-full bg-white/12 px-2.5 text-[13px] leading-[18px] text-white transition-[background-color] duration-[120ms] ease-[ease] hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white/70 disabled:opacity-50";
+export const fullscreenActionCls = "inline-flex h-[26px] cursor-pointer items-center rounded-full bg-white/12 px-2.5 text-[13px] leading-[18px] text-white transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white/70 disabled:opacity-50";

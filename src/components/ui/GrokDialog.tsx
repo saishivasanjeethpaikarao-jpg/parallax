@@ -57,7 +57,7 @@ export const fieldLabelCls = "px-3 text-[13px] leading-[18px] tracking-[0.015em]
 export const formSheetCls = "relative flex max-h-[calc(100dvh-32px)] w-full flex-col overflow-hidden rounded-[14px] border border-transparent bg-app text-[13px] font-[425] leading-[18px] text-ink outline-none focus-visible:outline-none!";
 export const formHeaderCls = "flex shrink-0 items-start gap-2 pb-1.5 pl-6 pr-3 pt-4";
 export const formTitleCls = "m-0 min-w-0 flex-1 truncate pl-2.5 pt-1.5 text-[15px] font-medium leading-[22px] tracking-[-0.006em] text-ink";
-export const formCloseCls = "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/56 transition-[color,background-color] duration-150 ease-[ease] hover:bg-ink/[0.11] hover:text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+export const formCloseCls = "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/56 transition-[color,background-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-ink/[0.11] hover:text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 export const formBodyCls = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-2 pt-2 [scrollbar-width:none]";
 export const formFooterCls = "flex shrink-0 items-center justify-end gap-2 px-6 pb-5 pt-3";
 
@@ -308,7 +308,7 @@ export function RowIconButton({ icon, label, onClick, disabled, reveal = false, 
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink/66 transition-[background-color,color,opacity] duration-[120ms] ease-[ease] enabled:hover:bg-ink/6 enabled:hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus disabled:cursor-default disabled:text-ink/24",
+        "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink/66 transition-[background-color,color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-standard)] enabled:hover:bg-ink/6 enabled:hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus disabled:cursor-default disabled:text-ink/24",
         reveal && "opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 touch:opacity-100",
       )}
     >

@@ -306,7 +306,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
                     aria-label={t("botPanel.backTo", { place: backLabel })}
                     title={backLabel}
                     onClick={back}
-                    className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/[0.66] transition-[background-color,color] duration-[120ms] ease-[ease-out] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/[0.66] transition-[background-color,color] duration-[var(--motion-fast)] ease-[ease-[var(--ease-standard)]] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <Icon name="chevron-left" size={14} />
                   </button>

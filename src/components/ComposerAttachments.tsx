@@ -154,8 +154,8 @@ function attachmentLabel(attachment: Attachment): string {
 function AttachmentGlow({ lit }: { lit: boolean }) {
   return (
     <span aria-hidden="true" data-attachment-glow={lit ? "" : undefined}
-      className={cn("pointer-events-none absolute inset-0 rounded-[inherit] inset-ring-[1.5px] inset-ring-accent transition-opacity ease-out",
-        lit ? "opacity-100 duration-[120ms]" : "opacity-0 duration-[700ms]")} />
+      className={cn("pointer-events-none absolute inset-0 rounded-[inherit] inset-ring-[1.5px] inset-ring-accent transition-opacity ease-[var(--ease-standard)]",
+        lit ? "opacity-100 duration-[var(--motion-fast)]" : "opacity-0 duration-[700ms]")} />
   );
 }
 
@@ -218,7 +218,7 @@ function edgeFade(edges: { start: boolean; end: boolean }): CSSProperties | unde
   return { maskImage: mask, WebkitMaskImage: mask };
 }
 
-const TILE_REMOVE = "opacity-0 transition-[opacity,background-color] duration-[120ms] ease-[ease] group-hover/tile:opacity-100 focus-visible:opacity-100 touch:opacity-100";
+const TILE_REMOVE = "opacity-0 transition-[opacity,background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] group-hover/tile:opacity-100 focus-visible:opacity-100 touch:opacity-100";
 const CARD = "group/tile relative flex h-14 w-[calc(50%-4px)] min-w-[220px] max-w-[354px] shrink-0 items-center gap-2 rounded-[10px] bg-composer p-2 shadow-[0_0_0_0.5px_rgb(28_28_28/0.08),0_1px_4px_rgb(28_28_28/0.07),0_6px_12px_rgb(28_28_28/0.035)]";
 
 /**
@@ -246,9 +246,9 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
     const style = getComputedStyle(shell);
     const grow = content.offsetHeight + (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) - shell.offsetHeight;
     if (grow <= 0) return;
-    const easing = getComputedStyle(document.documentElement).getPropertyValue("--composer-spring").trim() || "ease-out";
+    const easing = getComputedStyle(document.documentElement).getPropertyValue("--composer-spring").trim() || "ease-[var(--ease-standard)]";
     strip.animate([{ transform: `translateY(${grow}px)` }, { transform: "none" }], { duration: 300, easing });
-    strip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+    strip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-[var(--ease-standard)]" });
   }, [shown]);
   const row = useRef<HTMLDivElement>(null);
   const lit = useLitAttachments(items, flash, row);
@@ -287,17 +287,17 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
                   if (index >= 0) setPreview({ images: images.map((entry) => entry.image), index });
                 }}
                 aria-label={t("attach.openFullScreen")}
-                className="block size-full rounded-[inherit] transition-[filter] duration-[160ms] ease-[ease] hover:brightness-[1.04] focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-focus"
+                className="block size-full rounded-[inherit] transition-[filter] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:brightness-[1.04] focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-focus"
               >
                 <img src={attachmentImageUrl(a.path) ?? a.previewUrl} alt="" loading="eager" fetchPriority="high"
                   onLoad={(event) => rememberImageSize(event.currentTarget.getAttribute("src") ?? "", { width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
-                  className={cn("block size-full object-cover transition-opacity duration-[180ms] ease-[ease]", (a.uploading || a.failed) && "opacity-60")} />
+                  className={cn("block size-full object-cover transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)]", (a.uploading || a.failed) && "opacity-60")} />
               </button>
               <UploadRing id={a.id} name={a.name} uploading={Boolean(a.uploading)} failed={Boolean(a.failed)} radius={9.5}
                 percentClassName="end-1 bottom-1 rounded-[5px] bg-[rgb(28_28_28/0.62)] px-1 text-[10px] leading-[14px] font-medium text-white" />
               {a.failed && (
                 <button type="button" data-attachment-action="retry" onClick={() => retry(a.id)} aria-label={t("attach.retryNamed", { name: a.name })} title={t("attach.uploadFailed")}
-                  className="absolute inset-0 m-auto flex size-7 items-center justify-center rounded-full bg-ink text-app transition-colors duration-[120ms] ease-[ease] hover:bg-[color-mix(in_srgb,var(--color-ink),white_12%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  className="absolute inset-0 m-auto flex size-7 items-center justify-center rounded-full bg-ink text-app transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-[color-mix(in_srgb,var(--color-ink),white_12%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                   <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
@@ -327,18 +327,18 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
               <span className={cn("flex shrink-0 items-center", !(a.kind === "file" && a.failed) && TILE_REMOVE)}>
                 {a.kind === "file" && a.failed && (
                   <button type="button" onClick={() => retry(a.id)} aria-label={t("attach.retryNamed", { name: a.name })} title={t("attach.retryNamed", { name: a.name })}
-                    className="flex size-8 items-center justify-center rounded-full text-ink/66 transition-colors duration-[120ms] ease-out hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                    className="flex size-8 items-center justify-center rounded-full text-ink/66 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                     <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
                 {a.kind === "paste" && (
                   <button type="button" onClick={() => onDisplayInChatBox(a)} aria-label={t("composer.displayPasted")} title={t("composer.displayPasted")}
-                    className="flex size-8 items-center justify-center rounded-full text-ink/66 transition-colors duration-[120ms] ease-out hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                    className="flex size-8 items-center justify-center rounded-full text-ink/66 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                     <MessageSquareText size={16} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
                 <button type="button" onClick={() => remove(a.id)} aria-label={t("attach.removeNamed", { name: a.kind === "paste" ? t("composer.pastedText") : a.name })}
-                  className="flex size-8 items-center justify-center rounded-full text-ink/66 transition-colors duration-[120ms] ease-out hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  className="flex size-8 items-center justify-center rounded-full text-ink/66 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                   <X size={16} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </span>

@@ -112,7 +112,7 @@ function PlanCard({ card, on, land, lines, onPick }: {
       <span className="mt-4 flex items-center justify-between gap-2">
         <span className="truncate text-[18px] font-medium leading-6 text-ink">{card.name}</span>
         {card.current ? <Tag data-plan-mine="">{t("cloudBuy.card.current")}</Tag>
-          : <span aria-hidden="true" className={cn("grid size-[18px] shrink-0 place-items-center rounded-full transition-colors duration-150 motion-reduce:transition-none", on ? "bg-ink" : "bg-ink/[0.1]")}>
+          : <span aria-hidden="true" className={cn("grid size-[18px] shrink-0 place-items-center rounded-full transition-colors duration-[var(--motion-base)] motion-reduce:transition-none", on ? "bg-ink" : "bg-ink/[0.1]")}>
             <span className={cn("size-1.5 rounded-full bg-app", !on && "opacity-0")} />
           </span>}
       </span>

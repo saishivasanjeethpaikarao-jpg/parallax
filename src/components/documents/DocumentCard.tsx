@@ -59,7 +59,7 @@ function DownloadButton({ card }: { card: ChatDocumentCard }) {
       title={label}
       disabled={state === "saving"}
       onClick={() => void download()}
-      className="absolute end-3.5 top-3.5 inline-flex size-8 items-center justify-center rounded-full text-ink/[0.66] transition-[background-color,color] duration-[120ms] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-wait"
+      className="absolute end-3.5 top-3.5 inline-flex size-8 items-center justify-center rounded-full text-ink/[0.66] transition-[background-color,color] duration-[var(--motion-fast)] hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-wait"
     >
       {state === "saving" ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
         : state === "failed" ? <RotateCcw size={14} className="text-danger" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function DocumentCard({ message, threadId }: { message: Message; threadId
         data-document-card={card.id}
         onClick={open}
         aria-label={t("documents.openNamed", { title: card.title })}
-        className="dusk-press-soft group block w-full max-w-md cursor-pointer rounded-[18px] bg-(--chat-card) p-1 text-start transition-[background-color] duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--chat-card),var(--color-ink)_3%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className="dusk-press-soft group block w-full max-w-md cursor-pointer rounded-[18px] bg-(--chat-card) p-1 text-start transition-[background-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-[color-mix(in_srgb,var(--chat-card),var(--color-ink)_3%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <span className="flex min-w-0 items-center gap-2.5 px-2.5 py-2">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink/[0.05]"><FileKindIcon name={glyphName(card.kind)} /></span>
@@ -105,7 +105,7 @@ export function DocumentCard({ message, threadId }: { message: Message; threadId
               {card.change === "updated" ? `${t("documents.updated")} · ${shape}` : shape}
             </span>
           </span>
-          <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-ink/[0.07] px-3 text-[13px] font-medium leading-5 text-ink transition-[background-color] duration-150 ease-out group-hover:bg-ink/[0.11]">
+          <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-ink/[0.07] px-3 text-[13px] font-medium leading-5 text-ink transition-[background-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] group-hover:bg-ink/[0.11]">
             {t("documents.open")}
           </span>
           <span aria-hidden="true" className="size-8 shrink-0" />

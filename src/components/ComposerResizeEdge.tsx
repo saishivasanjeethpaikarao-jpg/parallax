@@ -97,7 +97,7 @@ export function ComposerResizeEdge({ shellRef, inputRef, onResizing }: {
     >
       <span
         aria-hidden="true"
-        className={cn("mt-[5px] h-[3px] w-8 rounded-full bg-ink/20 opacity-0 transition-opacity duration-150 ease-[ease]",
+        className={cn("mt-[5px] h-[3px] w-8 rounded-full bg-ink/20 opacity-0 transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)]",
           "group-hover/edge:opacity-100 group-focus-visible/edge:bg-focus group-focus-visible/edge:opacity-100 group-data-[composer-resize=dragging]/edge:bg-ink/30 group-data-[composer-resize=dragging]/edge:opacity-100")}
       />
     </div>

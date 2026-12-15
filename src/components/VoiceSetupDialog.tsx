@@ -157,7 +157,7 @@ export function VoiceSetupDialog({
                 type="button"
                 data-voice-setup-all-settings
                 onClick={openAllSettings}
-                className="-mt-2 inline-flex items-center gap-0.5 self-start rounded-sm px-3 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary transition-[color] duration-[120ms] ease-[ease] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="-mt-2 inline-flex items-center gap-0.5 self-start rounded-sm px-3 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary transition-[color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {t("call.voiceSetup.allSettings")}
                 <ChevronRight size={12} aria-hidden="true" />

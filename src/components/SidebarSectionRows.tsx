@@ -36,7 +36,7 @@ export const SectionRows = memo(function SectionRows({ open, animate, children }
     <div
       data-sidebar-section-rows=""
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none",
+        "grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,opacity] duration-[var(--motion-slow)] ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none",
         expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >

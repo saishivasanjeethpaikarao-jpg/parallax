@@ -370,7 +370,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
                 return row(`cmd:${command.id}`, index, entry, tile(command.icon), command.name, command.detail, t("palette.kind.action"));
               })}
               {glideMs > 0 && <span aria-hidden data-palette-glide="" className="pointer-events-none absolute inset-x-2 top-2 -z-10 h-[49px] rounded-[10px] bg-ink/8"
-                style={{ transform: `translateY(${selected * ROW_STEP}px)`, transition: `transform ${pacedMs(glideMs)}ms var(--motion-ease-out, ease-out)` }} />}
+                style={{ transform: `translateY(${selected * ROW_STEP}px)`, transition: `transform ${pacedMs(glideMs)}ms var(--motion-ease-[var(--ease-standard)], ease-[var(--ease-standard)])` }} />}
             </div>
           </div>
         )}

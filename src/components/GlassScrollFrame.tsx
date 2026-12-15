@@ -154,7 +154,7 @@ const PointerScrollbar = memo(function PointerScrollbar({ scroller, style }: { s
           onPointerCancel={release}
           style={{ height: size }}
           className={cn(
-            "absolute inset-x-0 rounded-full bg-ink/[0.08] transition-[background-color,opacity] duration-150 hover:bg-ink/[0.12]",
+            "absolute inset-x-0 rounded-full bg-ink/[0.08] transition-[background-color,opacity] duration-[var(--motion-base)] hover:bg-ink/[0.12]",
             dragging && "bg-ink/[0.12]",
             "pointer-events-auto",
             shown ? "opacity-100" : "opacity-0 hover:opacity-100",

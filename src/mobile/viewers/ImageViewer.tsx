@@ -51,7 +51,7 @@ function Slide({ image, index, width, scale, panX, panY, current, neighbours, on
           onLoad={(event) => { const el = event.currentTarget; if (el.naturalWidth) onNatural({ w: el.naturalWidth, h: el.naturalHeight }); setState("ready"); }}
           onError={() => setState("failed")}
           style={current ? { transform } : undefined}
-          className={cn("block max-h-full max-w-full select-none object-contain [-webkit-touch-callout:none] transition-opacity duration-150", state === "ready" ? "opacity-100" : "opacity-0")} />
+          className={cn("block max-h-full max-w-full select-none object-contain [-webkit-touch-callout:none] transition-opacity duration-[var(--motion-base)]", state === "ready" ? "opacity-100" : "opacity-0")} />
       )}
     </motion.div>
   );
@@ -349,7 +349,7 @@ export function ImageViewer({ images, initialIndex, bridge, onClose }: { images:
       </div>
       <div className={cn("viewer-chrome pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 ps-[calc(var(--m-safe-left)+24px)] pe-[calc(var(--m-safe-right)+24px)] pb-[calc(var(--m-safe-bottom)+16px)]", chrome ? "opacity-100" : "opacity-0")}>
         {images.length > 1 && <div className="flex gap-1.5" aria-hidden="true">
-          {images.map((_, i) => <span key={i} className={cn("size-1.5 rounded-full transition-colors duration-150", i === index ? "bg-[rgb(245_245_245)]" : "bg-[rgb(245_245_245/0.35)]")} />)}
+          {images.map((_, i) => <span key={i} className={cn("size-1.5 rounded-full transition-colors duration-[var(--motion-base)]", i === index ? "bg-[rgb(245_245_245)]" : "bg-[rgb(245_245_245/0.35)]")} />)}
         </div>}
         {!STORED_NAME.test(current.name) && <span className="max-w-full truncate text-[13px] text-[rgb(245_245_245/0.66)]">{current.name}</span>}
       </div>

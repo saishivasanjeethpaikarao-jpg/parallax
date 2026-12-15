@@ -144,12 +144,12 @@ export function UsageBanner({ engine, onSeeUsage }: { engine: string | undefined
         {reset && <div className="text-[13px] leading-[18px] tracking-[-0.08px] text-ink-secondary">{reset}</div>}
       </div>
       <button type="button" data-usage-see="" onClick={onSeeUsage}
-        className="h-7 shrink-0 cursor-pointer rounded-full bg-ink/[0.07] px-3 text-[12px] font-medium leading-4 text-ink transition-colors duration-[120ms] ease-out hover:bg-ink/[0.11] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+        className="h-7 shrink-0 cursor-pointer rounded-full bg-ink/[0.07] px-3 text-[12px] font-medium leading-4 text-ink transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.11] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         {t("nativeUsage.banner.see")}
       </button>
       <button type="button" aria-label={t("nativeUsage.banner.dismiss")} title={t("nativeUsage.banner.dismiss")}
         onClick={() => { dismissed.add(dismissKey(limit)); setHidden((count) => count + 1); }}
-        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/[0.56] transition-colors duration-[120ms] ease-out hover:bg-ink/[0.06] hover:text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/[0.56] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] hover:text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         <Icon name="close" size={12} />
       </button>
     </div>

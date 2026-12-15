@@ -40,7 +40,7 @@ export function VoiceFirstRunSheet({ where, onContinue, onSetUp, onClose }: {
             type="button"
             data-voice-setup=""
             onClick={once(onSetUp)}
-            className="me-auto inline-flex min-h-8 min-w-0 cursor-pointer items-center rounded-[6px] text-start text-[13px] leading-[18px] text-ink/68 underline-offset-2 transition-colors duration-100 ease-[ease] hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="me-auto inline-flex min-h-8 min-w-0 cursor-pointer items-center rounded-[6px] text-start text-[13px] leading-[18px] text-ink/68 underline-offset-2 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t("composer.voice.firstRun.setUp")}
           </button>

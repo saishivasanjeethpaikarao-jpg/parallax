@@ -32,7 +32,7 @@ export function BatteryCard({ version }: { version: number }) {
     return (
       <li key={key}>
         <button type="button" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)} data-battery-row={key}
-          className={cn(rowCls, "grid w-full cursor-pointer grid-cols-[minmax(0,11rem)_1fr_auto] gap-3 text-start text-[13px] leading-[18px] transition-colors duration-100 ease-out hover:bg-ink/[0.035] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus", !nested && "min-h-[36px]")}>
+          className={cn(rowCls, "grid w-full cursor-pointer grid-cols-[minmax(0,11rem)_1fr_auto] gap-3 text-start text-[13px] leading-[18px] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.035] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus", !nested && "min-h-[36px]")}>
           <span className={cn("flex min-w-0 items-center gap-2.5 text-ink", nested && "ps-7")}>
             {bot ? <BotAvatar bot={bot} state="idle" size={20} animated={false} /> : row.kind === "routine" ? <Repeat size={13} aria-hidden="true" className="shrink-0 text-ink-tertiary" /> : null}
             <span className="min-w-0">

@@ -294,7 +294,7 @@ function SystemSheet({ chrome, open, onClose, title, label, children, full = fal
       onScrollCapture={(event) => { const area = event.target as HTMLElement; if (area.scrollHeight > area.clientHeight + 1) setScrolled(area.scrollTop > 2); }}
     >
       <div ref={sheetRef} role="dialog" aria-modal="true" aria-label={label ?? (typeof title === "string" ? title : undefined)} tabIndex={-1} className={cn("mobile-sheet relative flex flex-col outline-none", full ? "h-full" : "max-h-full")}>
-        {(!flush || systemBar) && <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />}
+        {(!flush || systemBar) && <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-[var(--motion-base)]", scrolled ? "opacity-100" : "opacity-0")} />}
         <div ref={bodyRef} className={cn("mobile-sheet-body relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain pb-[max(var(--m-safe-bottom),16px)] pt-[max(var(--m-safe-top),16px)]", full && "flex-1", bodyClassName)}>
           {children}
         </div>
@@ -327,7 +327,7 @@ export function StackPage({ title, label, children, back, onClose, trailing, act
       }}
     >
       {!flush && systemBar && (
-        <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
+        <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-[var(--motion-base)]", scrolled ? "opacity-100" : "opacity-0")} />
       )}
       {!flush && !systemBar && <SheetHeader title={title} back={back} onClose={onClose} trailing={trailing} className="pt-[22px]" />}
       <div className={cn("mobile-sheet-body relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-[max(var(--m-safe-bottom),16px)]", !flush && systemBar && "pt-[max(var(--m-safe-top),16px)]", bodyClassName)}>

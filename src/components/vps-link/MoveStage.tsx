@@ -60,7 +60,7 @@ function Bots({ preview, moving }: { preview: VpsMovePreview; moving?: boolean }
         const status = moving === undefined ? null : moving ? "moving" : "waiting";
         return (
           <li key={bot.id} data-vps-bot={status ?? ""} className="flex w-[64px] flex-col items-center gap-1.5">
-            <span className={cn("flex transition-opacity duration-200", status === "waiting" && "opacity-45")}><BotFace bot={bot} index={index} size={36} /></span>
+            <span className={cn("flex transition-opacity duration-[var(--motion-slow)]", status === "waiting" && "opacity-45")}><BotFace bot={bot} index={index} size={36} /></span>
             <span className="w-full truncate text-center text-[12px] leading-4 text-ink">{bot.name}</span>
             {status && <span className="inline-flex items-center gap-1 text-[11px] leading-[14px] text-ink/56">
               {moving && <LoaderCircle size={11} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}

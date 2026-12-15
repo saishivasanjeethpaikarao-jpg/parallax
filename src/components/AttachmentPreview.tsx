@@ -371,7 +371,7 @@ export function OutsideWorkspaceFile({ filePath }: { filePath: string }) {
   );
 }
 
-const VIEWER_BUTTON = "flex size-8 items-center justify-center rounded-full border border-transparent bg-[rgb(245_245_245/0.04)] text-[rgb(245_245_245/0.66)] transition-colors duration-[120ms] ease-out hover:bg-[rgb(245_245_245/0.1)] hover:text-[rgb(245_245_245/0.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+const VIEWER_BUTTON = "flex size-8 items-center justify-center rounded-full border border-transparent bg-[rgb(245_245_245/0.04)] text-[rgb(245_245_245/0.66)] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-[rgb(245_245_245/0.1)] hover:text-[rgb(245_245_245/0.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 const ZOOMED = 2.5;
 
 /** grok's media viewer: the whole window fading in, the image rising into place, a caption and a filmstrip under it. */
@@ -591,7 +591,7 @@ function PreviewDialog({ image, images, initialIndex = 0, onClose }: PreviewDial
                 aria-label={t("attach.viewMedia", { index: itemIndex + 1, count: items.length })}
                 aria-current={itemIndex === index || undefined}
                 className={cn(
-                  "size-12 shrink-0 overflow-hidden rounded-[8px] transition-opacity duration-150 ease-[ease] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                  "size-12 shrink-0 overflow-hidden rounded-[8px] transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                   itemIndex === index ? "border-2 border-[rgb(245_245_245)] p-0.5" : "border border-transparent opacity-50 hover:opacity-80",
                 )}
               >
@@ -691,7 +691,7 @@ export function AttachmentThumbnail({
               onPreview();
             }
           }}
-          className="absolute inset-0 block size-full cursor-pointer text-left transition-[filter] duration-[160ms] ease-[ease] hover:brightness-[1.04] focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-accent/60 aria-disabled:cursor-default"
+          className="absolute inset-0 block size-full cursor-pointer text-left transition-[filter] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:brightness-[1.04] focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-accent/60 aria-disabled:cursor-default"
           aria-label={label ?? t("attach.previewImageAria", { name: image.name })}
           title={t("attach.previewAria", { name: image.name })}
         >
@@ -713,7 +713,7 @@ export function AttachmentThumbnail({
               if (explainRefusal) void messageImageOutsideWorkspace(image.src).then(setOutsideWorkspace);
             }}
             className={cn(
-              "block size-full transition-opacity duration-[180ms] ease-[ease]",
+              "block size-full transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)]",
               (fit ?? (box.known ? "cover" : "contain")) === "cover" ? "object-cover" : "object-contain",
               state === "ready" ? "opacity-100" : "opacity-0",
             )}

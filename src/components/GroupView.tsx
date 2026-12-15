@@ -568,7 +568,7 @@ export function SetupResponderRow({ choice, checked, title, hint, disabled, onCl
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left outline-none transition-[background-color] duration-[120ms] ease-[ease] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50",
+        "flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left outline-none transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50",
         checked ? "bg-ink/[0.045]" : "enabled:hover:bg-ink/[0.035]",
         className,
       )}
@@ -725,7 +725,7 @@ function RoomSetup({ group, members }: { group: Group; members: Bot[] }) {
               }}
             />
 
-            <div ref={leadPickerRef} className={cn("relative flex min-w-0 items-center rounded-lg pe-2 transition-[background-color] duration-[120ms] ease-[ease]", behavior === "lead" ? "bg-ink/[0.045]" : "hover:bg-ink/[0.035]")}>
+            <div ref={leadPickerRef} className={cn("relative flex min-w-0 items-center rounded-lg pe-2 transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)]", behavior === "lead" ? "bg-ink/[0.045]" : "hover:bg-ink/[0.035]")}>
               <SetupResponderRow
                 choice="lead"
                 checked={behavior === "lead"}
@@ -748,7 +748,7 @@ function RoomSetup({ group, members }: { group: Group; members: Bot[] }) {
                   setBehavior("lead");
                   setLeadPickerOpen((open) => !open);
                 }}
-                className="inline-flex h-8 max-w-[160px] shrink-0 items-center gap-1.5 rounded-full bg-ink/[0.06] ps-1 pe-2 text-[13px] font-medium leading-[18px] text-ink outline-none transition-[background-color] duration-[120ms] ease-[ease] enabled:hover:bg-ink/[0.09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-8 max-w-[160px] shrink-0 items-center gap-1.5 rounded-full bg-ink/[0.06] ps-1 pe-2 text-[13px] font-medium leading-[18px] text-ink outline-none transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] enabled:hover:bg-ink/[0.09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {selectedLead && (
                   <BotAvatar bot={selectedLead} state={normalizeState(selectedLead.mascotExpression) ?? "happy"} size={22} animated={false} />
@@ -757,7 +757,7 @@ function RoomSetup({ group, members }: { group: Group; members: Bot[] }) {
                 <ChevronDown
                   size={14}
                   aria-hidden="true"
-                  className={cn("shrink-0 text-ink-secondary transition-transform duration-[120ms] ease-[ease] motion-reduce:transition-none", leadPickerOpen && "rotate-180")}
+                  className={cn("shrink-0 text-ink-secondary transition-transform duration-[var(--motion-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none", leadPickerOpen && "rotate-180")}
                 />
               </button>
               {leadMotion.shown && (

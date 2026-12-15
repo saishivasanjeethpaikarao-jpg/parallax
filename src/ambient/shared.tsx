@@ -17,7 +17,7 @@ export const FADE = { duration: 0.16, ease: EASE_OUT } as const;
 export const FADE_OUT = { duration: 0.1, ease: EASE_OUT } as const;
 /** Putting a surface away is quicker than bringing it out, and never lingers. */
 export const EXIT = { duration: 0.14, ease: EASE_OUT } as const;
-/** Surfaces fold away gently: a long, soft ease-out, after their words have begun to fade. */
+/** Surfaces fold away gently: a long, soft ease-[var(--ease-standard)], after their words have begun to fade. */
 export const SOFT_EASE = [0.25, 0.8, 0.25, 1] as const;
 export const SOFT_EXIT = { duration: 0.34, ease: SOFT_EASE, delay: 0.06 } as const;
 /** The island folds back in a balanced beat: smooth, never a snap, never dragging. */

@@ -327,7 +327,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
           <span
             aria-hidden="true"
             className={cn(
-              "absolute inset-y-[30%] start-[3px] w-[2px] rounded-full bg-ink/[0.12] opacity-0 transition-opacity duration-(--dusk-duration-normal) ease-(--dusk-ease-out) group-focus-within:opacity-100 touch:opacity-100 [@media(hover:hover)]:group-hover:opacity-100",
+              "absolute inset-y-[30%] start-[3px] w-[2px] rounded-full bg-ink/[0.12] opacity-0 transition-opacity duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) group-focus-within:opacity-100 touch:opacity-100 [@media(hover:hover)]:group-hover:opacity-100",
               dragging && "opacity-100",
             )}
           />
@@ -335,7 +335,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] bg-panel">
           {legacy && shown && (
             <div data-artifact-panel-legacy="" className="flex h-11 shrink-0 items-center gap-2 ps-1.5 pe-3">
-              <button type="button" aria-label={t("artifacts.panel.close")} onClick={() => { closePanel(true); returnFocus(shown.id); }} className="dusk-press inline-flex size-8 items-center justify-center rounded-full text-ink-secondary transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.06] hover:text-ink">
+              <button type="button" aria-label={t("artifacts.panel.close")} onClick={() => { closePanel(true); returnFocus(shown.id); }} className="dusk-press inline-flex size-8 items-center justify-center rounded-full text-ink-secondary transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) hover:bg-ink/[0.06] hover:text-ink">
                 <X size={16} aria-hidden="true" />
               </button>
               <span dir="auto" className="min-w-0 truncate text-[13px] font-medium text-ink">{shown.title}</span>

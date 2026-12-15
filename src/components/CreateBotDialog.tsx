@@ -211,7 +211,7 @@ function CreateBotForm({ section, onClose }: { section?: string; onClose: () => 
               type="button"
               data-group-instead=""
               onClick={() => { onClose(); openNewGroup(); }}
-              className="mr-auto cursor-pointer rounded-[6px] border-0 bg-transparent p-0 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary transition-colors duration-[120ms] ease-[ease-out] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="mr-auto cursor-pointer rounded-[6px] border-0 bg-transparent p-0 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary transition-colors duration-[var(--motion-fast)] ease-[ease-[var(--ease-standard)]] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {t("createBot.groupInstead")}
             </button>

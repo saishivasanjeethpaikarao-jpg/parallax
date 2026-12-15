@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
@@ -59,6 +59,16 @@ jobs:
             release/*.blockmap
           retention-days: 14
           if-no-files-found: error
+      - name: Publish as a test build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ci-${GITHUB_SHA::7}"
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" \
+            --title "Test build ${GITHUB_SHA::7}" --prerelease \
+            --notes "Automated test build from ${GITHUB_SHA}. Not a release: the desktop builds are unsigned, and the APK is signed with a key made inside the run. Download and try it; do not hand it to anyone else."
+          gh release upload "$tag" release/*.exe --clobber
 
   linux:
     name: Linux packages
@@ -93,6 +103,16 @@ jobs:
             release/*.AppImage
           retention-days: 14
           if-no-files-found: error
+      - name: Publish as a test build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ci-${GITHUB_SHA::7}"
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" \
+            --title "Test build ${GITHUB_SHA::7}" --prerelease \
+            --notes "Automated test build from ${GITHUB_SHA}. Not a release: the desktop builds are unsigned, and the APK is signed with a key made inside the run. Download and try it; do not hand it to anyone else."
+          gh release upload "$tag" release/*.deb release/*.AppImage --clobber
 
   android:
     name: Android APK
@@ -130,3 +150,48 @@ jobs:
           path: ${{ runner.temp }}/apk/*.apk
           retention-days: 14
           if-no-files-found: error
+      - name: Publish as a test build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ci-${GITHUB_SHA::7}"
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" \
+            --title "Test build ${GITHUB_SHA::7}" --prerelease \
+            --notes "Automated test build from ${GITHUB_SHA}. Not a release: the desktop builds are unsigned, and the APK is signed with a key made inside the run. Download and try it; do not hand it to anyone else."
+          gh release upload "$tag" "$RUNNER_TEMP"/apk/*.apk --clobber
+
+  report:
+    name: Report status
+    runs-on: ubuntu-latest
+    needs: [windows, linux, android]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write ci-status/<sha>.json onto the ci-status branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="${GITHUB_SHA}"
+          mkdir -p ci-status
+          cat > "ci-status/${sha}.json" <<JSON
+          {
+            "run_id": "${{ github.run_id }}",
+            "run_url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+            "commit": "${sha}",
+            "tag": "ci-${GITHUB_SHA::7}",
+            "release_url": "${{ github.server_url }}/${{ github.repository }}/releases/tag/ci-${GITHUB_SHA::7}",
+            "jobs": {
+              "windows": { "result": "${{ needs.windows.result }}" },
+              "linux": { "result": "${{ needs.linux.result }}" },
+              "android": { "result": "${{ needs.android.result }}" }
+            }
+          }
+          JSON
+          git config user.name "parallax-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git fetch origin ci-status 2>/dev/null && git checkout ci-status || git checkout -b ci-status
+          git add ci-status
+          git commit -m "ci: ${sha}" || echo "nothing to commit"
+          git push origin ci-status

@@ -94,7 +94,7 @@ export function useSidebarSpot(bridge: AppUpdateBridge | undefined = ownBridge()
 }
 
 const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-const PRESS = "transition-[background-color,transform] duration-150 ease-[ease] active:scale-[0.98] motion-reduce:active:scale-100";
+const PRESS = "transition-[background-color,transform] duration-[var(--motion-base)] ease-[var(--ease-standard)] active:scale-[0.98] motion-reduce:active:scale-100";
 // the same pill as Connect apps below it: a hairline, the composer fill, and a tint laid over it on hover
 const TONAL = `border border-ink/[0.08] bg-composer ${GROK_HOVER_TINT}`;
 const BLUE = "bg-accent text-accent-ink hover:bg-[color-mix(in_srgb,var(--color-accent)_90%,black)] disabled:cursor-progress";
@@ -130,7 +130,7 @@ export interface SpotCta {
 export function SpotCloudCard({ cta, card }: { cta: SpotCta; card: NonNullable<SpotCta["card"]> }) {
   return (
     <div data-sidebar-spot="cta" data-spot-cta={cta.id} data-spot-card="" data-invested={card.invested ? "" : undefined}
-      className="relative rounded-[20px] border border-ink/[0.08] bg-composer p-4 transition-[opacity,transform] duration-200 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0">
+      className="relative rounded-[20px] border border-ink/[0.08] bg-composer p-4 transition-[opacity,transform] duration-[var(--motion-slow)] ease-[var(--ease-standard)] starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0">
       <div className="flex items-center gap-3 pe-5">
         <span aria-hidden="true" className="flex shrink-0">
           {card.invested
@@ -144,7 +144,7 @@ export function SpotCloudCard({ cta, card }: { cta: SpotCta; card: NonNullable<S
       </div>
       <button type="button" data-spot-cta-start="" onClick={cta.onStart} className={cn(mdPrimaryCls, "mt-3.5 w-full")}>{card.action}</button>
       <button type="button" data-spot-cta-close="" aria-label={cta.closeLabel} title={cta.closeLabel} onClick={cta.onClose}
-        className="absolute end-2 top-2 flex size-7 cursor-pointer items-center justify-center rounded-full text-ink/56 transition-[background-color,color] duration-[120ms] ease-[ease] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+        className="absolute end-2 top-2 flex size-7 cursor-pointer items-center justify-center rounded-full text-ink/56 transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         <X size={13} aria-hidden="true" />
       </button>
     </div>
@@ -181,7 +181,7 @@ export function SpotCtaCard({ cta }: { cta: SpotCta }) {
         <span className="min-w-0 flex-1 truncate text-[14px] font-medium leading-5 text-ink">{cta.title}</span>
       </button>
       <button type="button" data-spot-cta-close="" aria-label={cta.closeLabel} title={cta.closeLabel} onClick={cta.onClose}
-        className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink/56 transition-[background-color,color] duration-[120ms] ease-[ease] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+        className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink/56 transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         <X size={13} aria-hidden="true" />
       </button>
     </div>
@@ -204,7 +204,7 @@ function UpdateCard({ spot, act, className }: { spot: SpotState; act: () => void
       className={cn(className, "@container relative isolate overflow-hidden", BLUE)}
     >
       {(spot.kind === "downloading" || spot.kind === "retrying") && spot.percent !== null && (
-        <span aria-hidden="true" data-app-update-progress="" className="absolute inset-0 -z-10 origin-left bg-[color-mix(in_srgb,var(--color-accent)_80%,black)] transition-transform duration-300 ease-out motion-reduce:transition-none"
+        <span aria-hidden="true" data-app-update-progress="" className="absolute inset-0 -z-10 origin-left bg-[color-mix(in_srgb,var(--color-accent)_80%,black)] transition-transform duration-[var(--motion-settle)] ease-[var(--ease-standard)] motion-reduce:transition-none"
           style={{ transform: `scaleX(${spot.percent / 100})` }} />
       )}
       <Art name="parcel" className="h-5 w-5 shrink-0 object-contain" />

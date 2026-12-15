@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { UserAvatarArt, UserFace } from "./UserAvatar";
 
 const WIDTH = 316, GAP = 8, EDGE = 8, SUGGESTIONS = 5;
-const SWATCH = "flex size-11 items-center justify-center rounded-full transition-[background-color,box-shadow] duration-150 ease-out hover:bg-ink/[0.06] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-50 motion-reduce:transition-none";
+const SWATCH = "flex size-11 items-center justify-center rounded-full transition-[background-color,box-shadow] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-50 motion-reduce:transition-none";
 
 /** Where the photo comes from, by its address, for the button's words. */
 export function photoSource(url: string | undefined): "google" | "x" | "other" | null {
@@ -121,7 +121,7 @@ export function AvatarPicker({ account, anchor, onClose }: { account: AccountRow
         })}
       </div>
       {account.avatarUrl && <button type="button" data-avatar-photo="" aria-pressed={choice === null} disabled={saving}
-        className={cn("flex min-h-11 items-center gap-3 rounded-xl px-2 text-start text-[13px] leading-[18px] tracking-[0.015em] transition-colors duration-150 ease-out hover:bg-ink/[0.06] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-50 motion-reduce:transition-none", choice === null && "bg-ink/10")}
+        className={cn("flex min-h-11 items-center gap-3 rounded-xl px-2 text-start text-[13px] leading-[18px] tracking-[0.015em] transition-colors duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-ink/[0.06] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-50 motion-reduce:transition-none", choice === null && "bg-ink/10")}
         onClick={() => pick(null)}>
         <img src={account.avatarUrl} alt="" className="size-7 shrink-0 rounded-full object-cover" />
         <span className="min-w-0 flex-1 truncate">{t(source === "google" ? "accounts.avatar.photoGoogle" : source === "x" ? "accounts.avatar.photoX" : "accounts.avatar.photo")}</span>

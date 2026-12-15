@@ -239,7 +239,7 @@ function AutomationRow({ bot, automation, routine, open, editing, phone, onOpen,
 
   return (
     <div data-panel-routine={automation.id} data-routine-open={open || undefined} className="rounded-lg">
-      <div className={cn(rowCls, "relative transition-colors duration-100 hover:bg-ink/[0.035]")}>
+      <div className={cn(rowCls, "relative transition-colors duration-[var(--motion-fast)] hover:bg-ink/[0.035]")}>
         <button
           type="button"
           onClick={onOpen}

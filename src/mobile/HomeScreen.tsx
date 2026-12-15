@@ -299,7 +299,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
                         <button type="button" aria-expanded={open} onClick={() => folding.toggle(folder.name)}
                           className="flex min-h-11 w-full items-center gap-1.5 px-5 pt-2 text-left text-[15px] text-ink-secondary">
                           <span className="min-w-0 truncate">{folder.name}</span>
-                          <ChevronDown aria-hidden size={14} className={cn("shrink-0 transition-transform duration-150 ease-[ease] motion-reduce:transition-none", !open && "-rotate-90")} />
+                          <ChevronDown aria-hidden size={14} className={cn("shrink-0 transition-transform duration-[var(--motion-base)] ease-[var(--ease-standard)] motion-reduce:transition-none", !open && "-rotate-90")} />
                           {!open && folder.unread > 0 && <span className="ms-auto rounded-full bg-ink px-2 text-[12px] leading-5 text-app">{t("mobile.home.folderUnread", { count: folder.unread })}</span>}
                         </button>
                         )}
@@ -346,7 +346,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
           <MascotLoader naps={false} resumed={loaderResumed} leaving={shown} waking={state.loadWaking === true} say={wakingLine && t(wakingLine)} onExit={() => setListIn(true)} onGone={() => setLoaderGone(true)} />
         </div>
       )}
-      <div aria-hidden className={cn("mobile-edge pointer-events-none absolute inset-x-0 top-0 z-[5] bg-gradient-to-b", systemBar ? "h-[calc(var(--m-safe-top)+16px)]" : "h-[calc(var(--m-safe-top)+72px)]", "from-app from-60% to-transparent transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
+      <div aria-hidden className={cn("mobile-edge pointer-events-none absolute inset-x-0 top-0 z-[5] bg-gradient-to-b", systemBar ? "h-[calc(var(--m-safe-top)+16px)]" : "h-[calc(var(--m-safe-top)+72px)]", "from-app from-60% to-transparent transition-opacity duration-[var(--motion-base)]", scrolled ? "opacity-100" : "opacity-0")} />
       {systemBar && face && faceKey && !faceTaken && (
         <div ref={faceRef} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[-1] size-8 overflow-hidden rounded-full">
           <UserFace account={face} size={32} className="size-full" />

@@ -33,7 +33,7 @@ export function RowDot({ waiting = false }: { waiting?: boolean }) {
   const tone = cn("size-2 shrink-0 rounded-full", waiting ? "bg-[#da830e]" : "animate-[dusk-fade-in_130ms_cubic-bezier(.22,1,.36,1)] bg-[var(--color-unread,var(--color-accent))]");
   return (
     <>
-      <span aria-hidden="true" data-row-dot="" className="pointer-events-none absolute inset-y-0 right-2 flex items-center transition-opacity duration-[120ms] group-has-[:focus-visible]:opacity-0 touch:opacity-0 max-md:hidden">
+      <span aria-hidden="true" data-row-dot="" className="pointer-events-none absolute inset-y-0 right-2 flex items-center transition-opacity duration-[var(--motion-fast)] group-has-[:focus-visible]:opacity-0 touch:opacity-0 max-md:hidden">
         <span data-testid={waiting ? "waiting-dot" : "unread-dot"} title={label} className={tone} />
       </span>
       <span aria-hidden="true" title={label} className={cn(tone, "hidden self-center max-md:block touch:block")} />

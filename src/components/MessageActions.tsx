@@ -187,7 +187,7 @@ export function MessageActions({
     <div
       ref={rootRef}
       className={cn(
-        "relative flex items-center gap-0.5 self-center transition-opacity duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "relative flex items-center gap-0.5 self-center transition-opacity duration-[var(--motion-base)] ease-[cubic-bezier(0.22,1,0.36,1)]",
         mirrored && "flex-row-reverse",
         shown ? "opacity-100" : "pointer-events-none opacity-0",
         className,

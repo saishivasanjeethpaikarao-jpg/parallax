@@ -19,7 +19,7 @@ import "../styles/settings.css";
 import { ScrimMotion, SheetMotion } from "./ui/SheetMotion";
 import { TOP_BAR_PILL, TOP_BAR_PILL_CLOSE, TopBarNotice } from "./TopBarNotice";
 
-export const QUIET_BUTTON = "inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-ink-secondary transition-[color,background-color] duration-[120ms] ease-[ease] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50";
+export const QUIET_BUTTON = "inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-ink-secondary transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50";
 
 /**
  * Moving this computer's bots to the person's dusk cloud, in one small sheet: it asks once by itself, then follows the move
@@ -87,7 +87,7 @@ export function CloudMoveOffer({ cloudHome = false }: { cloudHome?: boolean }) {
     {line === "banner" && <div role="region" aria-label={t("cloudMoveOffer.banner")} data-cloud-move-banner="" className={TOP_BAR_PILL}>
       <span className="min-w-0 truncate">{t("cloudMoveOffer.banner")}</span>
       <button type="button" data-cloud-move-accept="banner" disabled={busy} aria-busy={busy || undefined} onClick={() => accept("banner")}
-        className="ml-1 inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 font-semibold text-accent-text transition-[background-color] duration-[120ms] ease-[ease] hover:bg-ink/6 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+        className="ml-1 inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 font-semibold text-accent-text transition-[background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         {busy && <Loader2 aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" />}
         {t("cloudMoveOffer.move")}
       </button>
@@ -122,7 +122,7 @@ function MoveSheet({ state, progress, busy, onClose, onMove, onLater, onHide, on
           </div>
           {state === "ask" && <div className="px-2.5"><WhatMovesLine /></div>}
           {(state === "moving" || state === "failed") && <div className="mx-2.5 h-1 overflow-hidden rounded-full bg-ink/[0.08]">
-            <div data-cloud-move-progress={Math.round(progress * 100)} className={cn("h-full origin-left rounded-full transition-transform duration-700 ease-out motion-reduce:transition-none", state === "failed" ? "bg-warning" : "bg-accent")}
+            <div data-cloud-move-progress={Math.round(progress * 100)} className={cn("h-full origin-left rounded-full transition-transform duration-700 ease-[var(--ease-standard)] motion-reduce:transition-none", state === "failed" ? "bg-warning" : "bg-accent")}
               style={{ transform: `scaleX(${Math.max(0.04, progress)})` }} />
           </div>}
           <div className="flex items-center justify-end gap-2 px-2.5">

@@ -43,7 +43,7 @@ export function WhatMovesLine() {
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
         className="inline-flex cursor-pointer items-center gap-0.5 rounded-sm font-medium text-ink underline decoration-ink/30 underline-offset-[3px] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         {t("whatMoves.title")}
-        <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform duration-150 ease-out motion-reduce:transition-none", open && "rotate-180")} />
+        <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform duration-[var(--motion-base)] ease-[var(--ease-standard)] motion-reduce:transition-none", open && "rotate-180")} />
       </button>
     </p>
     <div id={id} hidden={!open} className="w-full rounded-[14px] bg-ink/[0.035] px-4 py-3 text-start">

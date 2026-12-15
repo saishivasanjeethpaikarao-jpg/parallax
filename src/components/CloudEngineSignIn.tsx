@@ -101,7 +101,7 @@ export function CloudEngineSignIn() {
           {t(pending ? "cloudSignIn.introForJob" : "cloudSignIn.intro")}
         </p>
 
-        <div inert={handing} className={cn("animate-rise mt-8 transition-opacity duration-300 ease-out", handing && "opacity-40")} style={staggerIndex(3)}>
+        <div inert={handing} className={cn("animate-rise mt-8 transition-opacity duration-[var(--motion-settle)] ease-[var(--ease-standard)]", handing && "opacity-40")} style={staggerIndex(3)}>
           <CloudConnectAi />
         </div>
       </div>

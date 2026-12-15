@@ -84,7 +84,7 @@ export function ArtifactFailedRow({ message, transcript, running, botId, threadI
           <span className="text-[12px] leading-[18px] text-ink-tertiary">{t(failure.action === "update" ? "artifacts.failed.updated" : "artifacts.failed.created")}</span>
         </span>
         {retry && (
-          <button type="button" onClick={retry} className="dusk-press mt-1 inline-flex h-7 shrink-0 items-center rounded-full bg-ink/[0.07] px-3 text-[13px] font-medium leading-5 text-ink transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.11] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <button type="button" onClick={retry} className="dusk-press mt-1 inline-flex h-7 shrink-0 items-center rounded-full bg-ink/[0.07] px-3 text-[13px] font-medium leading-5 text-ink transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) hover:bg-ink/[0.11] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             {t("artifacts.failed.retry")}
           </button>
         )}

@@ -158,7 +158,7 @@ function ConversationRow({ conversation, menu, now, onOpen, onSetMain, onDelete,
           aria-label={t("sidebar.bot.simple.setMainThread")}
           title={t("sidebar.bot.simple.setMainThread")}
           onClick={() => onSetMain(conversation.threadId)}
-          className={/* taste-ok: the star's existing hover fade, kept as shipped */ "flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary opacity-0 transition-opacity duration-100 hover:text-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover/conversation:opacity-100 touch:size-11 touch:opacity-100"}
+          className={/* taste-ok: the star's existing hover fade, kept as shipped */ "flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary opacity-0 transition-opacity duration-[var(--motion-fast)] hover:text-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover/conversation:opacity-100 touch:size-11 touch:opacity-100"}
         >
           <Star size={13} aria-hidden="true" />
         </button>

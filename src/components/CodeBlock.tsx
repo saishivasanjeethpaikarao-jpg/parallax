@@ -262,7 +262,7 @@ export function CodePlate({ copied, onCopy, copyLabel, items, small = false, exp
   const button = small ? PLATE_BUTTON_SMALL : PLATE_BUTTON;
   const icon = small ? 12 : 14;
   return (
-    <div data-code-plate className="absolute end-1.5 top-1.5 z-[1] flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/code:opacity-100 touch:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+    <div data-code-plate className="absolute end-1.5 top-1.5 z-[1] flex gap-1 opacity-0 transition-opacity duration-[var(--motion-base)] focus-within:opacity-100 group-hover/code:opacity-100 touch:opacity-100 has-[[aria-expanded=true]]:opacity-100">
       {expand && <button type="button" data-plate-expand onClick={expand.onClick} className={button} title={expand.label} aria-label={expand.label}>
         <Icon name="arrows-expand" size={icon} />
       </button>}

@@ -55,7 +55,7 @@ function CopyLinkButton({ card, url }: { card: ChatArtifactCard; url: string }) 
       aria-label={label}
       title={label}
       onClick={copy}
-      className="dusk-press absolute end-3.5 top-3.5 inline-flex size-8 items-center justify-center rounded-full text-ink/[0.66] transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.06] hover:text-ink"
+      className="dusk-press absolute end-3.5 top-3.5 inline-flex size-8 items-center justify-center rounded-full text-ink/[0.66] transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) hover:bg-ink/[0.06] hover:text-ink"
     >
       <CopyGlyph state={state} />
     </button>
@@ -90,7 +90,7 @@ export function ArtifactCard({ message, threadId, botId }: { message: Message; t
         onClick={() => void openArtifactFromChat(card, from)}
         aria-current={viewing ? "true" : undefined}
         aria-label={t("artifacts.openNamed", { title: card.title })}
-        className="dusk-press-soft group block w-full max-w-md cursor-pointer rounded-[18px] bg-(--chat-card) p-1 text-start transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-[color-mix(in_srgb,var(--chat-card),var(--color-ink)_3%)]"
+        className="dusk-press-soft group block w-full max-w-md cursor-pointer rounded-[18px] bg-(--chat-card) p-1 text-start transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) hover:bg-[color-mix(in_srgb,var(--chat-card),var(--color-ink)_3%)]"
       >
         <span className="flex min-w-0 items-start gap-2.5 px-2.5 py-2">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink/[0.05] text-ink-secondary">
@@ -106,7 +106,7 @@ export function ArtifactCard({ message, threadId, botId }: { message: Message; t
               <ShareChip level={card.share} />
             </span>
           </span>
-          <span data-artifact-open={viewing ? "viewing" : "open"} className={cn("mt-1 inline-grid h-7 shrink-0 items-center rounded-full px-3 text-[13px] font-medium leading-5 transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out)", viewing ? "bg-accent/[0.12] text-accent-text" : "bg-ink/[0.07] text-ink group-hover:bg-ink/[0.11]")}>
+          <span data-artifact-open={viewing ? "viewing" : "open"} className={cn("mt-1 inline-grid h-7 shrink-0 items-center rounded-full px-3 text-[13px] font-medium leading-5 transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)])", viewing ? "bg-accent/[0.12] text-accent-text" : "bg-ink/[0.07] text-ink group-hover:bg-ink/[0.11]")}>
             <span aria-hidden="true" className="invisible col-start-1 row-start-1">{t("artifacts.viewing")}</span>
             <span className="col-start-1 row-start-1 text-center">{viewing ? t("artifacts.viewing") : t("documents.open")}</span>
           </span>

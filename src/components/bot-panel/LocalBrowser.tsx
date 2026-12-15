@@ -292,7 +292,7 @@ export function LocalBrowserLive({ bot, from, started = false, signIn = null, on
     const from = openedFrom.current;
     const section = sectionRef.current, box = frameRef.current, inside = insideRef.current;
     if (!from || !section || !box || !inside || !canAnimate()) return;
-    if (reduced()) { section.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return; }
+    if (reduced()) { section.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-[var(--ease-standard)]" }); return; }
     const rect = box.getBoundingClientRect();
     const dx = from.left - rect.left, dy = from.top - rect.top;
     const right = Math.max(0, rect.width - from.width), bottom = Math.max(0, rect.height - from.height);
@@ -301,8 +301,8 @@ export function LocalBrowserLive({ bot, from, started = false, signIn = null, on
       { transform: `translate(${dx}px, ${dy}px)`, clipPath: `inset(0 ${right}px ${bottom}px 0 round ${radius}px)` },
       { transform: "none", clipPath: "inset(0 0 0 0 round 16px)" },
     ], { duration: MORPH_MS, easing: MORPH_EASE });
-    inside.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: MORPH_MS, easing: "ease-out" });
-    section.querySelector<HTMLElement>("[data-local-browser-header]")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 110, easing: "ease-out", fill: "backwards" });
+    inside.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: MORPH_MS, easing: "ease-[var(--ease-standard)]" });
+    section.querySelector<HTMLElement>("[data-local-browser-header]")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 110, easing: "ease-[var(--ease-standard)]", fill: "backwards" });
   }, []);
 
   const shown = tabs.filter((tab) => !closingTabs.has(tab.tabId));
@@ -346,7 +346,7 @@ export function LocalBrowserLive({ bot, from, started = false, signIn = null, on
             }} />
           <div ref={screenRef} data-local-browser-page="" className={cn("relative m-1 overflow-hidden rounded-[12px] bg-composer", phone ? "h-[46dvh] min-h-[300px] max-h-[480px]" : "aspect-[16/10]")}>
             {fixture ? <FixturePage tab={strip.find((tab) => tab.tabId === selected) ?? null} /> : pageVisible ? (
-              <div data-local-browser-surface={painted ? "painted" : "waiting"} className={cn("absolute inset-0 flex flex-col transition-opacity duration-150 ease-out", !interactive && "pointer-events-none", !painted && "opacity-0")} inert={!interactive || undefined}>
+              <div data-local-browser-surface={painted ? "painted" : "waiting"} className={cn("absolute inset-0 flex flex-col transition-opacity duration-[var(--motion-base)] ease-[var(--ease-standard)]", !interactive && "pointer-events-none", !painted && "opacity-0")} inert={!interactive || undefined}>
                 <StreamSurface
                   key={`${attempt}:${stream ? "stream" : "live"}:${bot.browserProfile ?? ""}`}
                   ref={surfaceRef}
@@ -408,7 +408,7 @@ export function LocalBrowserClosed({ bot, pill, onStart }: {
   bot: Bot; pill: RefObject<HTMLButtonElement | null>; onStart: () => void;
 }) {
   return (
-    <section data-local-browser="closed" aria-label={t("localBrowser.label", { name: bot.name })} className={cn("flex transition-opacity duration-200 ease-out starting:opacity-0", phoneApp() && "flex-col items-center gap-4 px-6 pb-6 pt-10 text-center")}>
+    <section data-local-browser="closed" aria-label={t("localBrowser.label", { name: bot.name })} className={cn("flex transition-opacity duration-[var(--motion-slow)] ease-[var(--ease-standard)] starting:opacity-0", phoneApp() && "flex-col items-center gap-4 px-6 pb-6 pt-10 text-center")}>
       {phoneApp() && <p className="max-w-[300px] text-[15px] leading-[22px] text-ink-secondary">{t("localBrowser.explain", { name: bot.name })}</p>}
       <StartPill ref={pill} onStart={onStart} />
     </section>

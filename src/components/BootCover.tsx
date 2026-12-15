@@ -44,7 +44,7 @@ export function BootCover({ busy, hold = false, first, say }: { busy: boolean; h
   if (phase === "gone") return null;
   return (
     <div data-boot-cover={phase} data-switching={switching || undefined} aria-hidden={phase !== "loading" || undefined}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-app transition-opacity ease-out data-[boot-cover=closing]:pointer-events-none data-[boot-cover=fading]:pointer-events-none data-[boot-cover=fading]:opacity-0 motion-reduce:transition-none"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-app transition-opacity ease-[var(--ease-standard)] data-[boot-cover=closing]:pointer-events-none data-[boot-cover=fading]:pointer-events-none data-[boot-cover=fading]:opacity-0 motion-reduce:transition-none"
       style={{ transitionDuration: `${FADE_MS}ms` }}>
       <WindowDragStrip />
       <MascotLoader key={round} size={64} first={switching ? undefined : first} say={switching ? undefined : say} leaving={phase !== "loading"} lineClassName="text-[14px] leading-5 text-ink"

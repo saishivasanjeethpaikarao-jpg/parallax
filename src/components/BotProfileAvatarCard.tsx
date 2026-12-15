@@ -90,7 +90,7 @@ export function BotProfileAvatarCard({
               disabled={busy}
               aria-label={t("botIdentity.removeAvatar")}
               title={t("botIdentity.removeImage")}
-              className={cn("flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/68 transition-colors duration-[120ms] ease-[ease] hover:bg-ink/6 hover:text-danger disabled:opacity-50", FOCUS)}
+              className={cn("flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/68 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/6 hover:text-danger disabled:opacity-50", FOCUS)}
             >
               <Trash2 size={14} />
             </button>
@@ -110,7 +110,7 @@ export function BotProfileAvatarCard({
               aria-pressed={crop === candidate}
               onClick={() => onPatch({ avatarCrop: candidate })}
               className={cn(
-                "h-6 cursor-pointer rounded-full text-[12px] leading-4 transition-colors duration-[120ms] ease-[ease] disabled:opacity-50",
+                "h-6 cursor-pointer rounded-full text-[12px] leading-4 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] disabled:opacity-50",
                 FOCUS,
                 crop === candidate ? "bg-menu text-ink shadow-none" : "text-ink/68 hover:text-ink",
               )}
@@ -135,7 +135,7 @@ export function BotProfileAvatarCard({
                   aria-pressed={activeState === expression}
                   onClick={() => onPatch({ mascotExpression: expression })}
                   className={cn(
-                    "flex h-12 cursor-pointer items-center justify-center rounded-[10px] transition-colors duration-[120ms] ease-[ease] hover:bg-ink/5 disabled:opacity-50",
+                    "flex h-12 cursor-pointer items-center justify-center rounded-[10px] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/5 disabled:opacity-50",
                     FOCUS,
                     activeState === expression && "bg-ink/8 hover:bg-ink/8",
                   )}
@@ -212,7 +212,7 @@ function BodyButton({ id, name, bot, busy, onPatch }: {
       aria-label={`Use the ${name} body`}
       onClick={() => onPatch({ mascotBody: id })}
       className={cn(
-        "flex h-12 cursor-pointer items-center justify-center rounded-[10px] transition-colors duration-[120ms] ease-[ease] disabled:opacity-50",
+        "flex h-12 cursor-pointer items-center justify-center rounded-[10px] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-standard)] disabled:opacity-50",
         FOCUS,
         selected ? "bg-ink/8 text-ink" : "text-ink/68 hover:bg-ink/5",
       )}

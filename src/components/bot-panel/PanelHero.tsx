@@ -10,7 +10,7 @@ import { Icon } from "../Icon";
 import type { BotPatch } from "../bot-settings/useBotSettingsDerived";
 
 /** Grok's inline fields: no frame of their own, a 10% ink wash on hover, a 1px focus border while focused or editing. */
-export const nameCls = "max-w-full rounded-lg border border-transparent px-2.5 py-0.5 text-center text-[17px] font-medium leading-6 tracking-[0.01em] text-ink transition-[border-color,background-color] duration-[120ms] ease-[ease] hover:bg-ink/[0.1]";
+export const nameCls = "max-w-full rounded-lg border border-transparent px-2.5 py-0.5 text-center text-[17px] font-medium leading-6 tracking-[0.01em] text-ink transition-[border-color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:bg-ink/[0.1]";
 
 const HOVER_GAZE = { x: -1, y: 1 };
 
@@ -83,12 +83,12 @@ export function PanelHero({ bot, activeState, patch, editorOpen, onToggleEditor 
         className="group relative flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         {/* grok darkens the mascot itself to 30% on hover, its eyes stay open holes, a 14px pencil sits on top */}
-        <span className="flex transition-[filter] duration-[140ms] ease-[ease] group-hover:brightness-[0.3] group-focus-visible:brightness-[0.3] group-aria-expanded:brightness-[0.3] motion-reduce:transition-none">
+        <span className="flex transition-[filter] duration-[140ms] ease-[var(--ease-standard)] group-hover:brightness-[0.3] group-focus-visible:brightness-[0.3] group-aria-expanded:brightness-[0.3] motion-reduce:transition-none">
           <BotAvatar bot={bot} size={64} state={activeState} gaze={hovered ? HOVER_GAZE : undefined} face />
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#f5f5f5] opacity-0 transition-opacity duration-[140ms] ease-[ease] group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-within:opacity-100 group-aria-expanded:opacity-100 touch:opacity-100 motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#f5f5f5] opacity-0 transition-opacity duration-[140ms] ease-[var(--ease-standard)] group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-within:opacity-100 group-aria-expanded:opacity-100 touch:opacity-100 motion-reduce:transition-none"
         >
           <Icon name="pencil" size={14} />
         </span>

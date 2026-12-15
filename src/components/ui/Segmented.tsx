@@ -119,7 +119,7 @@ export function Segmented<V extends string>({ value, options, onChange, disabled
             onClick={() => !checked && onChange(option.value)}
             className={cn(
               "h-6 min-w-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 text-[13px] leading-6 text-ink-secondary",
-              "transition-[background-color,color,box-shadow,scale] duration-[120ms] ease-[ease] enabled:hover:text-ink",
+              "transition-[background-color,color,box-shadow,scale] duration-[var(--motion-fast)] ease-[var(--ease-standard)] enabled:hover:text-ink",
               "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus",
               "disabled:cursor-default enabled:active:scale-[0.96] motion-reduce:enabled:active:scale-100",
               checked && "text-ink",

@@ -114,8 +114,8 @@ export function ArtifactRow({ a, index = 0, now = Date.now(), arrive: arriving =
       data-artifact-row={a.id}
       data-artifact-state={held ? a.state : undefined}
       onClick={() => void openListedArtifact(a)}
-      className="group flex h-[52px] w-full min-w-0 cursor-pointer items-center gap-3 rounded-[8px] px-2 text-start transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      style={arrive ? { animation: `dusk-card-in var(--dusk-duration-slow) var(--dusk-ease-out) ${index * ROW_STAGGER_MS}ms both` } : undefined}
+      className="group flex h-[52px] w-full min-w-0 cursor-pointer items-center gap-3 rounded-[8px] px-2 text-start transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) hover:bg-ink/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      style={arrive ? { animation: `dusk-card-in var(--dusk-duration-slow) var(--dusk-ease-[var(--ease-standard)]) ${index * ROW_STAGGER_MS}ms both` } : undefined}
     >
       <ArtifactKindTile format={a.format} />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -168,7 +168,7 @@ function Filter<Id extends string>({ label, options, value, counts, onPick, name
           aria-pressed={entry.id === value}
           data-artifacts-filter={`${name}:${entry.id}`}
           onClick={() => onPick(entry.id)}
-          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] leading-[18px] text-ink-secondary transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.04] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-pressed:bg-ink/[0.07] aria-pressed:font-medium aria-pressed:text-ink"
+          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] leading-[18px] text-ink-secondary transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) hover:bg-ink/[0.04] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-pressed:bg-ink/[0.07] aria-pressed:font-medium aria-pressed:text-ink"
         >
           {entry.label()}
           {counts !== undefined && <span className={cn("min-w-[1ch] font-normal tabular-nums text-ink/[0.48]", !counts && "invisible")}>{counts?.[entry.id] ?? 0}</span>}

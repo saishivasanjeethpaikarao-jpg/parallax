@@ -911,7 +911,7 @@ function PlaceRow({ place, working, disabled, onChoose, onRename, onRemove }: {
   const rowClass = hasMenu ? ROW_WITH_MENU : ROW;
   const content = <>
     <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">
-      <span data-place-status={place.status} className={`size-2 rounded-full transition-colors duration-200 ${DOT[place.status]}`} />
+      <span data-place-status={place.status} className={`size-2 rounded-full transition-colors duration-[var(--motion-slow)] ${DOT[place.status]}`} />
     </span>
     <span className={`min-w-0 flex-1 truncate text-[16px] text-ink ${place.active ? "font-semibold" : "font-medium"}`}>{place.name}</span>
     {working ? <WorkingDots size={3} /> : <span className="shrink-0 text-[15px] text-ink-secondary">{t(STATUS_LABEL[place.status])}</span>}

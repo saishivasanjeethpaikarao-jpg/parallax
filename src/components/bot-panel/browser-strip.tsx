@@ -20,7 +20,7 @@ export interface StripTab extends BrowserTab {
 /** The frame around the browser: the tabs and the toolbar sit in it, the page is cut from the composer's surface. */
 export const FRAME_TONE = "bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_6%)]";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
-const ICON_BUTTON = cn("flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-ink-secondary transition-[background-color,color] duration-[120ms] ease-[ease]",
+const ICON_BUTTON = cn("flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-ink-secondary transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)]",
   "enabled:hover:bg-ink/6 enabled:hover:text-ink disabled:cursor-default disabled:opacity-40", FOCUS);
 const SLIDE = "cubic-bezier(0.2, 0, 0, 1)";
 
@@ -62,7 +62,7 @@ function useTabMotion(box: RefObject<HTMLDivElement | null>, order: string) {
     for (const item of items) {
       const id = item.dataset.localBrowserTabItem!;
       const was = before.get(id);
-      if (was === undefined) item.animate([{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" });
+      if (was === undefined) item.animate([{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-[var(--ease-standard)]" });
       else if (was !== now.get(id)) item.animate([{ transform: `translateX(${was - now.get(id)!}px)` }, { transform: "none" }], { duration: 220, easing: SLIDE });
     }
   }, [box, order]);
@@ -112,7 +112,7 @@ export function TabStrip({ bot, tabs, selected, wide, ready, onSelect, onClose, 
       style={{ gap: TAB_GAP }}>
       {index >= 0 && (
         <span aria-hidden="true" data-local-browser-highlight=""
-          className="pointer-events-none absolute left-1 top-1 h-8 rounded-[10px] bg-composer transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute left-1 top-1 h-8 rounded-[10px] bg-composer transition-transform duration-[var(--motion-slow)] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
           style={{ width, transform: `translateX(${index * (width + TAB_GAP)}px)` }} />
       )}
       {tabs.map((tab) => {
@@ -123,7 +123,7 @@ export function TabStrip({ bot, tabs, selected, wide, ready, onSelect, onClose, 
             <button type="button" role="tab" aria-selected={chosen} data-local-browser-tab={tab.tabId} title={tab.held ? `${name}, ${t("localBrowser.heldHere")}` : name}
               disabled={!ready} onClick={() => { if (!chosen) onSelect(tab); }}
               className={cn("flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-[10px] px-2 text-left text-[13px] leading-[18px] disabled:cursor-default",
-                "transition-[background-color,color] duration-[120ms] ease-[ease] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                "transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
                 chosen ? "text-ink" : "text-ink-secondary [@media(hover:hover)]:hover:bg-ink/[0.05] [@media(hover:hover)]:hover:text-ink")}>
               <span className="relative flex shrink-0">
                 <SiteMark title={tab.title} url={tab.url} />
@@ -138,7 +138,7 @@ export function TabStrip({ bot, tabs, selected, wide, ready, onSelect, onClose, 
             </button>
             <button type="button" data-local-browser-tab-close={tab.tabId} aria-label={t("browser.panel.closeTab", { title: name })} title={t("browser.panel.closeTab", { title: name })}
               disabled={!ready} onClick={() => onClose(tab)}
-              className={cn("absolute right-1 top-1/2 flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-ink-secondary opacity-0 transition-opacity duration-[120ms] ease-[ease]",
+              className={cn("absolute right-1 top-1/2 flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-ink-secondary opacity-0 transition-opacity duration-[var(--motion-fast)] ease-[var(--ease-standard)]",
                 "hover:bg-ink/8 hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-focus group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 touch:opacity-100 disabled:hidden")}>
               <X size={11} aria-hidden="true" />
             </button>
@@ -254,7 +254,7 @@ export function BrowserHeader({ bot, headline, wide, closing, failed, ready = tr
         </button>
         {asking && (
           <div role="dialog" aria-labelledby={title} data-local-browser-confirm=""
-            className="absolute right-0 top-full z-30 mt-1 w-[248px] origin-top-right rounded-[14px] bg-menu p-3 text-ink shadow-[var(--shadow-popover)] transition-[opacity,transform] duration-150 ease-out starting:scale-[0.97] starting:opacity-0 motion-reduce:starting:scale-100">
+            className="absolute right-0 top-full z-30 mt-1 w-[248px] origin-top-right rounded-[14px] bg-menu p-3 text-ink shadow-[var(--shadow-popover)] transition-[opacity,transform] duration-[var(--motion-base)] ease-[var(--ease-standard)] starting:scale-[0.97] starting:opacity-0 motion-reduce:starting:scale-100">
             <p id={title} className="m-0 text-[13px] leading-[18px]">
               <span className="font-medium">{t("localBrowser.closeAsk")}</span>{" "}
               <span className="text-ink-secondary">{t("localBrowser.closeBody", { name: bot.name })}</span>
@@ -276,7 +276,7 @@ export const StartPill = forwardRef<HTMLButtonElement, { onStart: () => void }>(
   return (
     <button ref={ref} type="button" data-local-browser-action="start" onClick={onStart}
       className={cn("flex h-10 w-fit cursor-pointer items-center gap-2.5 rounded-full ps-3.5 pe-4 text-start text-ink", FRAME_TONE,
-        "transition-[background-color,transform] duration-150 ease-[ease] hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_10%)] active:scale-[0.98] motion-reduce:active:scale-100",
+        "transition-[background-color,transform] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_10%)] active:scale-[0.98] motion-reduce:active:scale-100",
         "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}>
       <Globe size={20} aria-hidden="true" className="shrink-0 text-ink-secondary" />
       <span className="truncate text-[14px] font-medium leading-5">{t("localBrowser.start")}</span>

@@ -68,7 +68,7 @@ function Grow({ children }: { children: ReactNode }) {
   </motion.div>;
 }
 
-const PRIMARY = "ui-button ui-button-primary shrink-0 gap-1.5 text-[13px] transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none";
+const PRIMARY = "ui-button ui-button-primary shrink-0 gap-1.5 text-[13px] transition-transform duration-[var(--motion-base)] ease-[var(--ease-standard)] active:scale-[0.97] motion-reduce:transition-none";
 
 function nextRunLabel(at: number | null, now = Date.now()): string | null {
   if (!at) return null;
@@ -277,7 +277,7 @@ export function CloudSetup({ viewer, welcomeShown = false }: { viewer: WelcomeVi
       <span aria-hidden="true" className="shrink-0 text-[12px] tabular-nums text-ink-secondary"><RollingText text={progress} /></span>
       <button type="button" aria-label={t(collapsed ? "cloudSetup.expand" : "cloudSetup.collapse")} aria-expanded={!collapsed} aria-controls="cloud-setup-body" onClick={toggle}
         className={cn("ui-icon-button -mr-1.5 size-6 min-h-0 shrink-0 p-0", collapsed && "after:absolute after:inset-0 after:content-['']")}>
-        <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform duration-200 ease-out", collapsed && "rotate-180")} />
+        <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform duration-[var(--motion-slow)] ease-[var(--ease-standard)]", collapsed && "rotate-180")} />
       </button>
     </div>
     <div role="progressbar" aria-labelledby="cloud-setup-title" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done} aria-valuetext={progress} className="mt-3 flex gap-1">
