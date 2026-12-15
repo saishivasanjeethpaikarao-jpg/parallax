@@ -553,6 +553,7 @@ export const BotListItem = memo(function BotListItem(props: BotRowProps) {
     <>
       <span data-morph={`bot:${bot.id}`} className="relative flex shrink-0">
         {simpleRow ? <RowGazeAvatar
+          face
           bot={bot}
           state={markState}
           size={avatarSize}
@@ -560,6 +561,7 @@ export const BotListItem = memo(function BotListItem(props: BotRowProps) {
           motionKey={mascotMotion?.nonce ?? 0}
           animated={avatarAnimated}
         /> : <BotAvatar
+          face
           bot={bot}
           state={markState}
           size={avatarSize}

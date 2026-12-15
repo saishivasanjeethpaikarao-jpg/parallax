@@ -81,6 +81,7 @@ export const SidebarBotTile = memo(function SidebarBotTile({ primary = false, dr
     >
       <span data-morph={`bot:${bot.id}`} className="relative flex">
         <BotAvatar
+          face
           bot={bot}
           state={stateForBot({ ...bot, messages: visible })}
           size={62}

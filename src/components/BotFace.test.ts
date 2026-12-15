@@ -43,11 +43,18 @@ describe("bot faces", () => {
   it("gives a bot a face from its id, the same one every time, and lets a stored face win", () => {
     const first = faceSpecFor("bot-abc");
     expect(faceSpecFor("bot-abc")).toEqual(first);
-    expect(BOT_FACE_PRESETS.map((preset) => preset.spec)).toContainEqual(first);
+    // a preset gives the silhouette; the colour, eyes and mouth are the bot's own, so two bots on the same silhouette
+    // are not the same character. Every part is still one the builder offers.
+    expect(BOT_FACE_PRESETS.map((preset) => preset.spec.shape)).toContain(first.shape);
+    expect(Object.values(FACE_COLOURS)).toContain(first.colour);
+    expect(FACE_EYES).toContain(first.eyes);
+    expect(FACE_MOUTHS).toContain(first.mouth);
     const stored: BotFaceSpec = { shape: "robot", colour: FACE_COLOURS.slate, eyes: "square", mouth: "bar" };
     expect(faceSpecFor("bot-abc", stored)).toEqual(stored);
     const ids = Array.from({ length: 40 }, (_, index) => `bot-${index}`);
     expect(new Set(ids.map((id) => faceSpecFor(id).shape)).size).toBeGreaterThan(4);
+    // the point of the second hash: a list of bots is not a list of twins
+    expect(new Set(ids.map((id) => JSON.stringify(faceSpecFor(id)))).size).toBeGreaterThan(20);
   });
 
   it("finds a preset by id and says nothing for an id it does not have", () => {

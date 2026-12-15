@@ -36,6 +36,26 @@ export const FACE_COLOURS = {
 } as const;
 export type FaceColour = keyof typeof FACE_COLOURS;
 
+/** What the face is doing, in the only place a face can show it: the eyes. A mood swaps the eyes and leaves the mouth
+ * alone, so a person's chosen smile survives their bot getting on with work. */
+export type FaceMood = "idle" | "working" | "waiting" | "happy";
+
+/** The eyes each mood borrows from the four shapes a face already has. Idle is the face's own eyes. */
+export const MOOD_EYES: Record<FaceMood, FaceEyes | null> = { idle: null, working: "square", waiting: "wide", happy: "shut" };
+
+const WORKING_STATES = new Set(["listening", "thinking", "streaming", "searching", "reading", "working", "coding", "running", "computing", "controlling", "loading", "writing", "sending", "receiving", "uploading", "dictating", "progress", "orbit", "radar", "spawning", "waking", "bouncing", "dragging"]);
+const WAITING_STATES = new Set(["waiting", "blocked", "alerting", "notifying", "surprised", "scared", "curious", "suspicious", "confused"]);
+const HAPPY_STATES = new Set(["happy", "excited", "laughing", "proud", "celebrate", "approving", "playful", "shy", "finished", "humming", "showcase"]);
+
+/** The mood a bot state reads as. States with no mood of their own leave the face's own eyes alone. */
+export function moodForState(state: string | null | undefined): FaceMood {
+  if (!state) return "idle";
+  if (WORKING_STATES.has(state)) return "working";
+  if (WAITING_STATES.has(state)) return "waiting";
+  if (HAPPY_STATES.has(state)) return "happy";
+  return "idle";
+}
+
 export const FACE_INK = "#12232B";
 export const FACE_SURFACE_LIGHT = "#F4F1EA";
 export const FACE_SURFACE_DARK = "#12232B";
@@ -55,13 +75,27 @@ export const BOT_FACE_PRESETS: readonly BotFacePreset[] = [
 
 export const presetById = (id: string | null | undefined): BotFacePreset | undefined => BOT_FACE_PRESETS.find((preset) => preset.id === id);
 
-/** The face a bot shows when nobody chose one: a preset picked from its id, so the same bot keeps the same face on every
- * machine and every restart, and no bot ever falls back to the old cat. */
+/** A small stable hash, so the same text always gives the same number on every machine. */
+function hashOf(text: string, seed: number): number {
+  let hash = 0;
+  for (const char of text) hash = (hash * seed + char.codePointAt(0)!) % 1_000_003;
+  return hash;
+}
+
+const FACE_COLOUR_NAMES = Object.keys(FACE_COLOURS) as FaceColour[];
+
+/** The face a bot shows when nobody chose one. A preset sets the silhouette, which is what makes a bot recognisable at a
+ * glance; the colour, the eyes and the mouth each come from their own hash, so a list of bots is a list of characters and
+ * not three identical robots in a row. Every choice is one the builder offers, so nothing here is a face a person could
+ * not have made. The same bot keeps the same face on every machine and every restart, and no bot ever falls back to the
+ * old cat. */
 export function faceSpecFor(botId: string, stored?: BotFaceSpec | null): BotFaceSpec {
   if (stored) return stored;
-  let hash = 0;
-  for (const char of botId) hash = (hash * 31 + char.codePointAt(0)!) % 1_000_003;
-  return BOT_FACE_PRESETS[hash % BOT_FACE_PRESETS.length]!.spec;
+  const shape = BOT_FACE_PRESETS[hashOf(botId, 31) % BOT_FACE_PRESETS.length]!.spec.shape;
+  const colour = FACE_COLOURS[FACE_COLOUR_NAMES[hashOf(`${botId}:colour`, 41) % FACE_COLOUR_NAMES.length]!];
+  const eyes = FACE_EYES[hashOf(`${botId}:eyes`, 37) % FACE_EYES.length]!;
+  const mouth = FACE_MOUTHS[hashOf(`${botId}:mouth`, 43) % FACE_MOUTHS.length]!;
+  return { shape, colour, eyes, mouth };
 }
 
 /** The head, drawn on the 100-unit grid. Every shape keeps its own silhouette feature: leaves, an antenna, a hem, lobes. */
@@ -79,7 +113,7 @@ function head(shape: FaceShape, fill: string): JSX.Element {
 }
 
 /** Eyes and mouth, in ink. Kept to four eye shapes and four mouths so a made-up face is still one of a family. */
-function features(eyes: FaceEyes, mouth: FaceMouth, shape: FaceShape): JSX.Element {
+function features(eyes: FaceEyes, mouth: FaceMouth, shape: FaceShape, gaze?: { x?: number; y?: number }): JSX.Element {
   const low = shape === "sprout" ? 4 : shape === "robot" ? -2 : 0;
   const eyeY = 50 + low;
   const eyesDrawn = eyes === "dots" ? <g fill={FACE_INK}><circle cx="40" cy={eyeY} r="7.5" /><circle cx="60" cy={eyeY} r="7.5" /></g>
@@ -91,7 +125,11 @@ function features(eyes: FaceEyes, mouth: FaceMouth, shape: FaceShape): JSX.Eleme
     : mouth === "bar" ? <rect x="44" y={mouthY} width="12" height="4" rx="2" fill={FACE_INK} />
     : mouth === "tiny" ? <circle cx="50" cy={mouthY + 1} r="3" fill={FACE_INK} />
     : null;
-  return <g>{eyesDrawn}{mouthDrawn}</g>;
+  // a face looks where the pointer is: the pupils move, the eye keeps its shape
+  const dx = Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4;
+  const dy = Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.8;
+  const looking = dx !== 0 || dy !== 0;
+  return <g>{looking ? <g transform={`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`}>{eyesDrawn}</g> : eyesDrawn}{mouthDrawn}</g>;
 }
 
 export interface BotFaceProps {
@@ -99,21 +137,26 @@ export interface BotFaceProps {
   size: number;
   /** The surface the face sits on: the app's paper or its ink, so a light face stays visible on either. */
   surface?: "light" | "dark";
-  /** A rounded tile behind the face, as a bot's avatar in a list draws it. */
-  tile?: boolean;
+  /** A rounded tile behind the face, as a bot's avatar in a list draws it. `disc` keeps the circle a bot's avatar has
+   * everywhere in the app, so a face drops into a row without the row changing shape. */
+  tile?: boolean | "disc";
+  /** What the face is doing. The eyes carry it; the mouth stays the face's own. */
+  mood?: FaceMood;
+  /** Where the face is looking, -1 to 1 on each axis. */
+  gaze?: { x?: number; y?: number };
   className?: string;
 }
 
-export function BotFace({ spec, size, surface = "light", tile = true, className }: BotFaceProps) {
+export function BotFace({ spec, size, surface = "light", tile = true, mood = "idle", gaze, className }: BotFaceProps) {
   const paper = surface === "light";
   const background = paper ? FACE_SURFACE_LIGHT : FACE_SURFACE_DARK;
   // a face whose fill matches the surface would vanish, so it swaps to the other surface's colour
   const fill = spec.colour === background ? (paper ? FACE_SURFACE_DARK : FACE_SURFACE_LIGHT) : spec.colour;
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-bot-face={spec.shape} className={className}>
-      {tile ? <rect width="100" height="100" rx="26" fill={background} /> : null}
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-bot-face={spec.shape} style={{ width: size, height: size }} className={className}>
+      {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={background} /> : null}
       {head(spec.shape, fill)}
-      {features(spec.eyes, spec.mouth, spec.shape)}
+      {features(MOOD_EYES[mood] ?? spec.eyes, spec.mouth, spec.shape, gaze)}
     </svg>
   );
 }

@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { MASCOT_INK, type MausColor, type MausMotion, type MausState } from "@/lib/mascot";
 import { DuskMark, type DuskMarkHandle } from "./mascot-view";
-import { BotFace, faceSpecFor, type BotFaceSpec } from "./BotFace";
+import { BotFace, faceSpecFor, moodForState, type BotFaceSpec, type FaceMood } from "./BotFace";
 import { hoverGaze, type MarkReaction } from "./mascot-engine";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
 import { bodyShapeFor, type StoredBodyId } from "../../shared/bot-body";
@@ -205,12 +205,35 @@ export function resolveBotAvatarOutcome(params: {
   return "flatImage";
 }
 
-export function BotAvatar({ bot, size = 44, label, readable = false, face = false, ...mascotProps }: BotAvatarProps) {
+export function BotAvatar({
+  bot,
+  size = 44,
+  label,
+  readable = false,
+  face = false,
+  state = "idle",
+  motion = "none",
+  motionKey = 0,
+  gaze,
+  animated = true,
+  ...mascotProps
+}: BotAvatarProps) {
   const profile = botAvatarProfile(bot);
   const dressed = useHalloweenDressed();
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => setImageFailed(false), [profile.avatarUrl]);
+
+  // a face answers an app moment with a short expression, the way the mascot does, then goes back to what it was doing
+  const [momentMood, setMomentMood] = useState<FaceMood | null>(null);
+  useEffect(() => {
+    if (!face || motion === "none" || !animated) return;
+    const beat = MOTION_FACE[motion];
+    if (!beat?.state) return;
+    setMomentMood(moodForState(beat.state));
+    const timer = setTimeout(() => setMomentMood(null), MOTION_FACE_MS);
+    return () => clearTimeout(timer);
+  }, [face, motion, motionKey, animated]);
 
   const outcome = resolveBotAvatarOutcome({
     avatarCrop: profile.avatarCrop,
@@ -222,7 +245,14 @@ export function BotAvatar({ bot, size = 44, label, readable = false, face = fals
     const stored = (bot as { face?: BotFaceSpec }).face ?? null;
     return (
       <span role="img" aria-label={label ?? bot.name} className="inline-flex shrink-0">
-        <BotFace spec={faceSpecFor(bot.id, stored)} size={size} surface={readable ? "dark" : "light"} />
+        <BotFace
+          spec={faceSpecFor(bot.id, stored)}
+          size={size}
+          surface={readable ? "dark" : "light"}
+          tile="disc"
+          mood={momentMood ?? moodForState(state)}
+          gaze={gaze}
+        />
       </span>
     );
   }
@@ -232,6 +262,11 @@ export function BotAvatar({ bot, size = 44, label, readable = false, face = fals
       <MausAvatar
         bodyId={wornBody(bot.mascotBody, bot.color, dressed)}
         {...mascotProps}
+        state={state}
+        motion={motion}
+        motionKey={motionKey}
+        gaze={gaze}
+        animated={animated}
         color={bot.color}
         faceColor={bot.mascotFaceColor}
         gradient={readable ? roomAvatarGradient(bot.color) : undefined}
