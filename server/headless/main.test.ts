@@ -63,7 +63,9 @@ describe("the headless command line", () => {
     expect(refused.status).toBe(2);
     expect(JSON.parse(refused.stdout)).toMatchObject({ ok: false, exitCode: 2 });
     const usage = spawnSync(process.execPath, ["--experimental-strip-types", entry, "--help"], { encoding: "utf8" });
-    expect(usage.stdout).toContain("duskbot serve [--port 8799]");
+    // the port this fork's usage prints is the one the server listens on (DUSK_PORT's default, 18799); the old
+    // 8799 was the usage line's own number and matched nothing
+    expect(usage.stdout).toContain("duskbot serve [--port 18799]");
     expect(usage.stdout).toContain("Drive a running workspace");
   });
 
