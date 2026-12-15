@@ -437,6 +437,10 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## The brand mark is not a provider logo
+
+Shard 14: 789 tests, one failure in `src/components/provider-marks.test.ts`. That rule sweeps every `*Mark.tsx` for fills a light skin cannot show, and it caught `ParallaxMark.tsx`, whose face is filled with the page cream `#F2EEE4` on purpose: the mark is the owner's drawing, cut so it reads on the cream page and on ink alike. It is not a provider logo and does not follow `--color-ink`, so it is out of that loop and has its own check instead: the only pale fill in the mark is the page cream.
+
 ## Eight bot name colours were too pale to read on the cream thread
 
 Shard 13 of the sweep: 28 failures, and most of them were a real defect the brand pass left behind. On the light skin, `--identity-<colour>` sets the colour of a bot's name in a room. Eight of the thirteen did not clear 4.5:1 against the cream thread (`--color-app: #f2eee4`): coral 3.45, green 4.00, cyan 3.97, silver 3.97, orange 3.98, chrome 3.98, blue 3.99, red 4.11. A bot's name is small text, so that is unreadable for anyone who needs contrast, not a taste question.
