@@ -20,9 +20,10 @@ pnpm build                         # vite build + the packaged pieces
 
 ## Verified on this box
 
-- `server/accounts.test.ts`: 5 tests pass. The owner/member roles, the code stored only as a salted hash with the file
-  at 0600, one vault per account in its own folder, one account's key refusing another account's file, and every file
-  in an account's folder unreadable by group or others.
+- `server/accounts.test.ts`: 7 tests pass. The admin/user roles (first account on a machine is the admin), the password
+  stored only as a salted scrypt hash with the file at 0600, a short password and a name-less account refused, one vault
+  per account in its own folder, one account's key refusing another account's file, every file in an account's folder
+  unreadable by group or others, and no vault handed to an id that names no account.
 
 - `server/drivers/free-chain.test.ts`: 9 tests pass. The hop order, 429 then 200,
   401, a closed socket, first-hop success, starting from the remembered hop, a 400

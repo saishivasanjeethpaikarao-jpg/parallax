@@ -17,33 +17,41 @@ afterEach(() => { rmSync(dir, { recursive: true, force: true }); });
 const SECRET = "fake-OnlyForTests-1";
 const PLACE = loginPlace("example.test");
 
-describe("two accounts on one machine", () => {
-  it("gives the first account the owner role and everyone after it a member", () => {
+describe("accounts on a machine anyone can use", () => {
+  it("makes the first account the admin and everyone after it a user, with nobody special-cased", () => {
     const accounts = new Accounts({ dataDir: dir });
-    const sai = accounts.create({ name: "Sai", code: "123456" });
-    const father = accounts.create({ name: "Father", code: "654321" });
-    expect(sai.role).toBe("owner");
-    expect(father.role).toBe("member");
-    expect(accounts.owner()?.id).toBe(sai.id);
-    expect(accounts.list().map((account) => account.name)).toEqual(["Sai", "Father"]);
+    const first = accounts.create({ name: "Sai", password: "a-good-password" });
+    const second = accounts.create({ name: "Father", password: "another-password" });
+    const third = accounts.create({ name: "Anyone", password: "third-password" });
+    expect(first.role).toBe("admin");
+    expect(second.role).toBe("user");
+    expect(third.role).toBe("user");
+    expect(accounts.admin()?.id).toBe(first.id);
+    expect(accounts.list().map((account) => account.name)).toEqual(["Sai", "Father", "Anyone"]);
   });
 
-  it("never stores the code itself, and only the right code opens an account", () => {
+  it("never stores the password itself, and only the right password opens an account", () => {
     const accounts = new Accounts({ dataDir: dir });
-    const sai = accounts.create({ name: "Sai", code: "123456" });
+    const account = accounts.create({ name: "Sai", password: "a-good-password" });
     const raw = readFileSync(join(dir, "accounts", "accounts.json"), "utf8");
-    expect(raw).not.toContain("123456");
+    expect(raw).not.toContain("a-good-password");
     expect(statSync(join(dir, "accounts", "accounts.json")).mode & 0o777).toBe(0o600);
-    expect(accounts.verify(sai.id, "123456")).toBe(true);
-    expect(accounts.verify(sai.id, "123457")).toBe(false);
-    expect(accounts.verify(sai.id, "12345")).toBe(false);
-    expect(accounts.verify("someone-else", "123456")).toBe(false);
+    expect(accounts.verify(account.id, "a-good-password")).toBe(true);
+    expect(accounts.verify(account.id, "a-good-passwore")).toBe(false);
+    expect(accounts.verify(account.id, "short")).toBe(false);
+    expect(accounts.verify("someone-else", "a-good-password")).toBe(false);
+  });
+
+  it("asks for a password a person can actually type, and refuses a name-less account", () => {
+    const accounts = new Accounts({ dataDir: dir });
+    expect(() => accounts.create({ name: "Sai", password: "short" })).toThrow(/at least 8/u);
+    expect(() => accounts.create({ name: "   ", password: "a-good-password" })).toThrow(/needs a name/u);
   });
 
   it("keeps each account's saved logins in its own folder, under its own key", () => {
     const accounts = new Accounts({ dataDir: dir });
-    const sai = accounts.create({ name: "Sai", code: "123456" });
-    const father = accounts.create({ name: "Father", code: "654321" });
+    const sai = accounts.create({ name: "Sai", password: "a-good-password" });
+    const father = accounts.create({ name: "Father", password: "another-password" });
     expect(accounts.dataDir(sai.id)).not.toBe(accounts.dataDir(father.id));
 
     const saved = accounts.vault(sai.id).create({ ...PLACE, username: "sai", password: SECRET, source: "settings", bots: "all" });
@@ -54,8 +62,8 @@ describe("two accounts on one machine", () => {
 
   it("makes one account's key useless against another account's file", () => {
     const accounts = new Accounts({ dataDir: dir });
-    const sai = accounts.create({ name: "Sai", code: "123456" });
-    const father = accounts.create({ name: "Father", code: "654321" });
+    const sai = accounts.create({ name: "Sai", password: "a-good-password" });
+    const father = accounts.create({ name: "Father", password: "another-password" });
     accounts.vault(sai.id).create({ ...PLACE, username: "sai", password: SECRET, source: "settings", bots: "all" });
     // the father's own vault has its own login, so both key files exist and can be compared
     accounts.vault(father.id).create({ ...loginPlace("father.test"), username: "father", password: "fake-FatherOnly-2", source: "settings", bots: "all" });
@@ -74,14 +82,14 @@ describe("two accounts on one machine", () => {
 
   it("refuses to hand a vault to an id that names no account", () => {
     const accounts = new Accounts({ dataDir: dir });
-    accounts.create({ name: "Sai", code: "123456" });
+    accounts.create({ name: "Sai", password: "a-good-password" });
     expect(() => accounts.vault("not-an-account")).toThrow(/no account/u);
     expect(() => accounts.vault("")).toThrow();
   });
 
   it("does not leave one account's file readable by the others", () => {
     const accounts = new Accounts({ dataDir: dir });
-    const sai = accounts.create({ name: "Sai", code: "123456" });
+    const sai = accounts.create({ name: "Sai", password: "a-good-password" });
     accounts.vault(sai.id).create({ ...PLACE, username: "sai", password: SECRET, source: "settings", bots: "all" });
     const files = readdirSync(accounts.dataDir(sai.id));
     expect(files).toContain(LOGINS_FILE);

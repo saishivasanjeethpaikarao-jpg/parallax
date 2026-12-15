@@ -1,7 +1,8 @@
-// Accounts on this machine: one owner, one or more members, each with a folder of their own. Slice one keeps the
-// smallest thing that can be true: an account has an id, a name, a role and a way in, and its data lives under its own
-// directory, so isolation between two people is a property of the filesystem rather than a filter someone can forget.
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+// Accounts on this machine: anyone can create one, each with a folder of their own. It is an ordinary app: the first
+// account created is the admin, everyone after it is a normal user, and nobody is special-cased. What matters is that
+// isolation is a property of the filesystem rather than a filter someone can forget: an account's bots, notes and
+// saved logins live under its own directory, behind its own key.
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
@@ -15,16 +16,18 @@ const accountSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{6,64}$/u),
   name: z.string().min(1).max(80),
   role: z.enum(["owner", "member"]),
-  /** A six-digit code, salted and hashed. The code itself is never stored and never logged. */
-  code: z.object({ salt: z.string().regex(/^[0-9a-f]{32}$/u), hash: z.string().regex(/^[0-9a-f]{64}$/u) }),
+  /** The password they chose, salted and stretched with scrypt. The password itself is never stored and never logged. */
+  password: z.object({ salt: z.string().regex(/^[0-9a-f]{32}$/u), hash: z.string().regex(/^[0-9a-f]{64}$/u) }),
   createdAt: z.number(),
 });
 const fileSchema = z.object({ version: z.literal(1), accounts: z.array(accountSchema) });
 
-export type AccountRole = "owner" | "member";
+export type AccountRole = "admin" | "user";
 export interface Account { id: string; name: string; role: AccountRole; createdAt: number }
 
-const hash = (code: string, salt: string) => createHash("sha256").update(`${salt}:${code}`).digest("hex");
+/** scrypt, because this is a password a person chose rather than a code a machine generated: 16 MB of work per guess. */
+const stretch = (password: string, salt: string) => scryptSync(password, salt, 32, { N: 16_384, r: 8, p: 1 }).toString("hex");
+export const PASSWORD_MIN = 8;
 
 export class Accounts {
   private readonly root: string;
@@ -56,39 +59,40 @@ export class Accounts {
   }
 
   list(): Account[] {
-    return this.read().accounts.map(({ code: _code, ...rest }) => rest);
+    return this.read().accounts.map(({ password: _password, ...rest }) => rest);
   }
 
   find(id: string): Account | undefined {
     return this.list().find((account) => account.id === id);
   }
 
-  /** The person who set this machine up. There is exactly one, and only they can add anyone else. */
-  owner(): Account | undefined {
-    return this.list().find((account) => account.role === "owner");
+  /** The account that created this machine's first account: the admin, and the only one who can remove others. */
+  admin(): Account | undefined {
+    return this.list().find((account) => account.role === "admin");
   }
 
-  /** Creates an account with a six-digit code. The first account is the owner; later ones are members. */
-  create(input: { name: string; code: string }): Account {
+  /** Creates an account with a password they chose. The first account on a machine is the admin, the rest are users,
+   * and anyone can create one from inside the app. No email, no verification: this runs on their own machine. */
+  create(input: { name: string; password: string }): Account {
     const name = input.name.trim();
     if (!name) throw new Error("an account needs a name");
-    if (!/^\d{6}$/u.test(input.code)) throw new Error("the code is six digits");
+    if (input.password.length < PASSWORD_MIN) throw new Error(`the password is at least ${PASSWORD_MIN} characters`);
     const data = this.read();
-    const role: AccountRole = data.accounts.some((account) => account.role === "owner") ? "member" : "owner";
+    const role: AccountRole = data.accounts.some((account) => account.role === "admin") ? "user" : "admin";
     const salt = randomBytes(16).toString("hex");
     const id = `${name.toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "").slice(0, 40) || "person"}-${randomBytes(3).toString("hex")}`;
-    const account = { id, name, role, code: { salt, hash: hash(input.code, salt) }, createdAt: this.now() } as const;
+    const account = { id, name, role, password: { salt, hash: stretch(input.password, salt) }, createdAt: this.now() } as const;
     this.write({ version: 1, accounts: [...data.accounts, account] });
     mkdirSync(this.dataDir(id), { recursive: true, mode: 0o700 });
     return { id, name, role, createdAt: account.createdAt };
   }
 
-  /** Whether a typed code is this account's. Constant time, so a wrong code learns nothing from the timing. */
-  verify(id: string, code: string): boolean {
+  /** Whether a typed password is this account's. Constant time, so a wrong guess learns nothing from the timing. */
+  verify(id: string, password: string): boolean {
     const account = this.read().accounts.find((entry) => entry.id === id);
-    if (!account || !/^\d{6}$/u.test(code)) return false;
-    const given = Buffer.from(hash(code, account.code.salt), "hex");
-    const held = Buffer.from(account.code.hash, "hex");
+    if (!account || password.length < PASSWORD_MIN) return false;
+    const given = Buffer.from(stretch(password, account.password.salt), "hex");
+    const held = Buffer.from(account.password.hash, "hex");
     return given.length === held.length && timingSafeEqual(given, held);
   }
 
