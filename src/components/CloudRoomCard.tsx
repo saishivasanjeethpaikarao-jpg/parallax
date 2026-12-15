@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Loader2 } from "../icons";
 
 import type { CloudPlanBridge, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
+import { OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { usageBridge, useUpgrade, NoteLine, type UpgradeUi } from "./CloudUsageMeter";
 import { useCloudPlanSnapshot } from "./CloudTrialNotice";
 import { cloudPlanLabel } from "@/lib/cloud-plan";
@@ -17,6 +18,9 @@ const RESTART_NOTE: Record<Exclude<Restart, "asking">, string> = {
 
 /** The card as it looks: the cause, the plan that fixes it with its price (or a tip on the top plan), Upgrade and Not now;
  * after an upgrade, Restart now. */
+/** This build has nothing to sell, so a short room gets its cause and a way to close it, never a price or an Upgrade. */
+const SELLING = !OWN_CLOUD_ONLY;
+
 export function CloudRoomCardView({ view, upgrade, browser, upgraded, restart, onNotNow, onRestart, children }: {
   view: RoomCardView | null; upgrade: UpgradeUi; browser: boolean; upgraded: string | null; restart: Restart | null;
   onNotNow: () => void; onRestart: () => void; children?: ReactNode;
@@ -38,11 +42,11 @@ export function CloudRoomCardView({ view, upgrade, browser, upgraded, restart, o
   }
   if (!view) return <>{children}</>;
   return (
-    <section aria-labelledby="cloud-room-card-title" data-cloud-room-card={view.offer ? "upgrade" : "tip"} data-room-cause={view.kind}
+    <section aria-labelledby="cloud-room-card-title" data-cloud-room-card={view.offer && SELLING ? "upgrade" : "tip"} data-room-cause={view.kind}
       className="mb-2 rounded-xl bg-composer p-3 text-ink ring-[0.5px] ring-transparent">
       <h2 id="cloud-room-card-title" className="text-[13px] font-semibold leading-5">{view.title}</h2>
       <p className="mt-1 text-[12px] leading-relaxed text-ink">{view.cause}</p>
-      {view.offer ? <>
+      {view.offer && SELLING ? <>
         <p className="mt-1.5 text-[12px] leading-relaxed text-ink-secondary">{view.offer.text} {view.offer.price}</p>
         <div className="mt-2.5 flex items-center gap-2">
           <button type="button" className="ui-button ui-button-primary min-w-0 flex-1 justify-center gap-1.5" disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade(view.offer!.tier)}>

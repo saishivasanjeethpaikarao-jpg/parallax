@@ -59,71 +59,57 @@ describe("the bot limit popup", () => {
     expect(dialog()).toBeNull();
   });
 
-  it("says they've reached Starter's bots and offers the in-app upgrade, with its price", async () => {
+  it("says this computer is at its bot limit, in plain words, and offers nothing to buy", async () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
     expect(dialog()!.getAttribute("aria-modal")).toBe("true");
-    expect(dialog()!.querySelector("h2")?.textContent).toBe("You've reached starter's 12 bots");
-    expect(dialog()!.querySelector("p")?.textContent).toBe("To create more, upgrade this cloud. Every bot you have stays as it is.");
-    expect(buttons()).toEqual(["Upgrade to Pro · $49/month", "Not now", "Close"]);
-    expect(document.activeElement?.textContent).toBe("Upgrade to Pro · $49/month");
+    expect(dialog()!.querySelector("h2")?.textContent).toBe("This computer is at its 12-bot limit");
+    expect(dialog()!.querySelector("p")?.textContent).toBe("Every bot you have keeps working. This build has nothing to buy, so the limit stays as it is.");
+    expect(buttons()).toEqual(["Got it", "Close"]);
+    expect(document.activeElement?.textContent).toBe("Got it");
+    for (const word of ["Upgrade", "$49", "starter", "plan"]) expect(dialog()!.textContent).not.toContain(word);
   });
 
-  it("goes through the usual preview and confirmation, and only the confirmation changes the plan", async () => {
+  it("closes on Got it, and the next press opens it again", async () => {
     const plan = bridge({ status: "paid", tier: "starter", usage: STARTER });
     await open(plan);
-    await press("Upgrade to Pro · $49/month");
-    expect(plan.upgradePreview).toHaveBeenCalledExactlyOnceWith("pro", "app_usage");
-    expect(plan.upgrade).not.toHaveBeenCalled();
-    expect(dialog(), "the card steps aside for the confirmation").toBeNull();
-    const confirm = document.querySelector('[role="alertdialog"]')!;
-    expect(confirm.parentElement!.className).toContain("z-[80]");
-    await press("Upgrade to Pro", confirm);
-    expect(plan.upgrade).toHaveBeenCalledExactlyOnceWith("pro", "app_usage");
-    expect(dialog()!.querySelector("h2")?.textContent).toBe("You're on Pro now. Your new allowances are ready.");
-    expect(buttons()).toEqual(["Got it", "Close"]);
     await press("Got it");
     expect(botLimitShown()).toBe(false);
+    expect(plan.upgradePreview, "nothing is bought here").not.toHaveBeenCalled();
+    await act(async () => { showBotLimit(); });
+    expect(dialog()).not.toBeNull();
   });
 
-  it("names what went wrong and stays open when the upgrade is refused", async () => {
+  it("never previews or buys an upgrade, whatever the plan says", async () => {
     const plan = bridge({ status: "paid", tier: "starter", usage: STARTER });
-    plan.upgradePreview.mockResolvedValue({ outcome: "refused", code: "rate_limited" } as never);
     await open(plan);
-    await press("Upgrade to Pro · $49/month");
-    expect(dialog()!.querySelector('[role="alert"]')).not.toBeNull();
-    expect(botLimitShown()).toBe(true);
-  });
-
-  it("says the upgrade is going through in the minute before this Cloud hears of it", async () => {
-    await open(bridge({ status: "paid", tier: "pro", usage: { ...STARTER, tier: "pro", upgrades: [{ tier: "max", amount: 9900 }] } }));
-    expect(dialog()!.querySelector("h2")?.textContent).toBe("Your upgrade is going through. This can take a minute.");
-    expect(buttons()).toEqual(["Got it", "Close"]);
+    expect(dialog()!.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(plan.upgradePreview).not.toHaveBeenCalled();
+    expect(plan.upgrade).not.toHaveBeenCalled();
   });
 
   it("a template too big for the room left says so, and doesn't claim the limit is reached", async () => {
     fixture.state = { config: { cloudHome: true, botLimit: 12 }, bots: made(11) };
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
-    expect(dialog()!.querySelector("h2")?.textContent).toBe("That's more bots than starter has room for");
+    expect(dialog()!.querySelector("h2")?.textContent).toBe("That is more bots than this computer has room for");
   });
 
-  it("in a browser tab, with no bridge, opens the Plan page", async () => {
+  it("in a browser tab, with no bridge, says the same thing and offers nothing", async () => {
     await open();
-    expect(dialog()!.querySelector("p")?.textContent).toBe("To create more, upgrade this cloud on its plan page. Every bot you have stays as it is.");
-    expect(buttons()).toEqual(["Open the plan page", "Not now", "Close"]);
-    await press("Open the plan page");
-    expect(openExternalLink).toHaveBeenCalledExactlyOnceWith("https://dusk.bot/dashboard/cloud");
+    expect(dialog()!.querySelector("p")?.textContent).toBe("Every bot you have keeps working. This build has nothing to buy, so the limit stays as it is.");
+    expect(buttons()).toEqual(["Got it", "Close"]);
+    expect(openExternalLink).not.toHaveBeenCalled();
   });
 
-  it("on a person's other Cloud, which only reads its plan, opens its Plan page and closes", async () => {
+  it("on a person's other Cloud, which only reads its plan, says the same and closes on Got it", async () => {
     const plan = bridge({ status: "paid", tier: "starter" });
     await open(plan);
-    expect(buttons()).toEqual(["Open the plan page", "Not now", "Close"]);
-    await press("Open the plan page");
-    expect(plan.manage).toHaveBeenCalledOnce();
+    expect(buttons()).toEqual(["Got it", "Close"]);
+    await press("Got it");
+    expect(plan.manage).not.toHaveBeenCalled();
     expect(botLimitShown()).toBe(false);
   });
 
-  it.each([["Not now"], ["Close"]])("%s closes it, and the next press opens it again", async (label) => {
+  it.each([["Got it"], ["Close"]])("%s closes it, and the next press opens it again", async (label) => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
     await press(label);
     expect(dialog()).toBeNull();
@@ -134,7 +120,7 @@ describe("the bot limit popup", () => {
   it("Escape closes it, and Tab stays inside", async () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
     await key("Tab");
-    expect(document.activeElement?.textContent).toBe("Not now");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
     await key("Tab", { shiftKey: true });
     await key("Tab", { shiftKey: true });
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
@@ -142,11 +128,10 @@ describe("the bot limit popup", () => {
     expect(botLimitShown()).toBe(false);
   });
 
-  it("leaves Escape to the confirmation while it is open", async () => {
+  it("has no confirmation to step aside for, because nothing is bought", async () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
-    await press("Upgrade to Pro · $49/month");
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
     await key("Escape");
-    expect(botLimitShown()).toBe(true);
-    expect(dialog(), "back to the card").not.toBeNull();
+    expect(botLimitShown()).toBe(false);
   });
 });

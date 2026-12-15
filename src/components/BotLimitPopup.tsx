@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "../icons";
 import { CLOUD_PLAN_URL } from "@/lib/app-links";
 import { botRoom, closeBotLimit, useBotLimitOpen } from "@/lib/bot-limit";
-import { cloudPlanLabel } from "@/lib/cloud-plan";
+import { cloudPlanLabel, OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
@@ -64,9 +64,11 @@ function BotLimitDialog({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
-  const title = upgraded ? t("usageMeter.done", { plan: cloudPlanLabel(upgraded) })
-    : goingThrough ? t("usageMeter.pending")
-      : noRoom ? t("botLimit.title", { count: limit }) : t("botLimit.titleTooMany");
+  const title = OWN_CLOUD_ONLY
+    ? (noRoom ? t("botLimit.titleOwn", { count: limit }) : t("botLimit.titleTooManyOwn"))
+    : upgraded ? t("usageMeter.done", { plan: cloudPlanLabel(upgraded) })
+      : goingThrough ? t("usageMeter.pending")
+        : noRoom ? t("botLimit.title", { count: limit }) : t("botLimit.titleTooMany");
   // A person's other Cloud reads its plan but upgrades on its Plan page; a browser tab or a paired device has no bridge at all.
   const inApp = Boolean(bridge && (usage || plan === null));
 
@@ -78,8 +80,8 @@ function BotLimitDialog({ onClose }: { onClose: () => void }) {
           className={cn("settings-dialog items-center px-6 pb-4 pt-8 text-center", SIMPLE_BUTTONS)} style={compactSheetStyle(380)}>
           <div aria-hidden="true"><MausAvatar color="chrome" size={52} state="idle" animated={false} /></div>
           <h2 id={TITLE} className="mt-5 text-[15px] font-medium leading-[22px] tracking-[-0.006em] [text-wrap:balance]">{title}</h2>
-          {!settled && <p id={BODY} className="mt-1.5 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary [text-wrap:pretty]">{t(inApp ? "botLimit.body" : "botLimit.bodyElsewhere")}</p>}
-          {settled ? (
+          {!settled && <p id={BODY} className="mt-1.5 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary [text-wrap:pretty]">{t(OWN_CLOUD_ONLY ? "botLimit.bodyOwn" : inApp ? "botLimit.body" : "botLimit.bodyElsewhere")}</p>}
+          {settled || OWN_CLOUD_ONLY ? (
             <button type="button" onClick={onClose} className={cn(PRIMARY_BUTTON, "mt-5 w-full justify-center")}>{t("roomCard.gotIt")}</button>
           ) : usage ? (
             <div className="mt-5 w-full">
@@ -94,7 +96,7 @@ function BotLimitDialog({ onClose }: { onClose: () => void }) {
           ) : null}
           {planFailed && <p role="alert" className="mt-2 text-[12px] text-danger">{t("notice.openFailed")}</p>}
           {upgrade.note && !upgraded && <div className="mt-2"><NoteLine note={upgrade.note} /></div>}
-          {!settled && <div className="mt-1"><NotNowButton onClick={onClose} /></div>}
+          {!settled && !OWN_CLOUD_ONLY && <div className="mt-1"><NotNowButton onClick={onClose} /></div>}
           <button type="button" onClick={onClose} aria-label={t("common.close")} className="settings-close"><X size={14} /></button>
         </div>
       </div>

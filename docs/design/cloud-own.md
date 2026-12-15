@@ -72,6 +72,9 @@ shows the machine as unreachable rather than hanging on a spinner.
   tests that asserted the offers now assert their absence, each keeping its own scenario.
 - The slept-pause notice has a home of its own: the same information, one plain "Got it", no cloud call to action
   and no upsell count. It is due on its own rather than only when the cloud card was.
-- The usage meter is next (`CloudUsageCard`, `PlanUsage`, `UsagePane`, `BotLimitPopup`, the room and disk cards),
-  then the account copy: "not connected yet" with the connect action where their sign-in is today. The meter is
-  the bigger half because those components also carry the local bot limits.
+- The usage meter is done in the shape the owner asked for: meters and their plain lines stay, because they describe
+  real limits; upgrade buttons, plan rows, prices and the confirm dialog are gone, and the corner card that existed
+  to nudge an upgrade no longer renders. The bot limit popup keeps its message and loses its upgrade: "This computer
+  is at its {count}-bot limit", with one "Got it".
+- The account copy is next: "not connected yet" with the connect action where their sign-in is today, and the plan
+  vocabulary still in the card and pane titles goes with it.

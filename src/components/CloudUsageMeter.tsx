@@ -8,7 +8,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { Card, SIMPLE_CARD } from "./SettingsPrimitives";
 import { Card as RowsCard, NavRow, NoteRow, rowCls } from "./ListRows";
 import { localDesktopPage } from "./onboarding/WelcomeGate";
-import { cloudPlanLabel } from "@/lib/cloud-plan";
+import { cloudPlanLabel, OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import {
@@ -111,7 +111,7 @@ export function useUpgrade(bridge: CloudPlanBridge | undefined, usage: CloudUsag
     void work().catch(() => setNote(failed())).finally(() => { running.current = false; setBusy(null); });
   };
   const start = (tier?: string) => run("preview", async () => {
-    if (!usage) return;
+    if (!SELLING || !usage) return;
     const next = await previewUpgrade(bridge!, usage, source, tier ?? nextPlan(usage)?.tier);
     if ("preview" in next) setPreview(next.preview);
     else { setNote(next.note); if (next.upgraded) onUpgraded?.(next.upgraded); cloudPlanChanged(); }
@@ -124,7 +124,7 @@ export function useUpgrade(bridge: CloudPlanBridge | undefined, usage: CloudUsag
       if (note.tone === "good") onUpgraded?.(preview.plan);
     } finally { setPreview(null); cloudPlanChanged(); }
   });
-  const dialog = (
+  const dialog = !SELLING ? null : (
     <ConfirmDialog
       open={preview !== null}
       tone="neutral"
@@ -140,6 +140,10 @@ export function useUpgrade(bridge: CloudPlanBridge | undefined, usage: CloudUsag
   );
   return { busy, note, start, dialog, confirming: preview !== null };
 }
+
+/** This build has nothing to sell. A meter and its plain line stay, because they describe a real limit; an upgrade, a
+ * top-up, a plan row or a confirm dialog for a purchase go, because there is no purchase here. */
+const SELLING = !OWN_CLOUD_ONLY;
 
 export function NoteLine({ note }: { note: UpgradeNote | null }) {
   if (!note) return null;
@@ -161,7 +165,7 @@ export function CloudUsageCardView({ usage, meters, band, upgrade, onHide, onSee
       </div>
       {meters.map((meter) => <MeterRow key={meter.kind} meter={meter} compact />)}
       <p className="mt-2 text-[12px] text-ink-secondary">{resetLine(usage)}</p>
-      {path !== "top" && (
+      {SELLING && path !== "top" && (
         <button type="button" className="ui-button ui-button-primary mt-2.5 w-full justify-center gap-1.5" disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade()}>
           {upgrade.busy === "preview" && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
           {target ? t("usageMeter.upgradeToShort", { plan: cloudPlanLabel(target.tier) }) : t("usageMeter.upgrade")}
@@ -181,7 +185,7 @@ export function CloudUsageCard() {
   const [dismissed, setDismissed] = useState(readUsageCardDismissed);
   const upgrade = useUpgrade(bridge, usage, "app_usage");
   const view = usageCardView({ usage, teamHome, dismissed });
-  if (!view || !usage) return null;
+  if (!SELLING || !view || !usage) return null;
   const hide = () => { rememberUsageCardDismissed(view.dismissKey); setDismissed(view.dismissKey); };
   return (
     <CloudUsageCardView usage={usage} meters={view.meters} band={view.band} upgrade={{ busy: upgrade.busy, note: upgrade.note, onUpgrade: upgrade.start }}
@@ -202,7 +206,7 @@ function TopPlanNote({ usage }: { usage: CloudUsage }) {
 }
 
 function OtherPlans({ usage, upgrade }: { usage: CloudUsage; upgrade: UpgradeUi }) {
-  if (upgradePath(usage) !== "app") return null;
+  if (!SELLING || upgradePath(usage) !== "app") return null;
   return <>{[...usage.upgrades].sort((a, b) => a.amount - b.amount).slice(1).map((other) => (
     <button key={other.tier} type="button" disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade(other.tier)}
       className="cursor-pointer text-[13px] text-ink-secondary underline underline-offset-2 hover:text-ink disabled:opacity-50">{upgradeLabel(other)}</button>
@@ -211,7 +215,7 @@ function OtherPlans({ usage, upgrade }: { usage: CloudUsage; upgrade: UpgradeUi 
 
 /** The bigger plans as rows of the usage card, each one press from its confirm. */
 function OtherPlanRows({ usage, upgrade }: { usage: CloudUsage; upgrade: UpgradeUi }) {
-  if (upgradePath(usage) !== "app") return null;
+  if (!SELLING || upgradePath(usage) !== "app") return null;
   return <>{[...usage.upgrades].sort((a, b) => a.amount - b.amount).slice(1).map((other) => (
     <NavRow key={other.tier} title={upgradeLabel(other)} disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade(other.tier)} />
   ))}</>;
@@ -243,7 +247,7 @@ export function useCloudUsageSettings(): { usage: CloudUsage | null; upgrade: Up
 
 export function UpgradeButton({ usage, upgrade, className }: { usage: CloudUsage; upgrade: UpgradeUi; className?: string }) {
   const path = upgradePath(usage), target = nextPlan(usage);
-  if (path === "top") return null;
+  if (!SELLING || path === "top") return null;
   return (
     <button type="button" className={cn("ui-button ui-button-primary gap-1.5", className)} disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade()}>
       {upgrade.busy === "preview" && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}

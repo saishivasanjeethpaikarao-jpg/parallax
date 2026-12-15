@@ -360,3 +360,18 @@ Two things worth knowing:
 - The cloud usage meter is untouched: `CloudUsageCard`, `PlanUsage`, `UsagePane`, `BotLimitPopup` and the room and disk cards still render their meters and upgrade buttons. That is the next step of `docs/design/cloud-own.md`, and it is a bigger surface than the offers because the same components carry the local bot limits.
 
 Tests: 125 in AppNotices, CloudUpsell, CloudAccountSettings, ProIntroduction and cloud-plan; 6 in cloud-upsell; 82 in CloudAddDialog, CallView.live-mode and cloud-plan's own; typecheck and lint clean; the file-size ratchet passes. No test was deleted or skipped: each one that asserted an offer now asserts the offer is gone, keeping its own scenario. Nothing here was seen on a screen: there is no display in this environment, so this is test evidence, not a rendered screen. The design note's rendered screens in `docs/design/cloud-own.html` are the reference for what the connect state should look like when the copy step lands.
+
+## The usage meter: limits stay, selling goes
+
+The meters describe real limits, so they stay and read the same. What sold capacity is gone, behind the same `OWN_CLOUD_ONLY` line:
+
+- `CloudUsageCardView`: the meter rows, the "you're close to your plan's limit" line, the reset date, the hide control and See all usage all stay. The Upgrade button and the confirm dialog are gone.
+- `CloudUsageCard` (the corner card that appeared to nudge an upgrade) does not render at all.
+- `CloudUsageSettingsView`: every allowance with its meter and the plan line stays; the bigger-plan rows and buttons are gone.
+- `useUpgrade` never previews, never opens a confirmation and never changes a plan, whatever is clicked; `UpgradeButton`, `OtherPlans` and `OtherPlanRows` render nothing.
+- `CloudRoomCard`: a short room still says what ran short and what would fix it, with no price and one "Got it" that tells the Admin the same as before.
+- `BotLimitPopup`: the limit is real, so it says it plainly — "This computer is at its {count}-bot limit", "Every bot you have keeps working. This build has nothing to buy, so the limit stays as it is." — with one "Got it". No upgrade, no plan page, no price, and no confirmation dialog to step aside for.
+
+Tests: 122 across CloudUsageMeter, PlanUsage, BotLimitPopup, CloudDiskCard, CloudRoomCard, RoomPanel, UsageDisplayRow and SidebarProfileMenu. Every test that asserted an upgrade, a price or a confirm now asserts the meter stays and the offer is gone; none deleted or skipped. Three new English strings (`botLimit.titleOwn`, `botLimit.titleTooManyOwn`, `botLimit.bodyOwn`), the locale check passes, and the two changed `notices.asleep` strings are on the stale list.
+
+Still their plan vocabulary in this area: the card and pane titles still say "plan", and the meter kinds are named for their allowances. That is the account-copy step, next.
