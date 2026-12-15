@@ -18,6 +18,10 @@ Status: design only. This is a second desktop window for quick asks, not a repla
 - A configured local wake phrase comes from one setting; the provisional default is "Hey Parallax". Show "Say …" only when standby is enabled and the selected phrase is loaded and usable. Keep touch/keyboard and typing available without standby.
 - A success tick requires a confirmed result from the action executor. Both the bar and the Computer pane display the same receipt ID and summary; neither generates its own story from a model's text. Distinguish working, denied, stopped, failed and confirmed success. The action record and stop path have not been built.
 
+## Built so far
+
+`electron/quick-panel-layout.mjs` (exact native bounds per mode), `electron/quick-panel-window.mjs` (a mouse-sized non-focusable dock plus one lazily created focusable panel, narrow IPC intents, display changes, shutdown), `electron/quick-panel-preload.cjs` and `electron/quick-panel-html.mjs` (the dock and panel markup in the app's palette, eyes taken from the app's own face geometry). Eighteen focused Node tests cover them. The app does not create these windows yet, so none of this has run on a desktop.
+
 ## Proof before calling it ready
 
 Open above a test window, close, and reopen on Windows and Linux. Verify focus and Escape, native panel scaling on a small and a high-DPI monitor, answer continuity through hide/reopen, draft retention, typing while the pointer is outside the panel, light and dark contrast, keyboard focus order, reduced motion and reduced transparency. Prove that a harmless action's confirmed receipt agrees in both surfaces, and that Stop interrupts an action on an isolated test machine. Measure cold summon time and idle resource use on an entry-level laptop. A browser fixture can verify the design but cannot prove native launcher, focus or overlay behavior.
