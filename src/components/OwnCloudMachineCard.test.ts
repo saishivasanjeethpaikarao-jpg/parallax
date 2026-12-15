@@ -42,7 +42,7 @@ describe("the card for a connected machine", () => {
     expect(host.querySelector("[data-own-cloud-name]")?.textContent).toBe("Sai laptop");
     expect(host.querySelector("[data-own-cloud-address]")?.textContent).toBe("http://192.168.1.20:18799");
     expect(host.textContent).toContain("Echo, Nova");
-    expect(host.textContent).toContain("cloudOwn.machineLastSeen 1 min ago");
+    expect(host.textContent).toContain("cloudOwn.machineLastSeen remote.time.minutes 1");
     expect(host.textContent).toContain("cloudOwn.disconnectHint");
   });
 
@@ -51,7 +51,7 @@ describe("the card for a connected machine", () => {
     expect(many.textContent).toContain("Bot 0, Bot 1, Bot 2 +2");
     hosts.splice(0).forEach(({ host, root }) => { flushSync(() => root.unmount()); host.remove(); });
     const none = draw(machine({ bots: [] }));
-    expect(none.textContent).toContain("No bot is running there right now.");
+    expect(none.textContent).toContain("cloudOwn.machineNoBots");
   });
 
   it("says plainly when the connection will not outlive this run", () => {
@@ -74,7 +74,7 @@ describe("the card for a connected machine", () => {
     const host = draw(machine(), { check });
     await press(host, "[data-own-cloud-check]");
     await settle(() => host.textContent?.includes("just now") === true);
-    expect(host.textContent).toContain("cloudOwn.machineLastSeen just now");
+    expect(host.textContent).toContain("cloudOwn.machineLastSeen remote.time.justNow");
   });
 
   it("disconnects on its own button and nothing else", async () => {

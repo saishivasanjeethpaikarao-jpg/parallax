@@ -293,7 +293,7 @@ a.link-pill:focus-visible {
   --color-focus: #6f7378;
   --color-accent-text: #0b5a5f;
   --color-bubble-user: #0e6e74;
-  --color-success: #2f7d4f;
+  --color-success: #2c754a;
   --color-danger: #b03a1c;
   --color-warning: #b04a1e;
   /* the dim under every modal: half in a light skin, deeper in a dark one */
@@ -429,7 +429,7 @@ a.link-pill:focus-visible {
   --color-bubble-user: #0e6e74;    /* your own messages, in the accent */
   --color-bubble-user-ink: #f2eee4;
 
-  --color-success: #2f7d4f;
+  --color-success: #2c754a;
   --color-danger: #b03a1c;         /* danger as text clears 5.2:1; the clay below is the fill */
   --color-danger-ink: #f2eee4;
   --color-success-ink: #f2eee4;

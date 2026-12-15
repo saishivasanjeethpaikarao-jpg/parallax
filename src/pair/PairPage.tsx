@@ -27,7 +27,7 @@ export function pairsAutomatically(initialCode: string | null, desktop = typeof 
 
 export function pairIntro({ mode, sent, email, cloudHome }: { mode: "email" | "code" | null; sent: boolean; email: string; cloudHome: boolean }): string {
   if (mode === "email") return sent ? `We emailed an 8-digit code to ${email}. It works once and expires in ten minutes.` : "Enter your email and we will send you a one-time code.";
-  if (cloudHome) return `To open the cloud, choose Open the cloud in the ${productName()} app on your computer (Settings → dusk cloud), or use in your browser on your plan page. Have a pairing code? Enter it below.`;
+  if (cloudHome) return `To open the cloud, choose Open the cloud in the ${productName()} app on your computer (Settings → Your cloud), or use in your browser on your plan page. Have a pairing code? Enter it below.`;
   return "Enter the pairing code shown on the server. Codes work once and expire after five minutes.";
 }
 
@@ -148,7 +148,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
         </p>
         {inIphoneTab() && !connected ? <p data-pair-home-screen="" className="mt-3 text-[13px] leading-relaxed text-ink-secondary">{IPHONE_HOME_SCREEN_HINT}</p> : null}
         {reasonWorthShowing(reason) && !connected ? <p className="mt-3 text-[13px] text-ink-secondary">{reasonWorthShowing(reason)}</p> : null}
-        {error && cloudHome && initialCode ? <p className="mt-3 text-[13px] text-ink-secondary">This link has expired or was already used. In the {productName()} app on your computer, open Settings → dusk cloud and choose Open the cloud.</p> : null}
+        {error && cloudHome && initialCode ? <p className="mt-3 text-[13px] text-ink-secondary">This link has expired or was already used. In the {productName()} app on your computer, open Settings → Your cloud and choose Open the cloud.</p> : null}
         </>}
         {opening ? null : connected ? (
           <p className="mt-4 text-[14px]">

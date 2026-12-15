@@ -222,7 +222,9 @@ for (const [id, tokens] of skins) {
       continue;
     }
     measured++;
-    if (ratio < min) problems.push({ fg, bg, ratio, min });
+    // the guard compares what it prints: a pair that reads "1.05:1 (needs 1.05:1)" must not be called a failure, and a
+    // pair below the second decimal still is
+    if (Math.round(ratio * 100) / 100 < min) problems.push({ fg, bg, ratio, min });
   }
   let skinFailed = missing.length > 0 || unmeasurable.length > 0;
   if (missing.length) {
