@@ -445,6 +445,15 @@ Still not proved: none of this has been seen on a screen. There is no display he
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## What the packaged builds prove, as of tonight
+
+The repo went public at 9:30 PM IST, so Actions are free and the packaging workflow can build on tags (`ci-*`). Four tagged runs tonight:
+
+- The Android job has passed every run: the APK assembles, is signed with a key made inside the run, the asset-notice gate passes, the artifact uploads, the test build publishes, and the APK is **installed and launched on an Android emulator**. That is the first machine evidence any of this work has had, and it is the first time the phone's `ParallaxCloudService` and `ParallaxCloudPlugin` were compiled at all.
+- The Windows and Linux jobs have not passed yet. Every failure so far was the desktop typecheck, in layers, because `tsc` stops at the first project it fails: five test files (fixed in eede69999), two `createElement` typings (9b741ad76), then the server project's own errors from an earlier commit of mine, `feedBase`/`manifestUrl` missing from `electron/app-update.d.mts` and no declaration for `electron/parallax-links.mjs` (5a4b57b80).
+
+What none of it proves, and no one should say otherwise: the notch on a real desktop, the phone's cloud switch actually serving a desktop, the connect sheet being usable by a person, and every screen added today, none of which has been looked at. The emulator proves an install and a launch, nothing about the cloud work beyond the Java compiling.
+
 ## The typecheck this box cannot run, and the CI run that is the only one
 
 For several commits before this note, "lint and typecheck clean" was written here on the strength of a command whose exit status was never read: `node scripts/typecheck.mjs | tail -3; echo $?` reports the status of `tail`. The script asks Node for a 4 GB heap, which this machine (1,993 MB) cannot give, so `tsc` was killed before printing a line and the claim was empty.
