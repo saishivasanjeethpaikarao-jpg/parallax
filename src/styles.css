@@ -147,6 +147,11 @@ a.link-pill:focus-visible {
   .mention-editor textarea { color: CanvasText; caret-color: CanvasText; }
 }
 
+@layer base {
+  /* the wordmark and the page's own titles are set in the display face; interface text stays Inter */
+  :is(h1, h2, .font-display) { font-family: var(--font-display); font-feature-settings: "lnum" 1; }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    SKINS
 
@@ -213,58 +218,60 @@ a.link-pill:focus-visible {
   --animate-sent-border: sent-border 1.2s ease-out forwards;
 
   /* Defaults = Midnight. Kept here so the app is never unstyled. */
-  --color-app: #121212;
-  --color-panel: #0e0e0e;
-  --color-raised: #202020;
-  --color-raised-hover: #2c2c2c;
+  --color-app: #f2eee4;
+  --color-panel: #f7f3ea;
+  --color-raised: #e8dcc0;
+  --color-raised-hover: #e0d2b1;
   /* the composer pill. Every skin but Daylight paints it in `raised`; there
      it is the page colour with a hairline ring, so it needs a tone (and a
      ring, transparent everywhere else) of its own. */
-  --color-composer: #1f1f1f;
-  --color-composer-ring: #2a2a2a;
+  --color-composer: #fbf8f1;
+  --color-composer-ring: #151a1f1f;
   /* popover and right-click menus. Same story as the composer: every skin
      but Daylight paints them in `card`, which there is the bot's bubble and
      a shade too grey for a menu. */
-  --color-menu: #1f1f1f;
-  --color-menu-hover: #f5f5f50f;
-  --color-menu-active: #f5f5f514;
-  --color-card: #1f1f1f;
-  --color-inset: #1b1b1b;
+  --color-menu: #fbf8f1;
+  --color-menu-hover: #151a1f0f;
+  --color-menu-active: #151a1f14;
+  --color-card: #fbf8f1;
+  --color-inset: #ece5d6;
   /* a control's fill (buttons, pills, selectors, the sidebar footer) on any
      surface: a step darker than the surface in a light skin, a step lighter in
      a dark one, so a control reads without a border. */
-  --color-control: #282828;
-  --color-hairline: #383838;
+  --color-control: #e8dcc0;
+  --color-hairline: #151a1f3d;
   /* the 0.5px line where two panes meet: the sidebar and the chat */
   --color-edge: color-mix(in srgb, var(--color-ink) 8%, transparent);
   /* the window's frame: its top bar and the rail of places, around the
      app's pane (the sidebar and the chat). The app's own colour a step darker, so it
      stays in the skin's family: --frame-shade of black. */
   --color-frame: color-mix(in oklab, var(--color-app), black var(--frame-shade));
-  --color-ink: #f5f5f5;
-  --color-ink-secondary: #f5f5f5a8;
+  --color-ink: #151a1f;
+  --color-ink-secondary: #151a1fad;
   /* quiet text: timestamps, hints, placeholders, calendar hours. It used to
      be `text-ink-secondary/70`, which fades an ink already tuned close to
      AA and landed at 2.2–4:1. Each skin sets this to the quietest ink that
      still clears 4.5:1 on every text surface, raised-hover included; on the
      light skins that leaves little room below the secondary ink, so there
      size carries the hierarchy. Measured by pnpm check:contrast. */
-  --color-ink-tertiary: #f5f5f591;
-  --color-accent: #1084fe;
-  --color-accent-border: #459ffe;
+  --color-ink-tertiary: #151a1fa6;
+  --color-accent: #0e6e74;
+  --color-accent-border: #12858c;
   /* the ring a keyboard user follows: a neutral grey at 3:1 on every surface,
      never the accent or a browser blue */
-  --color-focus: #767676;
-  --color-accent-text: #7fc0ff;
-  --color-bubble-user: #5a5a5a;
-  --color-success: #38d591;
-  --color-danger: #ff5667;
-  --color-warning: #ff9800;
+  --color-focus: #6f7378;
+  --color-accent-text: #0b5a5f;
+  --color-bubble-user: #0e6e74;
+  --color-success: #2f7d4f;
+  --color-danger: #b03a1c;
+  --color-warning: #b04a1e;
   /* the dim under every modal: half in a light skin, deeper in a dark one */
-  --color-scrim: rgb(0 0 0 / 0.5);
+  --color-scrim: rgb(21 26 31 / 0.45);
 
-  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont,
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont,
     "Segoe UI", system-ui, sans-serif;
+  /* headings and the wordmark; the interface stays in Inter */
+  --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
   /* Some engines map `ui-monospace` to a proportional face, so concrete names come first. */
   --font-mono: "Geist Mono Variable", "SF Mono", SFMono-Regular, ui-monospace, Menlo,
     Consolas, "Liberation Mono", monospace;
@@ -307,22 +314,22 @@ a.link-pill:focus-visible {
 }
 
 :root {
-  --code-color-scheme: dark;
+  --code-color-scheme: light;
   /* how far the frame steps from the app's colour toward black: further on
      the dark skins, whose colours sit close to black, and a small step on the
      light ones (2.5%), where the quiet ink must still clear 4.5:1 on it */
-  --frame-shade: 30%;
+  --frame-shade: 8%;
   /* ink carried by a filled accent / danger surface (see the rule at the
      bottom of this file, which is what makes them take effect) */
-  --color-accent-ink: #ffffff;
-  --color-danger-ink: #ffffff;
+  --color-accent-ink: #f2eee4;
+  --color-danger-ink: #f2eee4;
   /* ink carried by the user's own bubble. A hex rather than the ink token so
      the contrast check can measure it; every dark skin repeats its ink here. */
-  --color-bubble-user-ink: #f5f5f5;
+  --color-bubble-user-ink: #f2eee4;
   --color-success-ink: #072114;
-  --color-scrollbar: #3d3d3d;
+  --color-scrollbar: #c9bfa6;
   /* second speed line of the mascot, contrasts against the app ground */
-  --color-maus-line: #f5f5f5;
+  --color-maus-line: #151a1f;
   --shadow-float: 0 0 #0000;
 }
 
@@ -336,6 +343,153 @@ a.link-pill:focus-visible {
    white on the danger fill 3.32:1, both short of AA for the 13–15px labels
    they carry. Atelier and Foundry fix this via --color-accent-ink.
    ───────────────────────────────────────────────────────────────────────── */
+/* ── Parallax ──────────────────────────────────────────────────────────────
+   The brand's own palette: cream paper, ink lines, teal accent, clay for
+   warnings and highlights, sand for soft surfaces. Measured pairs, on the
+   cream page: ink 15.1:1, accent 5.2:1, accent as text 6.9:1, ink on sand
+   12.9:1, clay as text 3.5:1 (so clay is a fill and a highlight, never small
+   text: danger text is the darker clay below it).
+   ───────────────────────────────────────────────────────────────────────── */
+[data-skin="parallax"] {
+  --code-color-scheme: light;
+  --frame-shade: 8%;
+  --color-app: #f2eee4;            /* cream: the thread */
+  --color-panel: #f7f3ea;          /* the sidebar, a step up from the page */
+  --color-frame: var(--color-panel);
+  --color-raised: #e8dcc0;         /* sand: a selected row */
+  --color-raised-hover: #e0d2b1;
+  --color-card: #fbf8f1;           /* what a bot says */
+  --color-inset: #ece5d6;          /* the search field */
+  --color-control: #e8dcc0;
+  --color-hairline: #151a1f3d;     /* 24% ink */
+  --color-edge: #151a1f14;
+
+  --color-ink: #151a1f;
+  --color-ink-secondary: #151a1fad;
+  --color-ink-tertiary: #151a1fa6;
+
+  --color-accent: #0e6e74;         /* teal */
+  --color-accent-border: #12858c;
+  --color-accent-text: #0b5a5f;    /* teal as text: 6.9:1 on cream */
+  --color-focus: #6f7378;
+  --color-accent-ink: #f2eee4;     /* cream on the teal fill: 5.2:1 */
+  --color-composer: #fbf8f1;
+  --color-composer-ring: #151a1f1f;
+  --color-menu: #fbf8f1;
+  --color-menu-hover: #151a1f0f;
+  --color-menu-active: #151a1f14;
+  --color-bubble-user: #0e6e74;    /* your own messages, in the accent */
+  --color-bubble-user-ink: #f2eee4;
+
+  --color-success: #2f7d4f;
+  --color-danger: #b03a1c;         /* danger as text clears 5.2:1; the clay below is the fill */
+  --color-danger-ink: #f2eee4;
+  --color-success-ink: #f2eee4;
+  --color-warning: #b04a1e;
+  --color-clay: #d9542b;           /* the brand's highlight; fills and marks only */
+  --color-sand: #e8dcc0;
+  --color-cream: #f2eee4;
+  --color-scrollbar: #c9bfa6;
+  --color-maus-line: #151a1f;
+
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-4xl: 18px;
+  --identity-green: #0d864d;
+  --identity-blue: #246bf9;
+  --identity-red: #d23c22;
+  --identity-orange: #b95b01;
+  --identity-purple: #7b4bd0;
+  --identity-cyan: #037cb6;
+  --identity-pink: #c81a72;
+  --identity-yellow: #8a6410;
+  --identity-teal: #0e6e74;
+  --identity-coral: #d9542b;
+  --identity-brown: #8f5726;
+  --identity-silver: #6d7683;
+  --identity-chrome: #6a7688;
+  --shadow-float: 0 4px 12px -1px rgb(21 26 31 / 0.10), 0 2px 4px -2px rgb(21 26 31 / 0.08);
+}
+
+/* ── Parallax Ink ──────────────────────────────────────────────────────────
+   The reversed mark: the ink itself becomes the page and the cream becomes the
+   type. Teal lightens to carry on ink (6.9:1) and clay warms to 5.6:1, so the
+   two accents stay the same two accents after dark rather than becoming
+   different colours.
+   ───────────────────────────────────────────────────────────────────────── */
+[data-skin="parallax-ink"] {
+  --code-color-scheme: dark;
+  --frame-shade: 18%;
+  --color-app: #151a1f;
+  --color-panel: #11151a;
+  --color-frame: var(--color-panel);
+  --color-raised: #212832;
+  --color-raised-hover: #2a323d;
+  --color-card: #1e242c;
+  --color-inset: #1a1f26;
+  --color-control: #232a33;
+  --color-hairline: #f2eee42e;
+  --color-edge: #f2eee414;
+
+  --color-ink: #f2eee4;
+  --color-ink-secondary: #f2eee4b8;
+  --color-ink-tertiary: #f2eee4a0;
+
+  --color-accent: #4fb3a9;
+  --color-accent-border: #6fc7be;
+  --color-accent-text: #8fdcd3;
+  --color-focus: #8a9098;
+  --color-accent-ink: #08131a;
+  --color-composer: #1e242c;
+  --color-composer-ring: #f2eee41f;
+  --color-menu: #1e242c;
+  --color-menu-hover: #f2eee40f;
+  --color-menu-active: #f2eee414;
+  --color-bubble-user: #2e5c58;
+  --color-bubble-user-ink: #f2eee4;
+
+  --color-success: #56c98a;
+  --color-danger: #e2705a;
+  --color-danger-ink: #151a1f;
+  --color-success-ink: #08131a;
+  --color-warning: #e8b44a;
+  --color-clay: #e2705a;
+  --color-sand: #3a352a;
+  --color-cream: #f2eee4;
+  --color-scrollbar: #3a424c;
+  --color-maus-line: #f2eee4;
+
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-4xl: 18px;
+  --identity-green: #56c98a;
+  --identity-blue: #6fa8ff;
+  --identity-red: #e2705a;
+  --identity-orange: #e8a24a;
+  --identity-purple: #a98cf0;
+  --identity-cyan: #5cc4e8;
+  --identity-pink: #ef7fb4;
+  --identity-yellow: #e8b44a;
+  --identity-teal: #4fb3a9;
+  --identity-coral: #e2705a;
+  --identity-brown: #c08a55;
+  --identity-silver: #9aa3ad;
+  --identity-chrome: #8b97a5;
+  --shadow-float: 0 6px 18px -4px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+}
+
 [data-skin="midnight"] {
   --code-color-scheme: dark;
   --color-app: #121212;
@@ -1244,35 +1398,35 @@ a.link-pill:focus-visible {
 .popover-surface {
   background-color: var(--color-menu);
 }
-:root:is([data-skin="midnight"], [data-skin="grok-dark"]) .popover-surface {
+:root:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) .popover-surface {
   box-shadow: none;
 }
 /* grok's dark menus edge in ink/10 */
-:root[data-skin="grok-dark"] .popover-surface {
+:root:is([data-skin="grok-dark"], [data-skin="parallax-ink"]) .popover-surface {
   border-color: transparent;
 }
-:root:is([data-skin="daylight"], [data-skin="grok"]) .popover-surface {
+:root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) .popover-surface {
   box-shadow: 0 10px 20px -3px rgb(28 28 28 / 0.1), 0 4px 6px -4px rgb(28 28 28 / 0.1);
 }
 
 /* In Midnight and Daylight a primary action is a neutral pill: white on dark, black on light. Unlayered, so it wins
    over the accent fill a call site may still carry. */
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) .ui-button-primary {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) .ui-button-primary {
   border-color: transparent;
   background: var(--color-ink);
   color: var(--color-app);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) .ui-button-primary:not(:disabled):is(:hover, :active):where(:not(html[data-mobile-app] *)) {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) .ui-button-primary:not(:disabled):is(:hover, :active):where(:not(html[data-mobile-app] *)) {
   background: color-mix(in srgb, var(--color-ink) 88.5%, var(--color-app));
   color: var(--color-app);
   filter: none;
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) .ui-button-primary:disabled {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) .ui-button-primary:disabled {
   opacity: 1;
   background: color-mix(in srgb, var(--color-ink) 13%, transparent);
   color: color-mix(in srgb, var(--color-ink) 30%, transparent);
 }
-:root:is([data-skin="daylight"], [data-skin="grok"]) .ui-button-primary:disabled {
+:root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) .ui-button-primary:disabled {
   background: color-mix(in srgb, var(--color-ink) 15%, transparent);
 }
 
@@ -1495,7 +1649,7 @@ body {
 }
 
 /* Grok's text: 425 regular and 0.01em tracking (sand-letter-spacing-base). */
-:root:is([data-skin="grok"], [data-skin="grok-dark"]) body {
+:root:is([data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) body {
   font-weight: 425;
   letter-spacing: 0.01em;
 }
@@ -1657,21 +1811,21 @@ body {
   }
   /* A secondary action in Midnight and Daylight: a faint ink wash with a hairline of ink. Layered, so a
      call site's own fill (an ink pill, a danger outline) still wins. */
-  :root:is([data-skin="midnight"], [data-skin="grok-dark"]) .ui-button {
+  :root:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) .ui-button {
     border-color: transparent;
     background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
-  :root:is([data-skin="midnight"], [data-skin="grok-dark"]) .ui-button:enabled:is(:hover, :active):where(:not(html[data-mobile-app] *)) {
+  :root:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) .ui-button:enabled:is(:hover, :active):where(:not(html[data-mobile-app] *)) {
     background: color-mix(in srgb, var(--color-ink) 12%, transparent);
   }
-  :root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) :is(.ui-button, .ui-icon-button) {
+  :root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) :is(.ui-button, .ui-icon-button) {
     border-radius: 9999px;
   }
-  :root:is([data-skin="daylight"], [data-skin="grok"]) .ui-button {
+  :root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) .ui-button {
     border-color: transparent;
     background: color-mix(in srgb, var(--color-ink) 9%, transparent);
   }
-  :root:is([data-skin="daylight"], [data-skin="grok"]) .ui-button:enabled:is(:hover, :active):where(:not(html[data-mobile-app] *)) {
+  :root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) .ui-button:enabled:is(:hover, :active):where(:not(html[data-mobile-app] *)) {
     background: color-mix(in srgb, var(--color-ink) 13%, transparent);
   }
   /* A dialog for the first-run surfaces: the menu tone on a hairline of ink, lifted only in Daylight. */
@@ -1684,11 +1838,11 @@ body {
     height: 0.5px;
     background: color-mix(in srgb, var(--color-ink) 10%, transparent);
   }
-  :root:is([data-skin="daylight"], [data-skin="grok"]) .ui-modal {
+  :root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) .ui-modal {
     border-color: transparent;
     box-shadow: 0 20px 32px -5px rgb(28 28 28 / 0.1), 0 8px 12px -6px rgb(28 28 28 / 0.1);
   }
-  :root:is([data-skin="daylight"], [data-skin="grok"]) .ui-modal-divider {
+  :root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) .ui-modal-divider {
     background: color-mix(in srgb, var(--color-ink) 12%, transparent);
   }
   @container style(--code-color-scheme: dark) {
@@ -1799,34 +1953,34 @@ body {
 [data-settings-look] {
   --settings-edge: color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
-:root:is([data-skin="midnight"], [data-skin="grok-dark"]) [data-settings-look] {
+:root:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] {
   --settings-edge: color-mix(in srgb, var(--color-ink) 6%, transparent);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) [data-settings-look] .glass-surface {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] .glass-surface {
   background: var(--color-app);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 1px solid transparent;
   box-shadow: none;
 }
-:root[data-skin="grok-dark"] [data-settings-look] .glass-surface {
+:root:is([data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] .glass-surface {
   border-color: transparent;
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) [data-settings-look] .glass-rail {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] .glass-rail {
   background: transparent;
   border-right: 0.5px solid transparent;
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) [data-settings-look] .glass-surface .bg-card {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] .glass-surface .bg-card {
   background-color: var(--color-menu);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) [data-settings-look] .bg-inset {
+:root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] .bg-inset {
   background-color: transparent;
   border-color: transparent;
 }
-:root:is([data-skin="midnight"], [data-skin="grok-dark"]) [data-settings-look] > .glass-scrim {
+:root:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] > .glass-scrim {
   background: rgb(0 0 0 / 0.7);
 }
-:root:is([data-skin="daylight"], [data-skin="grok"]) [data-settings-look] > .glass-scrim {
+:root:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) [data-settings-look] > .glass-scrim {
   background: rgb(0 0 0 / 0.5);
 }
 @media (min-width: 768px) {
@@ -2027,7 +2181,7 @@ body {
   --card-code-edge: color-mix(in srgb, var(--color-ink) 4%, transparent);
   --card-lift: transparent;
 }
-:root:is([data-skin="atelier"], [data-skin="lagoon"], [data-skin="linen"], [data-skin="daylight"], [data-skin="grok"], [data-skin="meadow"], [data-skin="pop"]) {
+:root:is([data-skin="atelier"], [data-skin="lagoon"], [data-skin="linen"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="meadow"], [data-skin="pop"]) {
   /* a touch lighter than the bot bubble: 70% of its tone over the page */
   --chat-card: color-mix(in srgb, var(--color-card) 70%, var(--color-app));
   --card-ring: color-mix(in srgb, var(--color-ink) 12%, transparent);
@@ -3332,18 +3486,18 @@ button:disabled.bg-danger {
   outline-offset: -1.5px;
 }
 :root,
-:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="foundry"], [data-skin="graphite"], [data-skin="dusk"], [data-skin="halloween"]) {
+:is([data-skin="midnight"], [data-skin="grok-dark"], [data-skin="parallax-ink"], [data-skin="foundry"], [data-skin="graphite"], [data-skin="dusk"], [data-skin="halloween"]) {
   --radius-menu: 12px;
   --menu-shadow: 0 0 #0000;
 }
 :is([data-skin="atelier"], [data-skin="lagoon"], [data-skin="linen"], [data-skin="meadow"], [data-skin="pop"]) {
   --menu-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.04);
 }
-:is([data-skin="daylight"], [data-skin="grok"]) {
+:is([data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"]) {
   --menu-shadow: 0 10px 20px -3px rgb(28 28 28 / 0.1), 0 4px 6px -4px rgb(28 28 28 / 0.1);
 }
 /* sand-menu-radius */
-:is([data-skin="grok"], [data-skin="grok-dark"]) {
+:is([data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) {
   --radius-menu: 16px;
 }
 

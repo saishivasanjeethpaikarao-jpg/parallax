@@ -65,10 +65,38 @@ pnpm build                         # vite build + the packaged pieces
   behaviour. `faceSpecFor` (id to preset, stored face wins) is committed and tested, so the swap starts from there. Do it
   one surface at a time, suite green after each: sidebar and list avatars, room face stacks, receipts, group headers.
 
+## Brand pass: palette, type and the drawn faces (this run)
+
+Run on a machine with memory to spare:
+
+    pnpm typecheck        # not run here: this box dies at ~2 GB
+    pnpm build            # same
+    pnpm test             # only the suites below were run, file by file
+
+Suites run green after the change: src/lib/skins.test.ts, src/lib/skins.default.test.ts, src/lib/fonts.test.ts,
+src/components/SettingsModal.appearance.test.ts, src/lib/glass-surface.test.ts, src/components/Avatar.test.ts,
+src/components/BotFace.test.ts, src/components/BotFaces.test.ts, src/components/BotIdentityAvatars.test.ts,
+src/components/SidebarTiles.test.ts, src/components/Sidebar.rows.test.ts, src/components/SidebarBotListItem.test.ts,
+src/components/SidebarArchived.test.ts, src/components/ArchivedBotsPanel.test.ts (87 + 45 + 32 across three runs).
+
+Not yet swept, in this order:
+
+- The stylesheet still carries the upstream skins' blocks (`[data-skin="midnight"]` through `halloween`, about 900
+  lines) and the rules written against them. Nothing reaches them: the registry offers two skins, `parallax` and
+  `parallax-ink`, and `data-skin` is only ever one of those. Delete them and the rules that name them, then let
+  skins.test.ts assert that every stylesheet block is a registered skin again (it currently checks the other
+  direction only).
+- `SITE_URL` is still `https://dusk.bot`, so docs links point at the upstream project. Decide the real URL.
+- The onboarding illustrations (the two plugs on Connect an AI) are upstream artwork in their own colours; the brand
+  sheet has no replacement yet.
+- The desktop window's native caption buttons still take the skin id from `applySkin`; the two brand ids are passed
+  through unchanged, so a Windows build needs a look at that hand-off.
+
 ## Queued features, designed but not built
 
-- Face builder: docs/face-builder.md. The model and the eight presets are in the repo (src/components/BotFace.tsx, four
-  tests passing); the builder panel, the per-bot `face` field and the three-size preview are not built.
+- Face builder: docs/face-builder.md. The eight characters are now the app's faces (src/components/inkFaces.ts holds
+the supplied paths, src/components/BotFace.tsx renders them); the builder panel, the per-bot `face` field and the
+three-size preview are not built.
 
 - Plugin suggestions shelf: docs/plugin-suggestions.md. Groups by intent, one plain sentence per card, a key badge on
   every card, one tap to add, and an empty state that names the two real routes (the owner's own Composio key, or a

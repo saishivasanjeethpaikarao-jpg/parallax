@@ -2,5 +2,6 @@
    brings classes it has not seen, and a rewritten @font-face drops every face for a frame, so text flashed the fallback
    font (first seen opening connect apps). this sheet never changes after load. */
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/playfair-display";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";

@@ -36,8 +36,8 @@ describe("glass surface", () => {
     }
   });
 
-  it("is an opaque sheet for Settings in Midnight and Daylight in both modes, 900 by 700 with radius 12 in Simple", () => {
-    const sheet = rule(':root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="grok-dark"]) [data-settings-look] .glass-surface');
+  it("is an opaque sheet for Settings in both of the brand skins, 900 by 700 with radius 12 in Simple", () => {
+    const sheet = rule(':root:is([data-skin="midnight"], [data-skin="daylight"], [data-skin="grok"], [data-skin="parallax"], [data-skin="grok-dark"], [data-skin="parallax-ink"]) [data-settings-look] .glass-surface');
     expect(sheet).toContain("background: var(--color-app)");
     expect(sheet).toContain("backdrop-filter: none");
     expect(sheet).toContain("box-shadow: none");
@@ -65,7 +65,7 @@ describe("glass surface", () => {
     }
   });
 
-  it("leaves Settings as Grok's opaque sheet", () => {
+  it("leaves Settings as an opaque sheet of its own", () => {
     const settings = readFileSync(join(src, "components", "SettingsModal.tsx"), "utf8");
     expect(settings).not.toContain("glass-surface");
     expect(settings).toContain('className="settings-scrim"');

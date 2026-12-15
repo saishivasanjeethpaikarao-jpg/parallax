@@ -38,16 +38,16 @@ describe("fonts", () => {
     for (const id of blocks) expect(FONT_IDS).toContain(id as (typeof FONT_IDS)[number]);
   });
 
-  it("leads every skin with the bundled Geist face, except the paper skins and Pop", () => {
-    const skins = [...css.matchAll(/\[data-skin="([a-z-]+)"\]\s*\{[^}]*?--font-sans:\s*([^;]+);/g)];
-    expect(skins.length).toBeGreaterThan(8);
+  it("leads every skin with the bundled Inter face, and bundles the display face for headings", () => {
+    // the registered skins, not the stylesheet's retired blocks: the interface face is Inter in both
+    const skins = [...css.matchAll(/(?:^|\n)\[data-skin="(parallax(?:-ink)?)"\]\s*\{[^}]*?--font-sans:\s*([^;]+);/g)];
+    expect(skins.length).toBeGreaterThanOrEqual(2);
     for (const [, skin, stack] of skins) {
-      const first = stack.split(",")[0].trim();
-      if (["atelier", "lagoon", "linen"].includes(skin)) expect(first, skin).toBe("system-ui");
-      else if (skin === "pop") expect(first, skin).toBe('"Plus Jakarta Sans"');
-      else expect(first, skin).toBe('"Geist Variable"');
+      expect(stack.split(",")[0].trim(), skin).toBe('"Inter Variable"');
     }
-    expect(faces).toMatch(/@import "@fontsource-variable\/geist";/);
+    expect(faces).toMatch(/@import "@fontsource-variable\/inter";/);
+    expect(faces).toMatch(/@import "@fontsource-variable\/playfair-display";/);
+    expect(css).toMatch(/--font-display:\s*"Playfair Display Variable"/);
     expect(css).not.toMatch(/@fontsource/);
     expect(css).toMatch(/--font-mono:\s*"Geist Mono Variable"/);
   });

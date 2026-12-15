@@ -9,7 +9,7 @@ async function boot() {
   vi.resetModules();
   const skins = await import("./skins");
   skins.applySkinChoice(skins.readSkinChoice());
-  return { skin: document.documentElement.dataset.skin, stored: values.get("dusk-skin") };
+  return { skin: document.documentElement.dataset.skin, stored: values.get("parallax-skin") };
 }
 
 function setOsDark(dark: boolean) {
@@ -37,19 +37,19 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("default skin", () => {
-  it("opens a fresh install following the computer's light or dark setting, in Simple mode, and keeps following it", async () => {
-    expect(await boot()).toEqual({ skin: "grok", stored: "system" });
+  it("opens a fresh install following the computer's light or dark setting, and keeps following it", async () => {
+    expect(await boot()).toEqual({ skin: "parallax", stored: "system" });
     values.set("dusk-installed", "2026-10-17T00:00:00.000Z");
     os.dark = true;
-    expect(await boot()).toEqual({ skin: "grok-dark", stored: "system" });
+    expect(await boot()).toEqual({ skin: "parallax-ink", stored: "system" });
   });
 
-  it("switches between Grok and Grok Dark when the computer does, while following it", async () => {
+  it("switches between the cream page and the ink one when the computer does, while following it", async () => {
     await boot();
     setOsDark(true);
-    expect(document.documentElement.dataset.skin).toBe("grok-dark");
+    expect(document.documentElement.dataset.skin).toBe("parallax-ink");
     setOsDark(false);
-    expect(document.documentElement.dataset.skin).toBe("grok");
+    expect(document.documentElement.dataset.skin).toBe("parallax");
   });
 
   it("says dark or light on the page's root with every skin it wears", async () => {
@@ -58,54 +58,31 @@ describe("default skin", () => {
     setOsDark(true);
     expect(document.documentElement.dataset.scheme).toBe("dark");
     const skins = await import("./skins");
-    skins.applySkin("linen");
+    skins.applySkin("parallax");
     expect(document.documentElement.dataset.scheme).toBe("light");
-    skins.wearSkin("foundry");
-    expect(document.documentElement.dataset).toMatchObject({ skin: "foundry", scheme: "dark" });
+    skins.wearSkin("parallax-ink");
+    expect(document.documentElement.dataset).toMatchObject({ skin: "parallax-ink", scheme: "dark" });
     skins.wearSkin("no-such-skin");
-    expect(document.documentElement.dataset).toMatchObject({ skin: "foundry", scheme: "dark" });
+    expect(document.documentElement.dataset).toMatchObject({ skin: "parallax-ink", scheme: "dark" });
   });
 
   it("stops following the computer once someone picks a skin", async () => {
     await boot();
     const skins = await import("./skins");
-    skins.applySkin("meadow");
-    setOsDark(true);
-    expect(document.documentElement.dataset.skin).toBe("meadow");
-    expect(values.get("dusk-skin")).toBe("meadow");
+    skins.applySkin("parallax-ink");
+    setOsDark(false);
+    expect(document.documentElement.dataset.skin).toBe("parallax-ink");
+    expect(values.get("parallax-skin")).toBe("parallax-ink");
   });
 
-  it("moves an install that ran before onto the Grok look once, then keeps what it picks", async () => {
-    values.set("dusk-skin", "lagoon");
-    expect(await boot()).toMatchObject({ skin: "grok", stored: "system" });
-    const skins = await import("./skins");
-    skins.applySkin("lagoon");
-    expect(await boot()).toMatchObject({ skin: "lagoon", stored: "lagoon" });
-  });
-
-  it("keeps an install that ran before in Midnight when nobody picked a skin", async () => {
-    values.set("dusk-skin-grok", "1");
-    values.set("dusk-skin", "midnight");
-    expect(await boot()).toMatchObject({ skin: "midnight", stored: "midnight" });
-  });
-
-  it("keeps Midnight for an earlier install whose saved skin is missing or no longer exists", async () => {
-    values.set("dusk-skin-grok", "1");
-    values.set("dusk-installed", "2026-01-01T00:00:00.000Z");
-    expect(await boot()).toEqual({ skin: "midnight", stored: "midnight" });
-    values.set("dusk-skin", "retired-skin");
-    expect(await boot()).toMatchObject({ skin: "midnight", stored: "midnight" });
-  });
-
-  it("always honours a skin someone chose", async () => {
-    values.set("dusk-skin-grok", "1");
-    values.set("dusk-skin", "lagoon");
-    expect(await boot()).toMatchObject({ skin: "lagoon" });
+  it("keeps what an install that ran before chose, and falls back to the cream page when nothing usable is saved", async () => {
+    values.set("parallax-skin", "parallax-ink");
+    expect(await boot()).toMatchObject({ skin: "parallax-ink" });
+    values.set("parallax-skin", "retired-skin");
+    expect(await boot()).toMatchObject({ skin: "parallax" });
     values.clear();
-    values.set("dusk-skin-grok", "1");
-    values.set("dusk-skin", "midnight");
-    values.set("dusk-advanced-mode", "0");
-    expect(await boot()).toMatchObject({ skin: "midnight" });
+    values.set("dusk-installed", "2026-01-01T00:00:00.000Z");
+    expect(await boot()).toEqual({ skin: "parallax", stored: "parallax" });
   });
 
   it("shows System as the theme in Appearance on a fresh install", async () => {

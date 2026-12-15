@@ -133,7 +133,7 @@ describe("Settings → General → Appearance", () => {
   });
 
   it("folds the old Looks page into Appearance: the skins sit in the Theme select, with nothing about pins, fonts, widths or tool calls", () => {
-    expect(themeOptions().map((option) => option.label)).toEqual(expect.arrayContaining(["Follow system", "Light", "Dark", "Midnight", "Halloween"]));
+    expect(themeOptions().map((option) => option.label)).toEqual(["Follow system", "Light", "Dark"]);
     expect(themeOptions().map((option) => option.label)).not.toContain("grok dark");
     for (const section of ["general", "looks"] as const) {
       fixture.section = section;

@@ -1,20 +1,6 @@
 import { hasPriorRun } from "./prior-run";
 
-export const SKIN_IDS = [
-  "midnight",
-  "atelier",
-  "foundry",
-  "lagoon",
-  "graphite",
-  "linen",
-  "dusk",
-  "daylight",
-  "meadow",
-  "pop",
-  "grok",
-  "grok-dark",
-  "halloween",
-] as const;
+export const SKIN_IDS = ["parallax", "parallax-ink"] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 export type Skin = {
@@ -23,50 +9,28 @@ export type Skin = {
   tagline: string;
 };
 
+/** Two skins, not thirteen: the brand's cream page and the reversed ink one. Both are the same palette, so a look
+ * switch never changes what the app is. */
 export const SKINS: readonly Skin[] = [
-  { id: "grok", name: "Grok", tagline: "Near-white and quiet, Geist type, ink-black bubbles." },
-  { id: "grok-dark", name: "Grok Dark", tagline: "The same quiet look after dark, in Geist." },
-  { id: "midnight", name: "Midnight", tagline: "The original. Cool and dark." },
-  { id: "atelier", name: "Atelier", tagline: "Daylight on paper, warm and quiet." },
-  { id: "foundry", name: "Foundry", tagline: "Night shift. Dark, warm, lit in brass." },
-  { id: "lagoon", name: "Lagoon", tagline: "Cool daylight. Porcelain and deep teal." },
-  { id: "graphite", name: "Graphite", tagline: "Quiet charcoal and softened steel blue." },
-  { id: "linen", name: "Linen", tagline: "Clean daylight with a restrained navy accent." },
-  { id: "dusk", name: "Dusk", tagline: "Muted plum after dark, calm and low-key." },
-  { id: "daylight", name: "Daylight", tagline: "Midnight in reverse. Near-white, ink-black bubbles." },
-  { id: "meadow", name: "Meadow", tagline: "Fresh white with a calm green. The Dusk look." },
-  { id: "pop", name: "Pop", tagline: "Cream paper, thick ink outlines, hard shadows. Chunky and cheerful." },
-  { id: "halloween", name: "Halloween", tagline: "Plum after dark, lit in pumpkin orange. Bats optional." },
+  { id: "parallax", name: "Parallax", tagline: "Cream paper, ink lines, teal accent." },
+  { id: "parallax-ink", name: "Parallax Ink", tagline: "The same palette reversed: ink page, cream type." },
 ];
 
 /** Whether a skin is dark or light. The page's root says it as `data-scheme`, which the rules that differ between
  * the two key off, so no stylesheet names the dark skins one by one. */
 export const SKIN_SCHEME: Record<SkinId, "light" | "dark"> = {
-  midnight: "dark",
-  atelier: "light",
-  foundry: "dark",
-  lagoon: "light",
-  graphite: "dark",
-  linen: "light",
-  dusk: "dark",
-  daylight: "light",
-  meadow: "light",
-  pop: "light",
-  grok: "light",
-  "grok-dark": "dark",
-  halloween: "dark",
+  parallax: "light",
+  "parallax-ink": "dark",
 };
 
 /** "system" follows the OS between the light and dark skins below; anything else pins one skin. */
 export type SkinChoice = SkinId | "system";
-export const THEME_SKINS = { light: "grok", dark: "grok-dark" } as const satisfies Record<"light" | "dark", SkinId>;
+export const THEME_SKINS = { light: "parallax", dark: "parallax-ink" } as const satisfies Record<"light" | "dark", SkinId>;
 
 export const DEFAULT_SKIN_CHOICE: SkinChoice = "system";
-export const PRIOR_INSTALL_SKIN: SkinId = "midnight";
+export const PRIOR_INSTALL_SKIN: SkinId = "parallax";
 
-const KEY = "dusk-skin";
-// set once every install has been moved onto the Grok look; a pick made after that sticks
-const GROK_MOVE_KEY = "dusk-skin-grok";
+const KEY = "parallax-skin";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 function isSkinId(value: unknown): value is SkinId {
@@ -102,11 +66,6 @@ function getStore(): Storage | undefined {
 export function readSkinChoice(): SkinChoice {
   try {
     const store = getStore();
-    if (store && store.getItem(GROK_MOVE_KEY) == null) {
-      store.setItem(GROK_MOVE_KEY, "1");
-      store.setItem(KEY, DEFAULT_SKIN_CHOICE);
-      return DEFAULT_SKIN_CHOICE;
-    }
     const stored = store?.getItem(KEY);
     if (isSkinChoice(stored)) return stored;
     return hasPriorRun(store) ? PRIOR_INSTALL_SKIN : DEFAULT_SKIN_CHOICE;
