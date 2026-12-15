@@ -20,6 +20,10 @@ pnpm build                         # vite build + the packaged pieces
 
 ## Verified on this box
 
+- `src/components/BotFace.test.ts`: 4 tests pass. Eight presets, every one a whole spec from the palette and the allowed
+  shapes, all eight drawn differently so no two bots look alike at 24 pixels, a face the same colour as its surface
+  swapping instead of vanishing, and preset lookup by id.
+
 - `server/accounts.test.ts`: 7 tests pass. The admin/user roles (first account on a machine is the admin), the password
   stored only as a salted scrypt hash with the file at 0600, a short password and a name-less account refused, one vault
   per account in its own folder, one account's key refusing another account's file, every file in an account's folder
@@ -54,6 +58,9 @@ pnpm build                         # vite build + the packaged pieces
   server starts and paints on this box, so this one is seen working.
 
 ## Queued features, designed but not built
+
+- Face builder: docs/face-builder.md. The model and the eight presets are in the repo (src/components/BotFace.tsx, four
+  tests passing); the builder panel, the per-bot `face` field and the three-size preview are not built.
 
 - Plugin suggestions shelf: docs/plugin-suggestions.md. Groups by intent, one plain sentence per card, a key badge on
   every card, one tap to add, and an empty state that names the two real routes (the owner's own Composio key, or a
