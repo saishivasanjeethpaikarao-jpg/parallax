@@ -252,21 +252,21 @@ a.link-pill:focus-visible {
 @media (pointer: fine) { .table-plate .table-action { width: 24px; height: 24px; min-width: 24px; min-height: 24px; } }
 
 @theme {
-  --animate-workspace-in: workspace-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-pop-in: pop-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-pop-out: pop-out 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  --animate-workspace-in: workspace-in var(--motion-base) var(--ease-standard);
+  --animate-pop-in: pop-in var(--motion-base) var(--ease-standard);
+  --animate-pop-out: pop-out var(--motion-fast) var(--ease-exit) forwards;
   --animate-caret: caret-blink 1s step-end infinite;
-  --animate-msg-in: msg-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-msg-in: msg-in var(--motion-base) var(--ease-standard);
   --animate-status-pulse: status-pulse 1.6s steps(2, jump-none) infinite;
   /* onboarding: a block of copy or a row arriving in a beat; `.stagger`
      spaces siblings out. Rare, first-time motion, so it may run past the
      300ms UI ceiling. */
-  --animate-rise: rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-rise: rise var(--motion-settle) var(--ease-standard) both;
+  --animate-fade-in: fade-in var(--motion-base) var(--ease-standard) both;
   --animate-meet-caret: meet-caret 1s linear infinite;
   /* onboarding: a spotlight card or a first-sight hint scaling in from its
      anchor. Never from zero; nothing appears from nothing. */
-  --animate-spot-in: spot-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-spot-in: spot-in var(--motion-slow) var(--ease-standard) both;
   /* onboarding: a surface reacting once to an event (a routine firing) */
   --animate-ripple: ripple 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   /* onboarding: a bolt travelling from a webhook address to the bot */
@@ -371,6 +371,23 @@ a.link-pill:focus-visible {
   --chat-card-pct: 96%;
   --chat-prose-max: 100%;
   --chat-column-max: 100%;
+}
+
+/* ── one set of timings and curves ─────────────────────────────────────────
+   Every motion in the app reads from these: a press answers in --motion-fast,
+   something arriving takes --motion-base, a surface settling takes
+   --motion-slow, and first-run sequences may take --motion-settle. The curves
+   are one family: --ease-standard leaves fast and settles slowly, which is
+   what makes a panel feel like it has weight; --ease-exit leaves at a steady
+   rate so a thing being dismissed does not linger. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --motion-settle: 320ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 :root {
@@ -2401,7 +2418,7 @@ body {
   from { transform: translateY(12px); }
 }
 .reply-bubble-in {
-  animation: bubble-in 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation: bubble-in var(--motion-slow) var(--ease-standard) backwards;
 }
 /* mascot arrives at the tail */
 @keyframes turn-mascot-in {

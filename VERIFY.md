@@ -110,6 +110,22 @@ three-size preview are not built.
   memory gain an accountId, the phone pairs to an account, and the cloud card plus `universalSignInLink` are deleted
   with their tests.
 
+## The motion system: the timings are in, the rest is not (this run)
+
+`styles.css` now declares one set of timings and one family of curves (--motion-fast 120ms, --motion-base 180ms,
+--motion-slow 240ms, --motion-settle 320ms; --ease-standard, --ease-exit, --ease-inout) and the app's existing
+entrances read from them: workspace-in, pop-in, pop-out, msg-in, rise, fade-in, spot-in and the transcript's
+reply-bubble-in. That is the mechanism, not the pass.
+
+Still to do, in this order:
+
+- The overlays, panels and rooms that carry their own hardcoded durations and easings in their components (a search for
+  `duration-` and `ease-` in src will list them) have not been rewired to the tokens.
+- Press and hover feedback has not been audited as one system; it is still per-component.
+- The Computer tab has no motion of its own yet.
+- The message-arrival beat cannot be demonstrated on this box: with no AI connected the composer is absent, so there is
+  nothing to send. It needs an engine connected, or a test fixture that renders a transcript.
+
 ## Liveness on the faces (this run)
 
 What it does: each face breathes (a 1.4% swell over 6-9 seconds) and blinks on a rhythm seeded from the bot's id, so
