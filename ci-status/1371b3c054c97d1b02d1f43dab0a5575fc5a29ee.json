@@ -1,0 +1,72 @@
+{
+  "run_id": "49502380577",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49502380577",
+  "commit": "1371b3c054c97d1b02d1f43dab0a5575fc5a29ee",
+  "tag": "ci-1371b3c",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-1371b3c",
+  "jobs": {
+    "windows": {
+      "result": "failure"
+    },
+    "linux": {
+      "result": "failure"
+    },
+    "android": {
+      "result": "failure"
+    }
+  },
+  "job_details": [
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49502380577/job/152395836161",
+      "name": "Windows installer",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Install and launch Parallax on an emulator"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49502380577/job/152395836801",
+      "name": "Android APK",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49502380577/job/152395836821",
+      "name": "Linux packages",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49502380577/job/152405964859",
+      "name": "Report status",
+      "status": "in_progress"
+    }
+  ],
+  "type_diagnostics": {
+    "windows": [
+      "server/accounts.ts:62:5:TS2322",
+      "server/accounts.ts:81:63:TS2367",
+      "server/accounts.ts:85:41:TS2322",
+      "server/accounts.ts:85:59:TS2322",
+      "server/cloud-connected-apps.ts:194:58:TS2554",
+      "server/drivers/free-chain.test.ts:15:7:TS6133"
+    ],
+    "linux": [
+      "server/accounts.ts:62:5:TS2322",
+      "server/accounts.ts:81:63:TS2367",
+      "server/accounts.ts:85:41:TS2322",
+      "server/accounts.ts:85:59:TS2322",
+      "server/cloud-connected-apps.ts:194:58:TS2554",
+      "server/drivers/free-chain.test.ts:15:7:TS6133"
+    ]
+  }
+}
