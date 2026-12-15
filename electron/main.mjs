@@ -55,7 +55,6 @@ import { appPermissionHandlers, externalLinkUrl } from "./app-permissions.mjs";
 import { appFrameNavigationAllowed } from "./app-frame-guard.mjs";
 import { writeClipboardText } from "./clipboard-write.mjs";
 import {
-  devDesktopUsesManagedApps,
   ensureManagedComposioCredentials,
   managedComposioAccess,
   managedComposioBrokerUrl,
@@ -505,7 +504,7 @@ const credentialFile = createCredentialFile({ file: CREDENTIALS_FILE, safeStorag
 const saveSecureCredentials = (credentials) => credentialFile.save(credentials);
 
 function composioBrokerUrl() {
-  return managedComposioBrokerUrl(process.env.DUSK_COMPOSIO_BROKER_URL, devDesktopUsesManagedApps());
+  return managedComposioBrokerUrl(process.env.DUSK_COMPOSIO_BROKER_URL);
 }
 
 // Finder/Explorer launches have no usable stdio, so the server child's output goes to server.log here.

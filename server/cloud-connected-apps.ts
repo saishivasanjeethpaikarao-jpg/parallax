@@ -191,7 +191,7 @@ let cloudHome: CloudConnectedApps | null = null;
 /** The connected-apps service a Cloud home and a Team Cloud's members register with: only an explicit
  * DUSK_COMPOSIO_BROKER_URL. Parallax's own service is closed (Parallax pays nothing per tool call), so "" by default:
  * a Cloud connects apps with the person's own accounts and keys, like the desktop app. */
-export const cloudConnectedAppsBrokerUrl = (): string => managedComposioBrokerUrl(process.env.DUSK_COMPOSIO_BROKER_URL, false);
+export const cloudConnectedAppsBrokerUrl = (): string => managedComposioBrokerUrl(process.env.DUSK_COMPOSIO_BROKER_URL);
 
 /** A Cloud home's plan includes the connected-apps service, so it registers itself. */
 export function startCloudHomeConnectedApps(input: { cloudHome: boolean; dataDir: string; apply: CloudConnectedAppsOptions["apply"]; cloudGrant?: string }): void {

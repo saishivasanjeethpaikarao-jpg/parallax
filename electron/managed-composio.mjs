@@ -1,19 +1,10 @@
 const TOKEN = /^[0-9a-f]{64}$/;
 
-/** Parallax's own connected-apps service (apps/cloudflare/composio-broker). Closed to new installations: Parallax pays
- * nothing per tool call, so apps connect with the person's own accounts and keys. Used only when named explicitly. */
-export const DEFAULT_MANAGED_COMPOSIO_BROKER_URL = "https://composio.dusk.bot";
-
-/** Off unless DUSK_DEV_MANAGED_APPS=1 names it on purpose (and DUSK_COMPOSIO_BROKER_URL says where). */
-export function devDesktopUsesManagedApps(env = process.env) {
-  return env.DUSK_DEV_MANAGED_APPS === "1";
-}
-
-/** An explicit URL wins; otherwise the default only when asked for on purpose (`useDefault`). No build, shipped or not,
- * registers with the managed service by itself. */
-export function managedComposioBrokerUrl(configured, useDefault) {
+/** Only a URL named explicitly: Parallax ships no connected-apps service of its own, so there is no default to fall back
+ * to and no flag that could switch one on. Every app connection uses the person's own account and key. */
+export function managedComposioBrokerUrl(configured) {
   const explicit = typeof configured === "string" ? configured.trim() : "";
-  return normalizeManagedComposioBrokerUrl(explicit || (useDefault ? DEFAULT_MANAGED_COMPOSIO_BROKER_URL : ""));
+  return normalizeManagedComposioBrokerUrl(explicit);
 }
 
 export function normalizeManagedComposioBrokerUrl(value) {
