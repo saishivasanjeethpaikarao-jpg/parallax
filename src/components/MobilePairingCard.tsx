@@ -125,8 +125,10 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   const signInsSeen = useRef(cloudSignIns);
   signInsSeen.current = cloudSignIns;
   const [offer, setOffer] = useState<Offer | null>(null);
-  const cloudCodes = cloudCodeBridge(cloudHome);
-  const desktopAccount = useMemo(() => desktopAccountBridge(remote, cloudHome), [remote, cloudHome]);
+  // Parallax pairs with the machine that shows the code and with nothing else. Their account service is never offered
+  // here, so no code, link or scan from this card can create an account on it.
+  const cloudCodes = null;
+  const desktopAccount = useMemo(() => null, [remote, cloudHome]);
   // null while asked; false shows only the sign-in card
   const [deskSignedIn, setDeskSignedIn] = useState<boolean | null>(desktopAccount ? null : true);
   // the account's presence check is asked once a panel open: "approved" renews quietly, "declined" never asks again
@@ -677,8 +679,8 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
       : <span className="max-w-[300px] text-pretty text-[13px] leading-[18px] text-ink-secondary">{t("settings.phone.cloudScanAny")}</span>,
     <span data-phone-camera-hint="" className="text-pretty text-[13px] leading-[18px] text-ink-tertiary">{t(ios ? "settings.phone.cameraIos" : "settings.phone.cameraAndroid")}</span>,
     status(t("settings.phone.waitingCloud"), null));
-  const cloudLink = (live: boolean) => codesInCloud && !emailOnly ? cloudCodeLink(live) : column(live, { "data-phone-cloud": "" }, t(ios ? "settings.phone.cloudIos" : "settings.phone.cloudAndroid"), undefined,
-    cloudEmailCard(), t("settings.phone.logInStep"));
+  // the cloud page never renders its own card: a desktop that once had one still pairs, on the local link
+  const cloudLink = (live: boolean) => localLink(live);
 
   const doneStep = (live: boolean) => (
     <div role={live ? "status" : undefined} data-phone-linked="" className="flex flex-col items-center gap-6">
