@@ -77,7 +77,7 @@ describe("the machine's three routes", () => {
   it("tells the desktop plainly when the key is wrong, and when no bot runs there", async () => {
     const started = await machine();
     const refused = await connectToCloud({ origin: `http://127.0.0.1:${started.port}`, key: "nope" });
-    // the check's own words start with a capital because the sheet shows them as UI text (src/locales/hard-coded-case.test.ts)
+    // the check's own words start with a capital because the sheet shows them as UI text, and the UI-text guard asks for it
     expect(refused.steps.at(-1)).toEqual({ id: "key", ok: false, detail: "The key was not accepted: it said: that key is not this machine's" });
     const empty = await machine({ list: () => [] });
     const none = await connectToCloud({ origin: `http://127.0.0.1:${empty.port}`, key: "k-test" });

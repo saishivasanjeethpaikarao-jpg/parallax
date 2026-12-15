@@ -42,7 +42,8 @@ describe("the card for a connected machine", () => {
     expect(host.querySelector("[data-own-cloud-name]")?.textContent).toBe("Sai laptop");
     expect(host.querySelector("[data-own-cloud-address]")?.textContent).toBe("http://192.168.1.20:18799");
     expect(host.textContent).toContain("Echo, Nova");
-    expect(host.textContent).toContain("cloudOwn.machineLastSeen remote.time.minutes 1");
+    // 60 seconds before the render: the card says "just now" for anything under a minute and a half
+    expect(host.textContent).toContain("cloudOwn.machineLastSeen remote.time.justNow");
     expect(host.textContent).toContain("cloudOwn.disconnectHint");
   });
 

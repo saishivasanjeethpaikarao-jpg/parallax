@@ -19,6 +19,7 @@ function machine(routes: { hello?: () => Response | Promise<Response>; connect?:
   return { fetchImpl, asked };
 }
 
+// each check's own words start with a capital: the sheet shows them as UI text, and the UI-text guard asks for it
 describe("reading what the machine printed", () => {
   it("takes an address and a key from one code, from a link's fragment, or typed separately", () => {
     expect(parseConnectCode("http://192.168.1.20:18799#k-123")).toEqual({ origin: "http://192.168.1.20:18799", key: "k-123" });
@@ -54,7 +55,7 @@ describe("the three checks, in order", () => {
     expect(outcome.token).toBe("session-1");
     expect(outcome.steps).toEqual([
       { id: "reachable", ok: true, detail: "Sai's old laptop, version 0.2.46" },
-      { id: "key", ok: true, detail: "the key was accepted" },
+      { id: "key", ok: true, detail: "The key was accepted" },
       { id: "bot", ok: true, detail: "Juno" },
     ]);
     expect(asked).toEqual(["GET http://192.168.1.20:18799/parallax/hello", "POST http://192.168.1.20:18799/parallax/connect", "GET http://192.168.1.20:18799/parallax/bots"]);
@@ -73,7 +74,7 @@ describe("the three checks, in order", () => {
   it("tells a Parallax machine from whatever else answers on that port", async () => {
     const { fetchImpl, asked } = machine({ hello: () => answer({ hello: "world" }) });
     const outcome = await connectToCloud({ origin: "http://192.168.1.20:18799", key: "k" }, { fetchImpl });
-    expect(outcome.steps).toEqual([{ id: "reachable", ok: false, detail: "something answered there, but not a Parallax machine" }]);
+    expect(outcome.steps).toEqual([{ id: "reachable", ok: false, detail: "Something answered there, but not a Parallax machine" }]);
     expect(asked).toHaveLength(1);
   });
 
@@ -81,7 +82,7 @@ describe("the three checks, in order", () => {
     const { fetchImpl, asked } = machine({ connect: () => answer({ error: "that key was already used" }, 401) });
     const outcome = await connectToCloud({ origin: "http://192.168.1.20:18799", key: "old" }, { fetchImpl });
     expect(outcome.ok).toBe(false);
-    expect(outcome.steps.at(-1)).toEqual({ id: "key", ok: false, detail: "the key was not accepted — it said: that key was already used" });
+    expect(outcome.steps.at(-1)).toEqual({ id: "key", ok: false, detail: "The key was not accepted: it said: that key was already used" });
     expect(asked.some((line) => line.includes("/parallax/bots"))).toBe(false);
   });
 
@@ -89,7 +90,7 @@ describe("the three checks, in order", () => {
     const { fetchImpl } = machine({ bots: () => answer({ bots: [] }) });
     const outcome = await connectToCloud({ origin: "http://192.168.1.20:18799", key: "k" }, { fetchImpl });
     expect(outcome.ok).toBe(false);
-    expect(outcome.steps.at(-1)).toEqual({ id: "bot", ok: false, detail: "the machine answered and took the key, but no bot is running there yet" });
+    expect(outcome.steps.at(-1)).toEqual({ id: "bot", ok: false, detail: "The machine answered and took the key, but no bot is running there yet" });
     expect(outcome.token, "the session is still handed back so the caller can keep it").toBe("session-1");
   });
 
