@@ -22,28 +22,16 @@ import { commandHelp, HEADLESS_VERB_NAMES, USAGE } from "./cli-usage.ts";
 import { normalizePhoneOrigin, runPhoneSetup } from "./cli-phone-setup.ts";
 import { browserSignInLines, pairingBlock, phonePairing, pushReadiness } from "./cli-pairing.ts";
 import type { AppConfig } from "./config.ts"; import { SELF_HOSTED_ENV } from "./host-shell-mcp.ts";
-import {
-  cleanupTunnelOrigin,
-  createTunnelAccount,
-  createTunnelOrigin,
-  describeTunnelAccount,
-  describeTunnelState,
-  ensureCloudflared,
-  guardianEntry,
-  loginRefusal,
-  startTunnel,
-  tunnelAccess,
-  type CompanionOriginEndpoint,
-  type ManagedTunnelAccess,
-  type RunningTunnel,
-  type TunnelAccount,
-  type TunnelRecovery,
-} from "./tunnel.ts";
+import { cleanupTunnelOrigin, createTunnelAccount, createTunnelOrigin, describeTunnelAccount, describeTunnelState, ensureCloudflared, guardianEntry, loginRefusal, startTunnel, tunnelAccess, type CompanionOriginEndpoint, type ManagedTunnelAccess, type RunningTunnel, type TunnelAccount, type TunnelRecovery } from "./tunnel.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 export interface CliOptions {
-  command: "setup" | "start" | "serve" | "pair" | "push" | "sessions" | "status" | "login" | "logout" | "access" | "service" | "browser" | "help";
+  command: "setup" | "start" | "serve" | "machine" | "pair" | "push" | "sessions" | "status" | "login" | "logout" | "access" | "service" | "browser" | "help";
+  /** `machine --port N`: the port the machine service listens on (0 or absent: the system picks one). */
+  machinePort?: number;
+  /** `machine --name X`: what this computer is called on the desktop. */
+  machineName?: string;
   port: number;
   dataDir: string;
   label?: string;
@@ -75,7 +63,7 @@ export interface CliOptions {
   pushAction?: "status" | "test";
 }
 
-const COMMANDS = ["setup", "start", "serve", "pair", "push", "sessions", "status", "login", "logout", "access", "service", "browser", "help", "--help", "-h"];
+const COMMANDS = ["setup", "start", "serve", "machine", "pair", "push", "sessions", "status", "login", "logout", "access", "service", "browser", "help", "--help", "-h"];
 
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): CliOptions | { error: string } {
   const implicitStart = !argv.length || (argv[0]!.startsWith("--") && argv[0] !== "--help");
@@ -105,6 +93,8 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     };
     try {
       if (arg === "--port") options.port = Number(value());
+      else if (arg === "--machine-port") options.machinePort = Number(value());
+      else if (arg === "--machine-name") options.machineName = value();
       else if (arg === "--data-dir") options.dataDir = resolve(value());
       else if (arg === "--label") options.label = value();
       else if (arg === "--public-url") options.publicUrl = value().replace(/\/+$/, "");
@@ -972,6 +962,10 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       return runOnboardingCommand(options);
     case "serve":
       return serveUntilStopped(options);
+    case "machine": {
+      const { runMachineCommand } = await import("./cli-machine.ts");
+      return runMachineCommand({ port: options.machinePort, ...(options.machineName ? { name: options.machineName } : {}) });
+    }
     case "pair":
       return runPair(options);
     case "push":

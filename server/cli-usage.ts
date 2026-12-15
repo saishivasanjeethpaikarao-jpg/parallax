@@ -73,6 +73,10 @@ version the version and how this copy was installed (--check: as update --check)
 vps     read-only Linux VPS status, host resources, managed computers and
         bounded redacted logs, including when the server is stopped.
         Run on the VPS; no sudo, service changes or credential reads.
+machine run this computer as your own cloud: shows its address and a key
+        once, then answers the Parallax app until you stop it (Ctrl-C).
+        Nothing is bought and nothing is sent to an account. --machine-port N
+        picks the port (default: a free one), --machine-name X what it is called
 login   signs this machine in to a Parallax account (an emailed code)
         and reserves its public address for --tunnel. dusk.bot does not run
         that service today; link a server with the app's one line instead

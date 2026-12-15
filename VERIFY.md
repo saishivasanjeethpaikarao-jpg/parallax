@@ -437,4 +437,12 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
-Not done: a command to start it from the app or the CLI, and the screen. Nothing calls `startParallaxMachine` yet outside the tests; that and the connect screen are the next step, and the screen needs a rendered check this environment cannot do.
+## `parallax machine`: the command that starts it
+
+`server/cli-machine.ts` is the command a person runs on the computer that will act as their cloud: `parallax machine`, with `--machine-port N` and `--machine-name X`. It starts `startParallaxMachine`, prints the address and the key once, says what to type where, and then stays up until Ctrl-C, because the service has to be running for the desktop to reach it. It reads the bots on this computer from its own Parallax server when that server is running, and shows none when it is not.
+
+Run for real on this box, not only in tests: `node --experimental-strip-types server/duskbot.ts machine --machine-port 18871 --machine-name 'Sai laptop'` printed the address and a 32-character key and kept running until stopped. Against that same service, the desktop's own `connectToCloud` passed all three checks (`Sai laptop`, key accepted, `Echo, Nova`); a wrong key stopped at the key step with the machine's words; and the key sent as a bearer got 401. `server/cli-machine.test.ts` adds 3 tests for the printed lines.
+
+Not done: the app cannot start this command for the person yet (no menu item or button that runs it), and the connect screen still does not call `connectToCloud`. The screen needs a rendered check this environment cannot do.
+
+`server/cli.ts` sits at 994 of its 1,000-line ratchet limit; the next change to it should move a command out rather than collapse another import.
