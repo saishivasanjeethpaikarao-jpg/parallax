@@ -7,6 +7,7 @@
 import { useState } from "react";
 
 import { parseConnectCode, type ConnectOutcome, type ConnectStepId, type CloudTarget } from "@/lib/cloud-connect";
+import { friendlyError } from "@/lib/plain-error";
 import { announceOwnCloud, connectOwnCloud } from "@/lib/own-cloud";
 import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
@@ -42,7 +43,7 @@ export function ConnectOwnCloudSheet({ onConnected, connect = connectOwnCloud }:
         onConnected?.({ origin: target.origin, name: result.name });
       }
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(friendlyError(failure));
     } finally { setBusy(false); }
   };
 

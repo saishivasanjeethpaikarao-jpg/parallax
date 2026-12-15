@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/plain-error";
 import { machineAddressLine, readMachineState, startMachine, stopMachine, type MachineState } from "@/lib/machine-cloud";
 
 interface Shown { address: string; key: string; name: string }
@@ -36,7 +37,7 @@ export function RunAsCloudPanel({ read = readMachineState, start = startMachine,
       setShown(started);
       setState({ running: true, address: started.address, name: started.name });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(friendlyError(failure));
     } finally { setBusy(false); }
   };
 
@@ -47,7 +48,7 @@ export function RunAsCloudPanel({ read = readMachineState, start = startMachine,
       setShown(null);
       setState({ running: false });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(friendlyError(failure));
     } finally { setBusy(false); }
   };
 

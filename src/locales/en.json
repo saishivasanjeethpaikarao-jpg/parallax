@@ -1251,7 +1251,7 @@
   "cloudOwn.stop": "Stop",
   "cloudOwn.checking": "Checking this computer…",
   "cloudOwn.running": "This computer is your cloud right now.",
-  "cloudOwn.typeOnOther": "Type these on the other computer: Parallax, Settings, Your cloud, Add a cloud.",
+  "cloudOwn.typeOnOther": "Type these on the other computer: Parallax, settings, your cloud, add a cloud.",
   "cloudOwn.address": "Address",
   "cloudOwn.key": "Key",
   "cloudOwn.keyOnce": "The key is shown once and kept on this computer. If you lose it, stop and start again.",

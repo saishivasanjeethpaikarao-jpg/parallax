@@ -101,12 +101,12 @@ export async function connectToCloud(target: CloudTarget, { fetchImpl = fetch, t
   try {
     const response = await fetchImpl(`${origin}/parallax/hello`, { redirect: "error", signal: AbortSignal.timeout(timeoutMs), headers: { accept: "application/json" } });
     if (!response.ok) {
-      steps.push({ id: "reachable", ok: false, detail: `it answered, but not as a Parallax machine (${response.status})` });
+      steps.push({ id: "reachable", ok: false, detail: `It answered, but not as a Parallax machine (${response.status})` });
       return { ok: false, steps };
     }
     const body = await response.json().catch(() => null);
     if (!isParallaxHello(body)) {
-      steps.push({ id: "reachable", ok: false, detail: "something answered there, but not a Parallax machine" });
+      steps.push({ id: "reachable", ok: false, detail: "Something answered there, but not a Parallax machine" });
       return { ok: false, steps };
     }
     hello = body;
@@ -125,11 +125,11 @@ export async function connectToCloud(target: CloudTarget, { fetchImpl = fetch, t
     const body = await response.json().catch(() => null) as { token?: unknown; error?: unknown } | null;
     if (!response.ok || typeof body?.token !== "string" || !body.token) {
       const said = typeof body?.error === "string" && body.error.trim() ? `it said: ${body.error.trim().slice(0, 120)}` : `it answered ${response.status}`;
-      steps.push({ id: "key", ok: false, detail: `the key was not accepted — ${said}` });
+      steps.push({ id: "key", ok: false, detail: `The key was not accepted: ${said}` });
       return { ok: false, steps };
     }
     token = body.token;
-    steps.push({ id: "key", ok: true, detail: "the key was accepted" });
+    steps.push({ id: "key", ok: true, detail: "The key was accepted" });
   } catch (error) {
     steps.push({ id: "key", ok: false, detail: why(error) });
     return { ok: false, steps };
@@ -140,12 +140,12 @@ export async function connectToCloud(target: CloudTarget, { fetchImpl = fetch, t
     const body = await response.json().catch(() => null) as { bots?: unknown } | null;
     const bots = Array.isArray(body?.bots) ? body.bots.filter((bot): bot is { id?: unknown; name?: unknown } => Boolean(bot) && typeof bot === "object") : null;
     if (!response.ok || !bots) {
-      steps.push({ id: "bot", ok: false, detail: `the machine could not list its bots (${response.status})` });
+      steps.push({ id: "bot", ok: false, detail: `The machine could not list its bots (${response.status})` });
       return { ok: false, steps };
     }
     const named = bots.map((bot) => (typeof bot.name === "string" ? bot.name : typeof bot.id === "string" ? bot.id : "")).filter(Boolean);
     if (!named.length) {
-      steps.push({ id: "bot", ok: false, detail: "the machine answered and took the key, but no bot is running there yet" });
+      steps.push({ id: "bot", ok: false, detail: "The machine answered and took the key, but no bot is running there yet" });
       return { ok: false, steps, name: hello.name, token };
     }
     steps.push({ id: "bot", ok: true, detail: `${named.slice(0, 3).join(", ")}${named.length > 3 ? ` and ${named.length - 3} more` : ""}` });

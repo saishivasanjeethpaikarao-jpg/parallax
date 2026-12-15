@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/plain-error";
 import { announceOwnCloud, checkOwnCloud, disconnectOwnCloud, readOwnCloud, subscribeOwnCloud, type OwnCloudView } from "@/lib/own-cloud";
 
 const time = (at: number, now: number) => {
@@ -50,7 +51,7 @@ export function OwnCloudMachineCard({ machine, check = checkOwnCloud, disconnect
       if (result.state) setState(result.state);
       if (!result.ok) setSaid(result.said);
     } catch (failure) {
-      setSaid(failure instanceof Error ? failure.message : String(failure));
+      setSaid(friendlyError(failure));
     } finally { setBusy(null); }
   };
 

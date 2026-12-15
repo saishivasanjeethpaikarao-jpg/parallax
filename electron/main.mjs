@@ -117,7 +117,7 @@ import { createDesktopPrefs, DESKTOP_PORTS, jsonFile, registerDesktopPrefs } fro
 import { installMacPermissions } from "./mac-permissions.mjs";
 import { createDesktopIncludedX } from "./included-x.mjs"; import { createDesktopIncludedPages } from "./included-pages.mjs"; import { createDesktopIncludedXIndex } from "./included-x-index.mjs"; import { createDesktopIncludedArtifacts } from "./included-artifacts.mjs"; import { createArtifactsOpener } from "./artifacts-open.mjs"; import { createArtifactsPanel } from "./artifacts-panel.mjs";
 import { createLastSeenStore } from "./cloud-last-seen.mjs";
-import { createOwnCloudStore } from "./own-cloud.mjs";
+import { createOwnCloudStore, installOwnCloudChannels } from "./own-cloud.mjs";
 import { createCloudFocus } from "./cloud-focus.mjs";
 import { cloudPageSenderAllowed, cloudPlanDisk, createCloudPowerGate, isCloudHomeEntry, myCloudOrigin, rememberedCloudHome, signInCloudSession, withCloudHome } from "./cloud-home.mjs"; import { installCloudMac } from "./cloud-mac-main.mjs"; import { servesMacJobs } from "./mac-control-tools.mjs";
 import { installCloudFiles } from "./cloud-sync-main.mjs";
@@ -2912,13 +2912,8 @@ ipcMain.handle("cloud-account:checkout", localWorkspaceOnly("cloud-account:check
   if (!offer?.plans.some(entry => entry.tier === plan)) throw new Error("Choose a plan to continue.");
   return client.checkout(plan, source);
 }));
-// A machine of the person's own (electron/own-cloud.mjs): the three checks and the session token stay in main, because
-// the machine answers no browser page and the token is a secret. The page asks here and gets the card, never the token.
-let ownCloudStore = null; const ownCloud = () => (ownCloudStore ??= createOwnCloudStore({ file: path.join(app.getPath("userData"), "own-cloud.bin"), encryption: cloudEncryption }));
-ipcMain.handle("own-cloud:state", localWorkspaceOnly("own-cloud:state", () => ownCloud().state()));
-ipcMain.handle("own-cloud:connect", localWorkspaceOnly("own-cloud:connect", (_event, target) => ownCloud().connect({ origin: target?.origin, key: target?.key })));
-ipcMain.handle("own-cloud:check", localWorkspaceOnly("own-cloud:check", () => ownCloud().check()));
-ipcMain.handle("own-cloud:disconnect", localWorkspaceOnly("own-cloud:disconnect", () => ownCloud().disconnect()));
+// A machine of the person's own: the three checks and the session token stay in main, because the machine answers no browser page and the token is a secret. The channels live in electron/own-cloud.mjs, which this file's size ratchet wants.
+let ownCloudStore = null; installOwnCloudChannels({ ipcMain, guarded: localWorkspaceOnly, store: () => (ownCloudStore ??= createOwnCloudStore({ file: path.join(app.getPath("userData"), "own-cloud.bin"), encryption: cloudEncryption })) });
 // The machine and its code come from the verified session in main, never from the renderer.
 ipcMain.handle("cloud-account:connectHome", localWorkspaceOnly("cloud-account:connectHome", () => connectCloudHome()));
 ipcMain.handle("cloud-account:connectHomeForPhone", localWorkspaceOnly("cloud-account:connectHomeForPhone", () => connectCloudHome("phone")));

@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/plain-error";
 import { createRunAsCloud, RUN_AS_CLOUD_LINES, type RunAsCloudBridge, type RunAsCloudState } from "../../../apps/mobile/src/run-as-cloud";
 import { Sheet } from "../Sheet";
 import { SettingsSection, SettingsSwitch } from "./SettingsRow";
@@ -37,7 +38,7 @@ export function RunAsCloudPage({ onClose, bridge }: { onClose: () => void; bridg
         setState({ running: false });
       }
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(friendlyError(failure));
     } finally { setBusy(false); }
   };
 
@@ -47,7 +48,7 @@ export function RunAsCloudPage({ onClose, bridge }: { onClose: () => void; bridg
       const answer = await cloud.allowBattery();
       setState((now) => now ? { ...now, batteryExempt: answer.granted } : now);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(friendlyError(failure));
     }
   };
 

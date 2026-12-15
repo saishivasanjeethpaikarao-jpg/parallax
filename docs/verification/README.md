@@ -359,6 +359,10 @@ XFCE glyph rendering in disposable managed desktops, including fresh recreation.
 The [Podman Firefox sandbox recipe](podman-firefox.md) checks the capability set a
 managed desktop keeps so Firefox can start, with before/after acceptance evidence.
 
+The [Parallax sweep recipe](parallax-sweep.md) runs this fork's own checks in shards
+and records what each one proved, in the order a machine with memory to spare runs
+them.
+
 Keep the JSON from `wait` and `messages`, the exact command sequence, and the
 fixture's printed log path. Evidence must show both the action and the resulting
 state. A green unit test alone does not prove a user workflow.

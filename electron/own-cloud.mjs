@@ -95,13 +95,13 @@ export async function connectToMachine(target, { fetch: request = fetch, timeout
   try {
     const response = await request(`${origin}/parallax/hello`, { redirect: "error", signal: AbortSignal.timeout(timeoutMs), headers: { accept: "application/json" } });
     if (!response.ok) {
-      steps.push({ id: "reachable", ok: false, detail: `it answered, but not as a Parallax machine (${response.status})` });
+      steps.push({ id: "reachable", ok: false, detail: `It answered, but not as a Parallax machine (${response.status})` });
       return { ok: false, steps };
     }
     const body = await response.json().catch(() => null);
     hello = parseHello(body);
     if (!hello) {
-      steps.push({ id: "reachable", ok: false, detail: "something answered there, but not a Parallax machine" });
+      steps.push({ id: "reachable", ok: false, detail: "Something answered there, but not a Parallax machine" });
       return { ok: false, steps };
     }
     steps.push({ id: "reachable", ok: true, detail: `${hello.name}${hello.version ? `, version ${hello.version}` : ""}` });
@@ -120,11 +120,11 @@ export async function connectToMachine(target, { fetch: request = fetch, timeout
     const offered = record(body) ? text(body.token, MACHINE_TOKEN) : null;
     if (!response.ok || !offered) {
       const said = record(body) && typeof body.error === "string" && body.error.trim() ? `it said: ${body.error.trim().slice(0, 120)}` : `it answered ${response.status}`;
-      steps.push({ id: "key", ok: false, detail: `the key was not accepted: ${said}` });
+      steps.push({ id: "key", ok: false, detail: `The key was not accepted: ${said}` });
       return { ok: false, steps };
     }
     token = offered;
-    steps.push({ id: "key", ok: true, detail: "the key was accepted" });
+    steps.push({ id: "key", ok: true, detail: "The key was accepted" });
   } catch (error) {
     steps.push({ id: "key", ok: false, detail: why(error) });
     return { ok: false, steps };
@@ -134,11 +134,11 @@ export async function connectToMachine(target, { fetch: request = fetch, timeout
     const response = await request(`${origin}/parallax/bots`, { redirect: "error", signal: AbortSignal.timeout(timeoutMs), headers: { accept: "application/json", authorization: `Bearer ${token}` } });
     const bots = parseBots(await response.json().catch(() => null));
     if (!response.ok || !bots) {
-      steps.push({ id: "bot", ok: false, detail: `the machine could not list its bots (${response.status})` });
+      steps.push({ id: "bot", ok: false, detail: `The machine could not list its bots (${response.status})` });
       return { ok: false, steps };
     }
     if (!bots.length) {
-      steps.push({ id: "bot", ok: false, detail: "the machine answered and took the key, but no bot is running there yet" });
+      steps.push({ id: "bot", ok: false, detail: "The machine answered and took the key, but no bot is running there yet" });
       return { ok: false, steps, name: hello.name };
     }
     const named = bots.map((bot) => bot.name);
@@ -230,4 +230,16 @@ export function createOwnCloudStore({ file, encryption, fs = { readFile, writeFi
       return { ok: true, state: null };
     },
   };
+}
+
+/**
+ * The four channels, wired here rather than in main.mjs: that file has a size ratchet, and this is the same shape as
+ * every other feature that installs its own handlers. `guarded` is main's localWorkspaceOnly, so a server page or a
+ * paired device cannot reach the machine through this computer.
+ */
+export function installOwnCloudChannels({ ipcMain, guarded, store }) {
+  ipcMain.handle("own-cloud:state", guarded("own-cloud:state", () => store().state()));
+  ipcMain.handle("own-cloud:connect", guarded("own-cloud:connect", (_event, target) => store().connect({ origin: target?.origin, key: target?.key })));
+  ipcMain.handle("own-cloud:check", guarded("own-cloud:check", () => store().check()));
+  ipcMain.handle("own-cloud:disconnect", guarded("own-cloud:disconnect", () => store().disconnect()));
 }
