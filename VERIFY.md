@@ -87,9 +87,8 @@ Not yet swept, in this order:
   skins.test.ts assert that every stylesheet block is a registered skin again (it currently checks the other
   direction only).
 - `SITE_URL` is still `https://dusk.bot`, so docs links point at the upstream project. Decide the real URL.
-- `build/icon.icns`, `build/icon.ico` and `build/icon.iconset/` still hold the upstream logo: this box has no icns or ico
-  packer. `build/icon.svg` and `build/icon-1024.png` are the new mark, so electron-builder regenerates the mac and
-  Windows icons from those when it runs; confirm it did, or pack the two by hand, before a packaged build ships.
+- `build/icon.ico` now contains the sprout mark at seven sizes; the Windows app still needs an installer smoke check.
+  `build/icon.icns` and `build/icon.iconset/` still hold the upstream logo; replace and verify them before any macOS build ships.
 - The mark now stands where the plug illustration did on the connect screen (src/components/ParallaxMark.tsx, the sprout
   geometry with the ball in cream). The rest of the upstream art set (`src/assets/art/*.webp`, 33 pixel-art drawings
   behind `Art`) is untouched and still theirs; it shows in step headers, empty states and the connectors window. A
@@ -180,3 +179,5 @@ still in all sixteen locale files as dead data; nothing reads them.
 ## Package CI follow-up
 
 The private fork's first reported package run failed all three jobs. The workflow now records job conclusions and failed step names with GitHub job links on `ci-status`, without copying raw build logs into Git. Wait for the exact pushed commit before calling any package available. Android's per-run test signature does not support in-place upgrades across runs. Desktop installers still need launch verification and native icon checks.
+
+The Android CI candidate uses `app.parallax.mobile` so it does not replace an installed dusk bot app. It has no Firebase push configuration and does not register upstream app links; launch and manual local use are the test scope. Normal Android build paths still require their existing push configuration. CI checks that the APK installs and remains in the foreground on an Android emulator before publishing it. A physical device and pairing are still unverified.

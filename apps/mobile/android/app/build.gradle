@@ -7,6 +7,7 @@ def releaseValue = { String name ->
     if (!value && project.hasProperty(name)) value = project.property(name)
     return value ?: null
 }
+def parallaxLocalTest = System.getenv('PARALLAX_LOCAL_TEST_APK') == '1'
 def uploadKeystore = releaseValue('ANDROID_UPLOAD_KEYSTORE_PATH')
 def uploadSigning = uploadKeystore && file(uploadKeystore).exists() &&
         releaseValue('ANDROID_UPLOAD_KEY_ALIAS') && releaseValue('ANDROID_UPLOAD_STORE_PASSWORD') && releaseValue('ANDROID_UPLOAD_KEY_PASSWORD')
@@ -15,7 +16,14 @@ android {
     namespace = "bot.dusk.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "bot.dusk.mobile"
+        applicationId(parallaxLocalTest ? "app.parallax.mobile" : "bot.dusk.mobile")
+        manifestPlaceholders = [localLinkScheme: parallaxLocalTest ? 'parallax-test' : 'duskbot',
+            appLinkHost: parallaxLocalTest ? 'parallax.invalid' : 'dusk.bot']
+        if (parallaxLocalTest) {
+            resValue 'string', 'launcher_name', 'Parallax'
+        } else {
+            resValue 'string', 'launcher_name', 'dusk bot'
+        }
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // every Play upload needs a higher versionCode: DUSK_ANDROID_VERSION_CODE=2 scripts/build-android-release.sh

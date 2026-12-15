@@ -153,8 +153,23 @@ jobs:
           export DUSK_ANDROID_KEYSTORE_PASSWORD="parallax-$GITHUB_RUN_ID" DUSK_ANDROID_KEY_PASSWORD="parallax-$GITHUB_RUN_ID" DUSK_ANDROID_KEY_ALIAS=parallax
           keytool -genkeypair -keystore "$DUSK_ANDROID_KEYSTORE" -alias parallax -keyalg RSA -keysize 2048 -validity 2 \
             -storepass "$DUSK_ANDROID_KEYSTORE_PASSWORD" -keypass "$DUSK_ANDROID_KEY_PASSWORD" -dname "CN=Parallax" > /dev/null
-          DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a DUSK_ANDROID_APK_OUT="$RUNNER_TEMP/apk" apps/mobile/scripts/build-android-apk.sh
+          PARALLAX_LOCAL_TEST_APK=1 DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a,x86_64 DUSK_ANDROID_APK_OUT="$RUNNER_TEMP/apk" apps/mobile/scripts/build-android-apk.sh
           mv "$RUNNER_TEMP/apk/dusk-bot-1.2.apk" "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and launch Parallax on an emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash apps/mobile/scripts/parallax-apk-smoke.sh "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
       - name: Report what was built
         run: |
           echo "commit: $(git rev-parse HEAD)"

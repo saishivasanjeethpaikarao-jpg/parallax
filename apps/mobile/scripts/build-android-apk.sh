@@ -41,7 +41,15 @@ pnpm --filter @duskbot/mobile build
 echo "== release gate"
 node apps/mobile/scripts/release-gate.mjs
 echo "== cap sync android"
-dusk_google_services "$mobile"
+if [ "${PARALLAX_LOCAL_TEST_APK:-}" = 1 ]; then
+  # A local-only sideload build must not use a cloud push project or claim the installed upstream app's identity.
+  [ ! -e "$mobile/android/app/google-services.json" ] || {
+    echo "error: local Parallax APK requires a clean checkout without google-services.json" >&2
+    exit 1
+  }
+else
+  dusk_google_services "$mobile"
+fi
 (cd "$mobile" && npx cap sync android)
 echo "== gradle assembleRelease ($DUSK_ANDROID_VERSION_NAME, code $DUSK_ANDROID_VERSION_CODE, $DUSK_ANDROID_ABIS)"
 # the upload key must not sign this one: apksigner signs it with the release key below
