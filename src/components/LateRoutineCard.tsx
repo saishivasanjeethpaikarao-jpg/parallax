@@ -1,6 +1,7 @@
 import { AlarmClock } from "../icons";
 import type { AsleepWork } from "@/lib/asleep-work";
 import { useUpsellShown } from "@/lib/cloud-upsell";
+import { OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { activeLocale, t } from "@/lib/i18n";
 import type { LateRoutineRun } from "@/lib/late-routine";
 import { routineDateTime } from "@/lib/routine-display";
@@ -33,16 +34,23 @@ export function LateRoutineCard({ late, now, onStart, onNotNow }: { late: LateRo
   </NoticeCard>;
 }
 
-/** A bot was working when this computer went to sleep. Shown once, in the corner, never over a chat. */
+/** A bot was working when this computer went to sleep. Shown once, in the corner, never over a chat.
+ *
+ * This is information, not an offer: with `OWN_CLOUD_ONLY` there is no cloud to sell, so the notice says what happened
+ * and offers one plain way to close it. The upsell variant stays behind the same constant as the rest of the offers. */
 export function AsleepWorkCard({ slept, onStart, onNotNow }: { slept: AsleepWork; onStart: () => void; onNotNow: () => void }) {
-  useUpsellShown("app_asleep");
+  if (!OWN_CLOUD_ONLY) useUpsellShown("app_asleep");
   const device = deviceWord();
   return <NoticeCard titleId="asleep-work-title" notice="asleep-work" icon={AlarmClock} pixel="laptop"
     title={t("notices.asleep.title", { name: slept.name, device })} onDismiss={onNotNow}>
     <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">{t("notices.asleep.body", { device })}</p>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <button type="button" data-asleep-work-start="" className={PRIMARY_BUTTON} onClick={onStart}>{t("routines.late.start")}</button>
-      <NotNowButton onClick={onNotNow} />
+      {OWN_CLOUD_ONLY
+        ? <button type="button" data-asleep-work-got-it="" className="ui-button min-h-9 px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" onClick={onNotNow}>{t("notices.asleep.gotIt")}</button>
+        : <>
+          <button type="button" data-asleep-work-start="" className={PRIMARY_BUTTON} onClick={onStart}>{t("routines.late.start")}</button>
+          <NotNowButton onClick={onNotNow} />
+        </>}
     </div>
   </NoticeCard>;
 }

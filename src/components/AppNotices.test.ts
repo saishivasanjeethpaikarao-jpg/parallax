@@ -132,6 +132,7 @@ let session: Map<string, string>;
 const returning = () => { f.state.bots = [{ tasks: [{ threadId: "t", createdAt: 1, usage: { turns: 50 } }] }]; };
 const launchCardsSeen = () => { desk.saved = { seen: [WHATS_NEW_NOTICE] }; storage.set(GROK_MOVE_NOTICE, "1"); };
 const hints = () => f.state.config.onboarding.hintsSeen as string[];
+const none_ = (html: string, texts: string[]) => texts.forEach(text => expect(html, text).not.toContain(text));
 
 beforeEach(() => {
   vi.clearAllMocks(); vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
@@ -206,15 +207,18 @@ describe("the corner card after the update, which this build never shows", () =>
     expect(org).not.toContain(INTRO); expect(org).not.toContain(STAR);
   });
 
-  it("shows nothing when a bot worked while this computer slept", async () => {
-    // the slept-pause notice was only ever shown inside the cloud offer card, so with the offer off it is silent.
-    // VERIFY.md records that it needs a home of its own, with no cloud call to action, in its own change.
+  it("tells a person a bot paused while this computer slept, and offers nothing to buy", async () => {
     sleep.found = { botId: "q", name: "Quill", wokeAt: NOW };
     launchCardsSeen();
     const html = await launch();
-    expect(html).toBe("");
-    expect(html).not.toContain("Get dusk cloud");
+    expect(html).toContain("Quill paused while this Mac slept");
+    expect(html).toContain("Bots on this Mac stop while it sleeps, so their work waits until it wakes.");
+    expect(html).toContain(">Got it<");
+    none_(html, ["dusk cloud", "Get dusk cloud", "Start", "free trial", "plan", "upgrade"]);
     expect(track).not.toHaveBeenCalledWith("upsell_shown", { source: "app_asleep" });
+    // one plain way to close it, and closing it is the end of it
+    press("Got it"); await flush();
+    expect(render()).not.toContain("Quill paused while this Mac slept");
     sleep.found = null;
   });
 

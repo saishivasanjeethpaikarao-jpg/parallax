@@ -5,7 +5,7 @@ import type { CloudAccountState } from "../../electron/cloud-account.mjs";
 import type { CloudOffer } from "../../electron/cloud-home.mjs";
 import { api, useStore } from "@/state/store";
 import { track } from "@/lib/analytics";
-import { buyOfferAllowed, cloudNoticeKind, cloudPlanView, cloudTrialNotice, cloudTrialView, offerTrialDays } from "@/lib/cloud-plan";
+import { buyOfferAllowed, cloudNoticeKind, cloudPlanView, cloudTrialNotice, cloudTrialView, offerTrialDays, OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { jobRoutine, useCloudIntent } from "@/lib/cloud-intent";
 import { isInvested } from "@/lib/cloud-upsell";
 import { CLOUD_INTENT_GIVEN, cloudSetupStage } from "@/lib/cloud-setup";
@@ -149,7 +149,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     [TWO_PLACES_NOTICE]: twoFact,
     [ROUTINE_SLEEP_NOTICE]: moving ? false : moving === null || sleep === undefined ? null : cloudCardDue(sleep),
     [LATE_ROUTINE_NOTICE]: moving ? false : moving === null ? null : cloudCardDue(late),
-    [ASLEEP_NOTICE]: moving ? false : moving === null ? null : cloudCardDue(slept),
+    [ASLEEP_NOTICE]: moving ? false : moving === null ? null : OWN_CLOUD_ONLY ? Boolean(slept) : cloudCardDue(slept),
     [CLOUD_INTRO]: moving ? false : moving === null ? null : introDue(),
     [CLOUD_TRIAL_NOTICE]: planBridge && plan === null ? null : Boolean(key && (trialDue || trialOpen === key)),
     [CLOUD_NOTICE]: !view ? false : view.kind === "unknown" ? null

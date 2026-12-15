@@ -70,8 +70,8 @@ shows the machine as unreachable rather than hanging on a spinner.
   sidebar's cloud card, the Pro settings card's offer row and every inline upsell. `Add a cloud` stays, in every
   state, with no trial or price beside it, because that is the connect action rather than a purchase. Twenty-two
   tests that asserted the offers now assert their absence, each keeping its own scenario.
-- The slept-pause notice lived inside the offer card and is now silent; it needs a home of its own, with no cloud
-  call to action, in its own change.
+- The slept-pause notice has a home of its own: the same information, one plain "Got it", no cloud call to action
+  and no upsell count. It is due on its own rather than only when the cloud card was.
 - The usage meter is next (`CloudUsageCard`, `PlanUsage`, `UsagePane`, `BotLimitPopup`, the room and disk cards),
   then the account copy: "not connected yet" with the connect action where their sign-in is today. The meter is
   the bigger half because those components also carry the local bot limits.
