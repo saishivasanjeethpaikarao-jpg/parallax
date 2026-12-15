@@ -106,7 +106,10 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Publish as a test build
-        if: github.repository == 'saishivasanjeethpaikarao-jpg/parallax' && github.event.repository.private
+        # the repo is public (the owner made it so on 2026-12-15), so a tagged build publishes a public prerelease:
+        # the same audience he chose when he made it public, and a link that stays. It is labelled a test build and
+        # says the desktop installers are unsigned and the APK is signed with a key made inside the run.
+        if: github.repository == 'saishivasanjeethpaikarao-jpg/parallax'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -207,7 +210,10 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Publish as a test build
-        if: github.repository == 'saishivasanjeethpaikarao-jpg/parallax' && github.event.repository.private
+        # the repo is public (the owner made it so on 2026-12-15), so a tagged build publishes a public prerelease:
+        # the same audience he chose when he made it public, and a link that stays. It is labelled a test build and
+        # says the desktop installers are unsigned and the APK is signed with a key made inside the run.
+        if: github.repository == 'saishivasanjeethpaikarao-jpg/parallax'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -282,7 +288,10 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Publish as a test build
-        if: github.repository == 'saishivasanjeethpaikarao-jpg/parallax' && github.event.repository.private
+        # the repo is public (the owner made it so on 2026-12-15), so a tagged build publishes a public prerelease:
+        # the same audience he chose when he made it public, and a link that stays. It is labelled a test build and
+        # says the desktop installers are unsigned and the APK is signed with a key made inside the run.
+        if: github.repository == 'saishivasanjeethpaikarao-jpg/parallax'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
