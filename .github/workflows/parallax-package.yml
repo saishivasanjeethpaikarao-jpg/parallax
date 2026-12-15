@@ -1,0 +1,132 @@
+# Our packages, built on GitHub's runners rather than on a laptop: the Windows
+# installer, the Linux deb and AppImage, and the Android APK, each uploaded as a
+# run artifact so anyone can download what came out of a commit.
+#
+# This sits beside the upstream workflows rather than replacing them:
+# package-win.yml, package-linux.yml and android-smoke.yml stay exactly as they
+# are (manual, artifact-only, signed with their own secrets), and ci.yml and the
+# rest are untouched. Those build dusk bot's artefacts under its name; this one
+# builds Parallax's.
+#
+# The Windows and Linux builds here are unsigned on purpose: this repository has
+# no code-signing certificate. The installer runs, and Windows will warn.
+name: Parallax packages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Package
+        shell: bash
+        run: |
+          pnpm package:prepare
+          pnpm build:cua:win
+          pnpm exec electron-builder --config build/electron-builder.yml --win --x64 --publish never -c.productName=Parallax
+      - name: Report what was built
+        shell: bash
+        run: |
+          echo "version: $(node -p "require('./package.json').version")"
+          echo "commit:  $(git rev-parse HEAD)"
+          ls -lh release/*.exe || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parallax-windows-installer
+          path: |
+            release/*.exe
+            release/*.blockmap
+          retention-days: 14
+          if-no-files-found: error
+
+  linux:
+    name: Linux packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Package
+        run: |
+          pnpm package:prepare
+          pnpm build:cua:linux
+          pnpm exec electron-builder --config build/electron-builder.yml --linux --x64 --publish never -c.productName=Parallax
+      - name: Report what was built
+        run: |
+          echo "version: $(node -p "require('./package.json').version")"
+          echo "commit:  $(git rev-parse HEAD)"
+          ls -lh release/*.deb release/*.AppImage || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parallax-linux-packages
+          path: |
+            release/*.deb
+            release/*.AppImage
+          retention-days: 14
+          if-no-files-found: error
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Build the APK with a throwaway key
+        run: |
+          export DUSK_ANDROID_KEYSTORE="$RUNNER_TEMP/parallax.keystore"
+          export DUSK_ANDROID_KEYSTORE_PASSWORD="parallax-$GITHUB_RUN_ID" DUSK_ANDROID_KEY_PASSWORD="parallax-$GITHUB_RUN_ID" DUSK_ANDROID_KEY_ALIAS=parallax
+          keytool -genkeypair -keystore "$DUSK_ANDROID_KEYSTORE" -alias parallax -keyalg RSA -keysize 2048 -validity 2 \
+            -storepass "$DUSK_ANDROID_KEYSTORE_PASSWORD" -keypass "$DUSK_ANDROID_KEY_PASSWORD" -dname "CN=Parallax" > /dev/null
+          DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a DUSK_ANDROID_APK_OUT="$RUNNER_TEMP/apk" apps/mobile/scripts/build-android-apk.sh
+      - name: Report what was built
+        run: |
+          echo "commit: $(git rev-parse HEAD)"
+          ls -lh "$RUNNER_TEMP/apk" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parallax-android-apk
+          path: ${{ runner.temp }}/apk/*.apk
+          retention-days: 14
+          if-no-files-found: error
