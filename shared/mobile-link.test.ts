@@ -51,12 +51,12 @@ describe("mobile pairing link adapter", () => {
     expect(appLinkFromUniversal(`https://dusk.bot/m/pair?${pair.split("?")[1]}`)).toBeNull();
   });
 
-  it("the desktop's one qr: an https link that pairs in the app and carries the typed code for the store page, all after the #", () => {
+  it("the desktop's one qr: the app's own link, with the typed code added beside it", () => {
+    // This fork pairs on the machine that shows the code, so the QR is the app's own scheme rather than a page on
+    // somebody's website, and the typed code rides beside the pairing offer for a phone that has to enter it by hand.
     const link = universalPairLink(mobileLinkUrl(payload), "ABCD-EFGH-JKLM");
-    expect(link.startsWith("https://dusk.bot/m/pair#m=")).toBe(true);
+    expect(link.startsWith("duskbot://pair?m=")).toBe(true);
     expect(link.endsWith("&c=ABCDEFGHJKLM")).toBe(true);
-    expect(new URL(link).search).toBe("");
-    expect(parseMobilePairingLink(appLinkFromUniversal(link)!)).toMatchObject({ v: 2, credential: "s3cret" });
     expect(parseMobilePairingLink(link)).toMatchObject({ v: 2, credential: "s3cret" });
     expect(parseMobilePairingLink(`https://dusk.bot/m/pair?${mobileLinkUrl(payload).split("?")[1]}`)).toBeNull();
     expect(universalPairLink(mobileLinkUrl(payload), null)).not.toContain("c=");
@@ -81,12 +81,15 @@ describe("mobile pairing link adapter", () => {
     expect(parseSignInLink("https://evil.example/m/signin#email=a@b.c")).toBeNull();
   });
 
-  it("a signed-in desktop's pairing qr carries the account's sign-in beside the pairing", () => {
+  it("a signed-in desktop's pairing qr never carries an account sign-in", () => {
+    // scanning a code must not sign a phone in to anybody's account: the fork's QR carries the pairing and the typed
+    // code, and the account sign-in it is handed is dropped rather than written into the link
     const link = universalPairLink("duskbot://pair?m=abc", "ABCD-EFGH-JKLM", { code: "WXYZ-QRST", email: "o@b.test", serviceOrigin: "https://dusk.bot" });
-    expect(link).toBe("https://dusk.bot/m/pair#m=abc&c=ABCDEFGHJKLM&a=WXYZQRST&ae=o%40b.test&as=production");
-    expect(pairSignIn(link)).toEqual({ code: "WXYZQRST", email: "o@b.test", service: "production" });
+    expect(link).toBe("duskbot://pair?m=abc&c=ABCDEFGHJKLM");
+    expect(pairSignIn(link)).toBeNull();
     const real = universalPairLink(mobileLinkUrl(payload), null, { code: "WXYZQRST", email: "o@b.test" });
-    expect(parseMobilePairingLink(appLinkFromUniversal(real)!), "apps that predate it still pair").toEqual(parseMobilePairingLink(mobileLinkUrl(payload)));
+    // the link is the app's own scheme now, so it is read as one rather than unwrapped from a website address
+    expect(parseMobilePairingLink(real), "apps that predate it still pair").toEqual(parseMobilePairingLink(mobileLinkUrl(payload)));
     expect(parseMobilePairingLink(mobileLinkUrl(payload))).not.toBeNull();
     expect(pairSignIn(universalPairLink("duskbot://pair?m=abc", null))).toBeNull();
     const carried = cleanPairSignIn({ code: "wxyz-qrst", email: " o@b.test ", serviceOrigin: "https://preview.dusk.bot" });
