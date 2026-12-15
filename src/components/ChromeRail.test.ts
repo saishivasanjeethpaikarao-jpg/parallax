@@ -22,9 +22,10 @@ it("the rail's page draws no places, only what a sheet needs, in the skin of the
   await act(async () => { await refreshPlaces(); root!.render(createElement(ChromeRail)); });
   await act(async () => { await Promise.resolve(); });
   expect(host.querySelectorAll("[data-rail-place], [data-places-rail]"), "no strip of places, though main listed two").toHaveLength(0);
-  act(() => skinOf("midnight"));
-  expect(document.documentElement.dataset.skin).toBe("midnight");
+  // this fork ships two skins; the rail wears the one the page beside it uses and refuses anything else
+  act(() => skinOf("parallax-ink"));
+  expect(document.documentElement.dataset.skin).toBe("parallax-ink");
   act(() => skinOf("<b>"));
-  expect(document.documentElement.dataset.skin).toBe("midnight");
+  expect(document.documentElement.dataset.skin).toBe("parallax-ink");
   expect(applySkin, "the page's choice, never sent back to main as this one's").not.toHaveBeenCalled();
 });
