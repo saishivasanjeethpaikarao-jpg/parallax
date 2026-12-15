@@ -16,7 +16,9 @@ describe("filterTasks", () => {
   });
 
   it("matches titles case-insensitively", () => {
-    expect(filterTasks(tasks, "dusk b").map((task) => task.title)).toEqual(["Parallax Update"]);
+    // the query was left naming the old product after the rebrand; the title is "Parallax Update" now, and the mixed
+    // case here is what proves the match ignores case
+    expect(filterTasks(tasks, "PARALLAX u").map((task) => task.title)).toEqual(["Parallax Update"]);
   });
 
   it("ranks prefix hits ahead of substring hits, keeping input order in each tier", () => {
