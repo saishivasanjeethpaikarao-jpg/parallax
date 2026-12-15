@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { MASCOT_INK, type MausColor, type MausMotion, type MausState } from "@/lib/mascot";
 import { DuskMark, type DuskMarkHandle } from "./mascot-view";
+import { BotFace, faceSpecFor, type BotFaceSpec } from "./BotFace";
 import { hoverGaze, type MarkReaction } from "./mascot-engine";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
 import { bodyShapeFor, type StoredBodyId } from "../../shared/bot-body";
@@ -171,6 +172,9 @@ function MausAvatarComponent(
 export const MausAvatar = memo(forwardRef(MausAvatarComponent));
 
 export type BotAvatarProps = Omit<MausAvatarProps, "color" | "gradient"> & {
+  /** Draw the bot's face from the face model instead of the mascot. Lists set it, so a bot in a sidebar or a picker is
+   * never the cat the app shipped with; surfaces that animate the mascot's states leave it off for now. */
+  face?: boolean;
   readable?: boolean;
   bot: {
     id?: string;
@@ -201,7 +205,7 @@ export function resolveBotAvatarOutcome(params: {
   return "flatImage";
 }
 
-export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotProps }: BotAvatarProps) {
+export function BotAvatar({ bot, size = 44, label, readable = false, face = false, ...mascotProps }: BotAvatarProps) {
   const profile = botAvatarProfile(bot);
   const dressed = useHalloweenDressed();
   const [imageFailed, setImageFailed] = useState(false);
@@ -213,6 +217,15 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
     hasUrl: Boolean(profile.avatarUrl),
     imageFailed,
   });
+
+  if (outcome !== "flatImage" && face) {
+    const stored = (bot as { face?: BotFaceSpec }).face ?? null;
+    return (
+      <span role="img" aria-label={label ?? bot.name} className="inline-flex shrink-0">
+        <BotFace spec={faceSpecFor(bot.id, stored)} size={size} surface={readable ? "dark" : "light"} />
+      </span>
+    );
+  }
 
   if (outcome !== "flatImage") {
     return (

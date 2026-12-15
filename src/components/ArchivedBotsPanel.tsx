@@ -84,7 +84,7 @@ export function ArchivedBotRow({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5">
-      <BotAvatar bot={bot} state="happy" size={32} animated={false} />
+      <BotAvatar bot={bot} state="happy" size={32} animated={false} face />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="truncate text-[13px] leading-[18px] tracking-[0.015em] text-ink">{bot.name}</div>
         <div className="truncate text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary">{bot.title || t("sidebar.archived.botFallback")}</div>
