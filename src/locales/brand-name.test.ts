@@ -17,10 +17,17 @@ const SHOWN = [
 // a path or the bundle itself (Parallax.app, Logs/Parallax), and comments, keep the bundle's name
 const NOT_SHOWN = /^\s*(?:#|\/\/|\/?\*)|Parallax\.app|\/Parallax\b/;
 
-describe("the name is Parallax, lowercase", () => {
-  it("in every locale, except where it names the app as System Settings lists it", () => {
+// This fork is Parallax, a proper noun, so the name is capitalised everywhere a person reads it. What this file
+// guards is that the name it replaced is gone: upstream's own rule here required a lowercase "dusk bot", and the
+// rebrand rewrote the words without rewriting the rule, which left the guard failing on its own product's name.
+// The old brand may not come back, in any casing, and the new one is spelled one way.
+const OLD_BRAND = /\bdusk bot\b/i;
+const WRONG_CASE = /\bPARALLAX\b|\bparallax\b/;
+
+describe("the name is Parallax", () => {
+  it("in every locale, with no trace of the name it replaced", () => {
     const offending = Object.entries(locales).flatMap(([code, pack]) => Object.entries(pack)
-      .filter(([key, value]) => /Parallax/i.test(value ?? "") && /Parallax|Dusk bot|dusk Bot/.test(value!) && !SETTINGS_NAME.has(key))
+      .filter(([key, value]) => typeof value === "string" && !SETTINGS_NAME.has(key) && (OLD_BRAND.test(value) || WRONG_CASE.test(value)))
       .map(([key]) => `${code}:${key}`));
     expect(offending).toEqual([]);
   });
@@ -28,7 +35,7 @@ describe("the name is Parallax, lowercase", () => {
   it("in the OS prompt, the site's titles and the installer's lines", () => {
     const offending = SHOWN.flatMap((file) => readFileSync(join(ROOT, file), "utf8").split("\n")
       .map((line, index) => [line, index + 1] as const)
-      .filter(([line]) => /Parallax/.test(line) && !NOT_SHOWN.test(line))
+      .filter(([line]) => !NOT_SHOWN.test(line) && (OLD_BRAND.test(line) || WRONG_CASE.test(line)))
       .map(([, at]) => `${file}:${at}`));
     expect(offending).toEqual([]);
   });
