@@ -750,3 +750,36 @@ assistant-notes (20), mobile-link (13), headless/main (6), agents-catalog-wire (
 (10), app-prefs (1), PairPage (8), the monochrome icon (3). Not run here and left to the runner: `server/index`,
 `steer-e2e`, `branching`, `decision-log-wiring`, `post-to-room`, `claude-account-api`, `browser-codex-path`, and
 `src/components/ChromeRail` (the DOM suite cannot bundle the server's SQLite module on this box).
+
+## The sweep, pass 4 (16 Dec)
+
+Sorted by cause, not by file. Five more suites, and two bugs a person would actually hit.
+
+Code that was wrong:
+
+- `shared/tool-scope-support.ts` had no row for the fork's own `free-chain`, so a bot on it was told "native tool
+  selection is not supported by this engine", which is false: every hop is the OpenAI-compatible driver, and that one
+  narrows native tools and gates MCP servers. It carries `native-and-mcp` now.
+- `src/lib/analytics-allowlist.ts` did not know `free-chain` either, so every turn on the free brain was counted as
+  `other`. It has its own `free_chain` slug.
+- Four e2e harnesses seeded `~/.duskbot` and then started the server, which reads `~/.parallax`: it booted with no
+  provider instances and refused every send with 409 `provider instance "…" is unavailable`.
+  `server/{steer-queue,comms,cloud-home-server,remote-sessions}.test.ts`. steer-queue (46) and comms (34) are green
+  here with the folder corrected; the other two still fail on their own causes, below.
+
+Tests that named the previous product:
+
+- `server/host/app-settings.test.ts` asked for the "midnight" skin, which this fork does not ship; it asks for
+  `parallax-ink` and says why.
+- `server/drivers/agents-catalog-goldens/bridged.profiles.json` was the one pin file the rename left behind, so its
+  sha256s had been wrong since the fork. Regenerated through the file's own switch: every byte count and tool name is
+  unchanged, only the hashes move.
+- `server/box-memory.test.ts` and `server/legacy-migration.test.ts` expected `~/.duskbot`.
+- `scripts/testing/web-app-assets.test.ts` expected the old manifest name.
+- `server/model-providers.test.ts` expected anthropic first in the catalog; the fork's free chain heads it.
+
+Run here, green: steer-queue (46), comms (34), model-providers (19), app-settings (2), agents-bridge-wire (31),
+tool-scope-coverage (1), box-memory (2), legacy-migration (2), web-app-assets (1), analytics-allowlist (8).
+Still red and being narrowed: cloud-home-server (6, one of them the Windows-path rewrite line), remote-sessions,
+`server/mcp-server` (its seed folder was already correct, so its cause is elsewhere), and the skin-contrast guard,
+left alone on purpose as the parent asked.

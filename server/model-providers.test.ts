@@ -21,8 +21,11 @@ describe("the bundled catalog", () => {
   });
 
   it("groups our providers first, then every other provider with an address", () => {
+    // This fork's own free chain heads the catalog ("Free brain" in shared/model-providers.ts), so it is the first
+    // group; a provider with a key is still marked connected wherever it sits in the list.
     const groups = catalogGroups(catalog, new Set(["anthropic"]));
-    expect(groups[0]).toMatchObject({ providerId: "anthropic", connected: true });
+    expect(groups[0]).toMatchObject({ providerId: "freechain" });
+    expect(groups.find((group) => group.providerId === "anthropic")).toMatchObject({ connected: true });
     expect(groups.some((group) => group.providerId.startsWith("catalog:"))).toBe(true);
     expect(groups.find((group) => group.providerId === "openrouter")!.models.length).toBeGreaterThan(100);
     const more = moreProviders(catalog);
