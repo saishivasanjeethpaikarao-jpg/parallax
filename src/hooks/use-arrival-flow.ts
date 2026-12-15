@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from "@/components/mascot-clock";
 const ARRIVAL = "[data-arrival]";
 const MESSAGE_ROW = "[data-message-row]";
 
-/** A new row with no entrance of its own (a card, a chip): inserted whole at full opacity, rising this far into place (px)
+/** A new row with no entrance of its own (a card, a chip): rises this far into place (px) while fading in
  * over ROW_ENTER_MS on ROW_ENTER_EASE. */
 export const ROW_RISE_PX = 12;
 export const ROW_ENTER_MS = 240;
@@ -136,12 +136,13 @@ function play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimation
   }
 }
 
-/** One row's entrance: a rise with no fade, no scale and no stagger. */
+/** One row's entrance: a rise and fade with no scale or stagger. */
 export function rowEnter(row: HTMLElement, send = false): Animation | null {
   if (!canAnimate(row)) return null;
   return play(
     row,
-    [{ transform: `translateY(${send ? SEND_RISE_PX : ROW_RISE_PX}px)` }, { transform: "translateY(0px)" }],
+    send ? [{ transform: `translateY(${SEND_RISE_PX}px)` }, { transform: "translateY(0px)" }]
+      : [{ transform: `translateY(${ROW_RISE_PX}px)`, opacity: 0.35 }, { transform: "translateY(0px)", opacity: 1 }],
     send ? { duration: sendFlow().duration, easing: sendFlow().easing } : { duration: ROW_ENTER_MS, easing: ROW_ENTER_EASE },
   );
 }

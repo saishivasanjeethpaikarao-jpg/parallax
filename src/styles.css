@@ -172,7 +172,7 @@ a.link-pill:focus-visible {
   0%, 95%, 100% { transform: scaleY(1); }
   96.5%, 98% { transform: scaleY(0.08); }
 }
-[data-live="off"] :is(.bot-face-live, .bot-face-eyes) { animation-play-state: paused; }
+.bot-face-live[data-live="off"], .bot-face-live[data-live="off"] .bot-face-eyes { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   :is(.bot-face-live, .bot-face-eyes) { animation: none; }
 }
@@ -180,36 +180,6 @@ a.link-pill:focus-visible {
 @layer base {
   /* the wordmark and the page's own titles are set in the display face; interface text stays Inter */
   :is(h1, h2, .font-display) { font-family: var(--font-display); font-feature-settings: "lnum" 1; }
-}
-
-/* ── the faces, alive ──────────────────────────────────────────────────────
-   The smallest motion that reads as alive: a breath, and a blink on the bot's
-   own rhythm (--blink, --breath, set per bot in BotFace.tsx). Nothing bounces
-   and nothing spins. A window that is not focused, or a page that is hidden,
-   pauses them outright rather than letting the browser throttle them, and a
-   person who asked for less motion gets a still face. */
-.bot-face-live {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bot-face-breathe var(--breath, 7s) ease-in-out infinite;
-}
-.bot-face-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bot-face-blink var(--blink, 4.6s) linear infinite;
-}
-@keyframes bot-face-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.014); }
-}
-/* the blink is over in a tenth of the cycle: closed, and open again before the eye can be seen shut */
-@keyframes bot-face-blink {
-  0%, 95%, 100% { transform: scaleY(1); }
-  96.5%, 98% { transform: scaleY(0.08); }
-}
-[data-live="off"] :is(.bot-face-live, .bot-face-eyes) { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  :is(.bot-face-live, .bot-face-eyes) { animation: none; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -2409,6 +2379,15 @@ body {
   50% { opacity: 0; }
 }
 /* new message settle-in: subtle, fast, GPU-only */
+@keyframes computer-tab-in {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-panel-tabpanel="computer"] { animation: computer-tab-in var(--motion-slow) var(--ease-standard) both; }
+}
+
 @keyframes msg-in {
   from { transform: translateY(4px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }

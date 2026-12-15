@@ -149,6 +149,12 @@ focus emulation disabled, so the real-window path needs one look on a desktop bu
 Not built yet: a separate one-shot reaction when a message lands. Today the face reacts by changing mood, which is a
 state change rather than a beat; the motion system pass is where the arrival beat belongs.
 
+## Motion follow-up
+
+A new reply's ID cues a 460 ms eye change in the chat header. Entering another thread or hydrating old history sets the baseline without playing the cue. Transcript rows with no entrance of their own rise and fade. The Computer tab's existing content slides up 6 px and fades in; this pass does not change how the computer works. Reduced motion skips those effects, and the browser fixture confirmed the face animation switches off. The fixture also showed the reply face returning to idle after the cue, and the panel entrance; it did not send to an AI or exercise a real computer.
+
+The six targeted suites (Avatar, BotFace, live-motion, ChatView rows, arrival flow and bot settings) passed 153 tests. The face's own CSS now pauses its breath as well as its eyes on blur; real desktop focus and a reply from a connected engine still need smoke checks. The press/hover pass has centralized durations in many surfaces but is not an exhaustive interaction or accessibility audit.
+
 ## Removed this run: the feedback button
 
 The sidebar's Give feedback card, its right-click Hide, the profile menu's row (desktop and phone), the Settings

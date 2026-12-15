@@ -5,10 +5,11 @@
 // The rules that keep a made-up face looking like it belongs: one flat colour and ink, no gradients, no outlines, every
 // shape drawn on the same 100-unit grid with the head centred at 50,52 and the features in the upper half, and one
 // silhouette feature per shape so the face still reads at 24 pixels in a sidebar.
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 
 import type { InkFace } from "./inkFaces";
 import { useLiveMotion } from "@/lib/live-motion";
+import { usePrefersReducedMotion } from "./mascot-clock";
 
 export type FaceShape = "circle" | "ellipse" | "ghost" | "robot" | "sprout" | "pebble" | "cloud" | "scallop";
 export type FaceEyes = "dots" | "shut" | "square" | "wide";
@@ -182,29 +183,30 @@ export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", cla
   seed?: string;
 }) {
   const live = useLiveMotion();
-  const dx = Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4;
-  const dy = Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.8;
+  const reduced = usePrefersReducedMotion();
+  const dx = live && !reduced ? Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4 : 0;
+  const dy = live && !reduced ? Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.8 : 0;
   const rhythm = rhythmFor(seed ?? face.id);
-  const eyes: typeof face.shapes = [];
-  const rest: typeof face.shapes = [];
+  const eyes: InkFace["shapes"][number][] = [];
+  const rest: InkFace["shapes"][number][] = [];
   for (const shape of face.shapes) {
     if (shape.tag === "circle" && shape.attrs.r === "3.5") eyes.push(shape);
     else rest.push(shape);
   }
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-ink-face={face.id} data-mood={mood}
-      data-live={live ? "on" : "off"} style={{ width: size, height: size, ...rhythm }} className={`bot-face-live ${className ?? ""}`}>
+      data-live={live ? "on" : "off"} style={{ width: size, height: size, ...rhythm } as CSSProperties} className={`bot-face-live ${className ?? ""}`}>
       {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={FACE_SURFACE_LIGHT} /> : null}
       {rest.map((shape, index) => {
         const Tag = shape.tag;
         return <Tag key={`${shape.tag}-${index}`} {...(shape.attrs as unknown as Record<string, string>)} />;
       })}
       <g className="bot-face-eyes">
-        {eyes.map((shape, index) => (
-          <circle key={`eye-${index}`} {...(shape.attrs as unknown as Record<string, string>)}
-            {...((dx !== 0 || dy !== 0) ? { cx: String(Number(shape.attrs.cx) + dx), cy: String(Number(shape.attrs.cy) + dy) } : {})} />
-        ))}
-        {mood === "idle" ? null : <MoodEyes mood={mood} />}
+        <g transform={dx || dy ? `translate(${dx} ${dy})` : undefined}>
+          {mood === "idle" ? eyes.map((shape, index) => (
+            <circle key={`eye-${index}`} {...shape.attrs} />
+          )) : <MoodEyes mood={mood} />}
+        </g>
       </g>
     </svg>
   );

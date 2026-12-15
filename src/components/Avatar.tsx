@@ -13,6 +13,8 @@ import { MASCOT_INK, type MausColor, type MausMotion, type MausState } from "@/l
 import { DuskMark, type DuskMarkHandle } from "./mascot-view";
 import { InkBotFace, moodForState, type FaceMood } from "./BotFace";
 import { inkFaceForBot } from "./inkFaces";
+import { liveMotionActive, useLiveMotion } from "@/lib/live-motion";
+import { usePrefersReducedMotion } from "./mascot-clock";
 import { hoverGaze, type MarkReaction } from "./mascot-engine";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
 import { bodyShapeFor, type StoredBodyId } from "../../shared/bot-body";
@@ -176,6 +178,8 @@ export type BotAvatarProps = Omit<MausAvatarProps, "color" | "gradient"> & {
   /** Draw the bot's face from the face model instead of the mascot. Lists set it, so a bot in a sidebar or a picker is
    * never the cat the app shipped with; surfaces that animate the mascot's states leave it off for now. */
   face?: boolean;
+  /** Stable within a loaded thread; a new reply id triggers one short expression. */
+  replyBeat?: { scope: string; id?: string };
   readable?: boolean;
   bot: {
     id?: string;
@@ -212,6 +216,7 @@ export function BotAvatar({
   label,
   readable = false,
   face = false,
+  replyBeat,
   state = "idle",
   motion = "none",
   motionKey = 0,
@@ -236,6 +241,25 @@ export function BotAvatar({
     return () => clearTimeout(timer);
   }, [face, motion, motionKey, animated]);
 
+  const motionActive = useLiveMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  const replyScope = replyBeat?.scope;
+  const replyId = replyBeat?.id;
+  const previousReply = useRef({ scope: replyScope, id: replyId });
+  const [reacting, setReacting] = useState(false);
+  useEffect(() => {
+    const previous = previousReply.current;
+    previousReply.current = { scope: replyScope, id: replyId };
+    if (!face || !replyId || previous.scope !== replyScope || previous.id === replyId ||
+        reducedMotion || !liveMotionActive()) {
+      setReacting(false);
+      return;
+    }
+    setReacting(true);
+    const timeout = setTimeout(() => setReacting(false), 460);
+    return () => clearTimeout(timeout);
+  }, [face, replyScope, replyId, reducedMotion]);
+
   const outcome = resolveBotAvatarOutcome({
     avatarCrop: profile.avatarCrop,
     hasUrl: Boolean(profile.avatarUrl),
@@ -246,11 +270,11 @@ export function BotAvatar({
     return (
       <span role="img" aria-label={label ?? bot.name} className="inline-flex shrink-0">
         <InkBotFace
-          face={inkFaceForBot(bot.id)}
+          face={inkFaceForBot(bot.id ?? bot.name ?? "helper")}
           size={size}
           tile="disc"
           seed={bot.id}
-          mood={momentMood ?? moodForState(state)}
+          mood={motionActive && !reducedMotion && (reacting || momentMood) ? reacting ? "happy" : momentMood! : moodForState(state)}
           gaze={gaze}
         />
       </span>

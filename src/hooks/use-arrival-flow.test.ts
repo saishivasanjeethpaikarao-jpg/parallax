@@ -161,7 +161,7 @@ describe("useArrivalFlow", () => {
     expect(rises(summary)).toHaveLength(0);
   });
 
-  it("lets a row rise 12px into place when there was room for it and nothing on screen moves", () => {
+  it("lets a row rise and fade into place when there was room for it and nothing on screen moves", () => {
     scrollHeight = CLIENT;
     scroller.scrollTop = 0;
     draw(true, 0);
@@ -169,7 +169,7 @@ describe("useArrivalFlow", () => {
     draw(true, 1);
     expect(moved(column)).toHaveLength(0);
     const [entrance] = rises(reply);
-    expect(entrance?.keyframes).toEqual([{ transform: `translateY(${ROW_RISE_PX}px)` }, { transform: "translateY(0px)" }]);
+    expect(entrance?.keyframes).toEqual([{ transform: `translateY(${ROW_RISE_PX}px)`, opacity: 0.35 }, { transform: "translateY(0px)", opacity: 1 }]);
     expect(entrance?.options).toEqual({ duration: ROW_ENTER_MS, easing: ROW_ENTER_EASE });
     expect(rowEnter).toBeTypeOf("function");
   });

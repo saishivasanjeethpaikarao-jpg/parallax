@@ -16,7 +16,7 @@ function Fixture() {
     </div>
   </main>;
 }
-applySkin("midnight");
+applySkin("parallax-ink");
 const root = createRoot(document.getElementById("root")!);
 root.render(<StoreProvider><Fixture /></StoreProvider>);
 if (import.meta.hot) import.meta.hot.dispose(() => root.unmount());

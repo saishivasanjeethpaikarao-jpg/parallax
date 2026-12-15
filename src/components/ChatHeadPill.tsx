@@ -44,7 +44,7 @@ export interface ChatHeadRoom {
 /** A bot's chat passes `bot`, `avatar` and `privacy`; a room passes `room` alone. */
 interface ChatHeadPillProps {
   bot?: Bot;
-  avatar?: Pick<ComponentProps<typeof BotAvatar>, "state" | "motion" | "motionKey" | "animated">;
+  avatar?: Pick<ComponentProps<typeof BotAvatar>, "state" | "motion" | "motionKey" | "animated" | "replyBeat">;
   privacy?: ChatHeadPrivacy;
   room?: ChatHeadRoom;
   onToggle: (event: MouseEvent<HTMLButtonElement>) => void;

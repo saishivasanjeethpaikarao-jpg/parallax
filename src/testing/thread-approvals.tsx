@@ -25,5 +25,5 @@ function Fixture() {
     {bot && <div className="min-h-0 flex-1"><ChatView bot={bot} /></div>}
   </div>;
 }
-applySkin("midnight");
+applySkin("parallax-ink");
 createRoot(document.getElementById("root")!).render(<DesktopCapabilitiesProvider><StoreProvider><Fixture /></StoreProvider></DesktopCapabilitiesProvider>);
