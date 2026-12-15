@@ -1,24 +1,20 @@
 import { useProductScreen } from "@/lib/product-analytics-app";
 import { useNoteConnectedAis } from "@/lib/ai-connected-before";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, Menu } from "./icons";
 import { AnimatePresence } from "motion/react";
 import { CLOUD_LINK_SETTINGS, openBot, StoreProvider, useStore } from "@/state/store";
-import { SignInSheetHost } from "./components/SignInSheet";
 import { openSignIn } from "@/lib/sign-in-sheet";
 
 import { nextShortcutBot, shortcutBots, shortcutTargets, shownBotIds, shownRowIds } from "@/lib/sidebar-shortcut-order";
 import { useWelcomeIncoming, useWelcomeViewer, WelcomeGate, welcomeSettledHere } from "@/components/onboarding/WelcomeGate";
-import { IslandIntroHost } from "@/components/onboarding/IslandIntroHost";
 import { CloudTimeZoneSync } from "@/components/CloudTimeZone";
 import { useWarmChatImages } from "@/components/use-warm-chat-images";
 import { cloudSignInDue, useBehindWelcome, type WelcomeViewer } from "@/lib/onboarding";
-import { LiveCallHost } from "@/components/LiveCallHost";
 import { liveCallEnabled } from "@/lib/feature-flags";
 import { AmbientPublisher } from "@/ambient/AmbientPublisher";
 import { useAmbientAway } from "@/ambient/away";
 import { MacEmptyMain, useMacEmptyPrompt } from "@/components/MacEmptyMain";
-import { PlaceSetupHost } from "@/components/PlaceSetupHost";
 import { useMacEmpty } from "@/lib/bots-elsewhere";
 import { openPlaceSetup } from "@/lib/place-setup";
 import { ThreadRefsProvider } from "@/components/ThreadRefs";
@@ -29,6 +25,13 @@ import { ArtifactPanel } from "@/components/artifacts/ArtifactPanel";
 import { useArtifactPanel } from "@/components/artifacts/panel-state";
 import { GroupView } from "@/components/GroupView";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
+// Not the first screen, so not in the shell's chunk: the tour, a live call, the place setup card and the sign-in sheet
+// arrive when one of them is actually used. This is what keeps the chunk a person waits on before the chat can paint
+// to the chat itself.
+const IslandIntroHost = lazy(() => import("@/components/onboarding/IslandIntroHost").then((module) => ({ default: module.IslandIntroHost })));
+const LiveCallHost = lazy(() => import("@/components/LiveCallHost").then((module) => ({ default: module.LiveCallHost })));
+const PlaceSetupHost = lazy(() => import("@/components/PlaceSetupHost").then((module) => ({ default: module.PlaceSetupHost })));
+const SignInSheetHost = lazy(() => import("./components/SignInSheet").then((module) => ({ default: module.SignInSheetHost })));
 import { OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { useEdgeSwipeOpen } from "@/components/SidebarDrawer";
 import { usePhoneViewport } from "@/lib/phone-viewport";
@@ -408,8 +411,10 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <WelcomeKeeper viewer={viewer} />
       <ConnectAppsHost />
       <AddVpsHost />
-      <PlaceSetupHost />
-      <SignInSheetHost />
+      <Suspense fallback={null}>
+        <PlaceSetupHost />
+        <SignInSheetHost />
+      </Suspense>
       <CloudMoveHost />
       <ComputerLingerHost />
       <CloudMoveOffer cloudHome={state.config?.cloudHome === true} />
@@ -454,10 +459,16 @@ function Application({ children }: { children?: ReactNode }) {
         <WelcomeGate viewer={viewer} />
         <LateCloudPlan viewer={viewer} />
         <BotsElsewhere />
-        <IslandIntroHost />
+        <Suspense fallback={null}>
+          <IslandIntroHost />
+        </Suspense>
         <NotesAskHost />
         <CloudTimeZoneSync viewer={viewer} />
-        {liveCallEnabled() && <LiveCallHost />}
+        {liveCallEnabled() && (
+          <Suspense fallback={null}>
+            <LiveCallHost />
+          </Suspense>
+        )}
         <AmbientPublisher />
         {children}
       </StoreProvider>
