@@ -28,3 +28,13 @@ sprout is an outlined two-leaf shape at 5.5 and the antenna a 3.5 line with a sm
 Still to fix: the drawing sits too small in its frame (a 0.94 group scale plus the sheet's cell width), the ghost hem is
 jagged where the reference is a soft wave, the flower reads slightly star rather than scallop, and the long edges wobble
 less than the reference. `compare.py` builds the side-by-side against the reference image.
+
+## Framing
+
+Every character is fitted to its box with one fixed inset (4 units plus half the stroke) by `fit()` in `gen_faces.py`, so
+a face fills its box instead of carrying a margin. The eyes stay at 3.5 units and the mouth at 3.8 whatever the fit does,
+because the face is small in absolute terms even when the silhouette is large.
+
+Still open: the sprout's leaves are too small, the ink offset runs the wrong way (it should be heaviest along the bottom
+and left), the flower's lobes are shallower than the reference, and the comparison sheet does not yet render both rows at
+identical character width.

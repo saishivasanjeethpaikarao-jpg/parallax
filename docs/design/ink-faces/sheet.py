@@ -9,7 +9,7 @@ def svg(name, size, surface="light", extra_class=""):
     fill = f["colour"]
     if fill.lower() == bg.lower(): fill = DARK if surface == "light" else PAPER
     p = [f'<svg width="{size}" height="{size}" viewBox="0 0 100 100" data-face="{name}">']
-    p.append('<g transform="translate(50 52) scale(0.94) translate(-50 -52) translate(0 1.2)">')
+    p.append('<g>')
     body = f["outer"]
     # the ink: the silhouette stroked at 6.5, so the contour is genuinely thick
     p.append(f'<path d="{body}" fill="{INK}" stroke="{INK}" stroke-width="6.5" stroke-linejoin="round"/>')
@@ -23,15 +23,17 @@ def svg(name, size, surface="light", extra_class=""):
         if kind == "ear": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]}" fill="{INK}" stroke="{INK}" stroke-width="6"/>')
     # the colour, offset right and up, so it crosses the ink on one side and leaves it thick on the other
     p.append(f'<g transform="translate(0.8 -0.4)">')
-    p.append(f'<path d="{body}" fill="{fill}"/>')
+    p.append(f'<path d="{f["inner"]}" fill="{fill}"/>')
     for kind, d in f["extras"]:
         if kind == "leaf": p.append(f'<path d="{d}" fill="{fill}"/>')
         if kind == "ball": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]*0.5:.2f}" fill="{fill}"/>')
         if kind == "ear": p.append(f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]*0.62:.2f}" fill="{fill}"/>')
     p.append('</g>')
     # the face: small, low, and wide apart
-    p.append(f'<circle cx="37" cy="49" r="3.5" fill="{INK}"/><circle cx="64" cy="49" r="3.5" fill="{INK}"/>')
-    p.append(f'<path d="M44 61 Q50 66 56 61" fill="none" stroke="{INK}" stroke-width="3.8" stroke-linecap="round"/>')
+    (e1x, e1y, er), (e2x, e2y, _) = f["eyes"]
+    p.append(f'<circle cx="{e1x:.2f}" cy="{e1y:.2f}" r="{er}" fill="{INK}"/><circle cx="{e2x:.2f}" cy="{e2y:.2f}" r="{er}" fill="{INK}"/>')
+    (m0x, m0y), (m1x, m1y), (m2x, m2y) = f["mouth"]
+    p.append(f'<path d="M{m0x:.2f} {m0y:.2f} Q{m1x:.2f} {m1y:.2f} {m2x:.2f} {m2y:.2f}" fill="none" stroke="{INK}" stroke-width="3.8" stroke-linecap="round"/>')
     p.append('</g></svg>')
     return "".join(p)
 
