@@ -97,7 +97,9 @@ describe("t", () => {
   it("ships exactly one JSON catalog for every picker language", () => {
     const files = Object.keys(import.meta.glob("../locales/*.json", { eager: true }))
       .map((path) => path.split("/").at(-1))
-      .filter((file) => file !== "source-hashes.json")
+      // two files here are records about the catalogs, not catalogs: the English source hashes, and the list of
+      // translations that are behind English (src/locales/stale-catalogs.json, written by generate-locale.mjs)
+      .filter((file) => file !== "source-hashes.json" && file !== "stale-catalogs.json")
       .sort();
     const choices = localeChoices.map(({ code }) => `${code}.json`).sort();
     expect(files).toEqual(choices);

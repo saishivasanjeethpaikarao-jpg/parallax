@@ -263,7 +263,9 @@ describe("VoiceCallSession", () => {
   });
 
   it("mends the names it hears against the person's bots and the products they use", async () => {
-    const { session, actions, frames, settle } = harness({ heard: ["Ask juno to check the Duskbot logs?"], vocabulary: voiceVocabulary({ bots: [{ name: "Juno" }] }) });
+    // the transcript carries the product in the wrong case, which is what the vocabulary mends; the expected text was
+    // rebranded to Parallax while the heard line still named the old product, so it could never match
+    const { session, actions, frames, settle } = harness({ heard: ["Ask juno to check the parallax logs?"], vocabulary: voiceVocabulary({ bots: [{ name: "Juno" }] }) });
     await session.start();
     await frames(QUIET, 15);
     await frames(VOICE, 25);
