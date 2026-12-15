@@ -83,14 +83,13 @@ That prints the address and the key, and stays up until Ctrl-C.
 
 Nothing is bought and no account is made. The key is made on the machine, kept there, and never sent anywhere. The other computer keeps only a session token, and nothing leaves the machine except the answer to a request that came in.
 
-What is missing: the app does not keep the connection yet. Connecting proves the machine answers, then the sheet closes and nothing is stored. A connected machine, with its name, what runs there, when it was last seen, and a way to disconnect, is the next piece.
+Once the checks pass, this computer keeps the connection: the card shows the machine's name, its address, what runs there and when it last answered, and **Disconnect** forgets the key here. Everything on that machine stays where it is. The session token the machine gave back is sealed with this computer's keychain, and the key itself is not kept.
 
 ## What is not built yet, or not proved
 
-- A connected machine is not remembered, as above.
 - The phone's own **Run as your cloud** switch is written and has never run on a phone, and it has never served a desktop. Its Java compiles in the build runs. That is all that is proved.
 - The notch is macOS only, has never been seen opening on a Mac, and there is no macOS build.
-- The screens for the own-cloud path have been tested and not looked at. There is no display on the machine they were written on, so their layout and how they read at a glance are unverified.
+- The screens for the own-cloud path have been tested and not looked at, the connected card included. There is no display on the machine they were written on, so their layout and how they read at a glance are unverified.
 - The desktop typecheck runs on the build runners. It cannot run on the machine these changes were written on.
 - No one except the person building this has used any of it.
 
