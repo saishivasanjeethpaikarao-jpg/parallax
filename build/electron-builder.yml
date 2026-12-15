@@ -1,11 +1,15 @@
 appId: app.parallax
 productName: Parallax
-copyright: Copyright © 2026 dusk bot
+copyright: Copyright © 2026 Parallax
 artifactName: Parallax-${version}-${arch}.${ext}
 
 protocols:
-  - name: Dusk Bot package install
-    schemes: [duskbot]
+  # Parallax's own scheme. The old ones are still read when a link arrives, but they are not registered: registering
+  # duskbot:// would make this app answer the original app's links on a machine that has both.
+  - name: Parallax links
+    schemes: [parallax]
+  - name: Parallax package install
+    schemes: [parallax-package]
   # links made before the rename (chat history, notifications) still open the app; electron/legacy-names.mjs reads them
   - name: Dusk Bot links from before the rename
     schemes: [openmausbot]

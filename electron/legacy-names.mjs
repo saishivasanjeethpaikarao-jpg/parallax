@@ -34,9 +34,12 @@ export const LEGACY = Object.freeze({
   sentinelUnit: `${OLD}-sentinel`,
 });
 
-/** the data folder's lease and its delegated child folder keep their names: builds on both sides of the rename take turns by them */
-export const SERVER_LEASE_NAME = `${OLD}-server.lease`;
-export const SERVER_CHILD_DIR = `.${OLD}-server-child`;
+/**
+ * Parallax keeps its own records: the original app can be installed on the same machine, and it uses these same
+ * names inside its own folder. Sharing them is how one app refuses to start because the other is running.
+ */
+export const SERVER_LEASE_NAME = "parallax-server.lease";
+export const SERVER_CHILD_DIR = ".parallax-server-child";
 
 /** labels and hash inputs that sealed or named something already stored: changing one would lose what it sealed */
 export const SEAL_LABELS = Object.freeze({
@@ -217,9 +220,17 @@ export function migrateLegacyDir(next, old, { fs = node("node:fs"), markers = []
   return next;
 }
 
-/** the data folder in `home`, moved from its old name on first use */
-// never adopts another app's folder (OpenMausBot's ~/.openmausbot): its chats are brought in only when the person asks
+/**
+ * Parallax's own data folder. It used to be `~/.duskbot`, which is the original app's folder: two apps on one machine
+ * then fought over one folder, one lease and one port. Ours is `.parallax`, and the other app's folder is never
+ * adopted or moved.
+ */
 export function defaultDataDir(home, _options = {}) {
+  return join(home, ".parallax");
+}
+
+/** The folder Parallax used before it had its own. Read only, to tell the person their bots are still in it. */
+export function previousDataDir(home) {
   return join(home, ".duskbot");
 }
 
@@ -234,7 +245,7 @@ export function defaultCompanionDir(home, _options = {}) {
 }
 
 /** a data folder's name, old or new, for lists that keep the bots and syncs out of it */
-export const DATA_DIR_NAMES = Object.freeze([".duskbot", LEGACY.dataDirName]);
+export const DATA_DIR_NAMES = Object.freeze([".parallax", ".duskbot", LEGACY.dataDirName]);
 
 /**
  * electron's own folder (userData) under its old name, copied once to the new one before electron opens it. a copy, not

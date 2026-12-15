@@ -294,4 +294,30 @@ It now escalates: the polite signal, then `SIGKILL`, then a three-second wait, a
 
 The same shape still catches an app that was killed outright (task manager, a crash, an installer update that terminates the process), which is why the startup recovery above exists as well: one is prevention, the other is the cure.
 
-One unrelated failure found while running the Electron tests, and not caused by this change: `electron/vps-link.test.mjs` expects "Sign in to your Parallax account in the app to link a server" and the code still says "dusk bot account". Either the test or the copy is stale; it is a sweep item, and it is the same class of thing the owner is spotting by eye.
+The vps-link failure noted here is fixed: `apps/link-service/src/app.mjs` said "Sign in to your dusk bot account in the app to link a server"; it now says "Parallax account", and all 13 tests in `electron/vps-link.test.mjs` pass.
+
+## Running beside the original app on one machine
+
+Parallax can be installed next to the original app, and both can run at once. Nothing below is conditional on the other app being absent.
+
+| What | Was (shared with the original app) | Now |
+| --- | --- | --- |
+| Data folder | `~/.duskbot` | `~/.parallax` (`defaultDataDir`) |
+| Data folder the app will not adopt | — | `dataDirFor` still sends a configured `~/.duskbot` to `~/.parallax`, so an inherited setting cannot make Parallax take the other app's folder |
+| Server lease file | `openmausbot-server.lease` | `parallax-server.lease` (`SERVER_LEASE_NAME`) |
+| Server child record folder | `.duskbot-server-child` | `.parallax-server-child` (`SERVER_CHILD_DIR`) |
+| Dev data folder | `~/.duskbot-dev` | `~/.parallax-dev` (`devDataDir`) |
+| Desktop port | 8799 | 18799, then 28799, then 38799 (`DESKTOP_PORTS`), and it steps aside when one is taken |
+| Dev port | 8799 | 18799 while free, else the first free pair from 18819 (`devPort`) |
+| Single-instance lock | keyed to the shared `userData` | keyed to `~/.parallax`, so each app has its own lock; two Parallax windows still refuse, as they should |
+| URL scheme | `duskbot`, `duskbot-package` | registers `parallax` and `parallax-package`; old links are still parsed, never registered |
+| Installer app id, product name, copyright | upstream's | Parallax (`build/electron-builder.yml`) |
+| Autostart entry | — | already ours: `Parallax at login` (`electron/open-at-login.mjs`) |
+| Tray | no upstream identifier in `electron/system-tray.mjs` | unchanged, nothing of theirs to inherit |
+| Electron app name in dev | `<name> dev` | `<name> dev`, now on the Parallax name |
+
+Proved by `electron/independence.node-test.mjs`, four tests, all passing: two different homes get two different data folders; the lease and child record names are ours and the original app's records mean nothing here; two leases can be held at once, which is the same machine running both apps; and the port range is ours and a busy port is stepped past. 457 Electron tests pass, plus 13 in vps-link.
+
+Not done, and honest about it: the desktop app never binds 8799 because it picks from its own range, but the headless server still defaults to 8799 when someone runs `duskbot serve` by hand (`server/cli.ts`, `server/dev-server.ts`, `server/harness-port.ts`, `vite.config.ts`). On a machine running the original app that start fails with the clear "port already in use, set DUSK_PORT" message rather than colliding silently, but it should default to our own port. That is its own piece: 363 test references spell out 8799 and each needs to be read, not renamed.
+
+Also pre-existing and not caused by this work: 33 of 74 tests in `electron/app-update*.node-test.mjs` and `electron/update-notice.node-test.mjs` still describe downloading updates from dusk.bot, the feed this fork no longer uses. Checked by stashing this work and re-running: they fail the same way without it. They need to be rewritten against the fork's own release source in the same commit that removed the feed.

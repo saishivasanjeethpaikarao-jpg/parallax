@@ -3410,7 +3410,9 @@ app.whenReady().then(async () => {
     ownerToken: () => (!app.isPackaged || serverReady ? desktopMutationToken : null),
     // in development the page is Vite's, which proxies /api to the server child that holds this same token
     uiPort: () => (app.isPackaged || desktopRemoteAccess ? null : Number(new URL(DEV_URL).port) || null) }); installOwnerResync({ ipcMain, localOnly, requireMainWindowSender, remote: () => Boolean(desktopRemoteAccess), ready: () => (serverReady && serverProc ? serverProc : null), resync: syncDesktopMutationToken, log: slog });
-  if (app.isPackaged) for (const scheme of ["duskbot", LEGACY.protocol]) app.setAsDefaultProtocolClient(scheme);
+  // Only Parallax's own scheme is claimed. The original app may be installed on this machine, and taking its scheme
+  // would route its links here; links in the old schemes are still understood when they arrive another way.
+  if (app.isPackaged) app.setAsDefaultProtocolClient("parallax");
   // a packaged app keeps its bundle icon in the Dock, which macOS 26+ redraws for the dark, tinted and clear icon styles
   if (process.platform === "darwin" && !app.isPackaged) app.dock.setIcon(APP_ICON);
   // An orphaned third-party key with no clear handler left: drop it rather than keep it at rest.

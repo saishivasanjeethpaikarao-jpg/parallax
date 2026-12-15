@@ -275,7 +275,7 @@ test("the preload gives every page of the window the app language this computer 
 test("production wiring: main answers this computer's page, My Cloud's own page and the active saved server's own page, and no other", async () => {
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.match(main, /pickServerPort\(DESKTOP_PORTS\.filter\(/, "main tries the ports this module names, in order");
-  assert.deepEqual([...DESKTOP_PORTS], [8799, 18799, 28799]);
+  assert.deepEqual([...DESKTOP_PORTS], [18799, 28799, 38799]);
   const start = main.indexOf("  desktopPrefs = createDesktopPrefs("), end = main.indexOf("\n", main.indexOf("page:", start));
   assert.ok(start >= 0 && end > start, "main.mjs registers the desktop prefs");
   let options = null;

@@ -4,8 +4,13 @@ import { MANAGED_COMPANION_ORIGIN_PORT } from "./companion-origin-gateway.mjs";
 import { defaultCompanionDir } from "./legacy-names.mjs";
 import { portTaken } from "./server-port.mjs";
 
-/** The desktop app serves its own page on the first of these that is free; each has its own page storage. */
-export const DESKTOP_PORTS = Object.freeze([8799, 18799, 28799]);
+/**
+ * The desktop app serves its own page on the first of these that is free; each has its own page storage.
+ *
+ * Parallax does not start at 8799: that is the original app's port, and a machine can have both installed. Starting
+ * below it would make the original fail to open whenever Parallax was already running.
+ */
+export const DESKTOP_PORTS = Object.freeze([18799, 28799, 38799]);
 
 /** The packaged app's phone companion: phones paired over Wi-Fi keep this address whichever desktop port it opens on. */
 export const COMPANION_PORT = 8810;

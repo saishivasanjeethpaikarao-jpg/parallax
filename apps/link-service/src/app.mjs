@@ -1173,7 +1173,7 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
       let acct = null, byAccount = null;
       if (grantKeys) {
         const verdict = verifyLinkGrant(body?.grant, { keys: grantKeys, now: now() });
-        if (!verdict.ok) return fail(res, 401, "Sign in to your dusk bot account in the app to link a server.", "account_required");
+        if (!verdict.ok) return fail(res, 401, "Sign in to your Parallax account in the app to link a server.", "account_required");
         acct = verdict.acct;
         if (accountTunnels(acct) >= limits.tunnelsPerAccount) return fail(res, 409, `This account already has ${limits.tunnelsPerAccount} linked servers. Remove one in the app to link another.`, "tunnel_limit");
         byAccount = (created.get(`acct:${acct}`) ?? []).filter((at) => t - at < 3_600_000);

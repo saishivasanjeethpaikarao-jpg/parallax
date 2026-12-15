@@ -7,23 +7,23 @@ import { portTaken } from "./server-port.mjs";
 
 test("electron folder sits beside the installed app's", () => {
   // expected paths through join: windows writes them with backslashes
-  assert.equal(devUserDataDir("/Users/p/Library/Application Support/duskbot"), join("/Users/p/Library/Application Support/duskbot-dev"));
-  assert.equal(devUserDataDir("/Users/p/Library/Application Support/duskbot-dev"), "/Users/p/Library/Application Support/duskbot-dev");
+  assert.equal(devUserDataDir("/Users/p/Library/Application Support/Parallax"), join("/Users/p/Library/Application Support/Parallax-dev"));
+  assert.equal(devUserDataDir("/Users/p/Library/Application Support/Parallax-dev"), "/Users/p/Library/Application Support/Parallax-dev");
 });
 
-test("data folder: an explicit one wins, else ~/.duskbot-dev, never ~/.duskbot", () => {
-  assert.equal(devDataDir({}, "/Users/p"), join("/Users/p/.duskbot-dev"));
-  assert.equal(devDataDir({ DUSK_DATA_DIR: "" }, "/Users/p"), join("/Users/p/.duskbot-dev"));
+test("data folder: an explicit one wins, else ~/.parallax-dev, never ~/.parallax", () => {
+  assert.equal(devDataDir({}, "/Users/p"), join("/Users/p/.parallax-dev"));
+  assert.equal(devDataDir({ DUSK_DATA_DIR: "" }, "/Users/p"), join("/Users/p/.parallax-dev"));
   assert.equal(devDataDir({ DUSK_DATA_DIR: "/t/d" }, "/Users/p"), "/t/d");
 });
 
-test("port: DUSK_PORT wins, 8799 while free, else the first free pair from 8819", async () => {
+test("port: DUSK_PORT wins, 18799 while free, else the first free pair from 18819", async () => {
   const busy = (...ports) => async (port) => ports.includes(port);
-  assert.equal(await devPort({ DUSK_PORT: "9001" }, busy(8799, 9001)), 9001);
-  assert.equal(await devPort({}, busy()), 8799);
-  assert.equal(await devPort({}, busy(8799)), 8819);
-  assert.equal(await devPort({ DUSK_PORT: "" }, busy(8799, 8819)), 8820);
-  assert.equal(await devPort({}, busy(8799, 8820)), 8821, "the webhook port beside it must be free too");
+  assert.equal(await devPort({ DUSK_PORT: "9001" }, busy(18799, 9001)), 9001);
+  assert.equal(await devPort({}, busy()), 18799);
+  assert.equal(await devPort({}, busy(18799)), 18819);
+  assert.equal(await devPort({ DUSK_PORT: "" }, busy(18799, 18819)), 18820);
+  assert.equal(await devPort({}, busy(18799, 18820)), 18821, "the webhook port beside it must be free too");
 });
 
 test("port: finds a really free one past a held one", async () => {
@@ -32,7 +32,7 @@ test("port: finds a really free one past a held one", async () => {
   const held = server.address().port;
   try {
     assert.equal(await portTaken(held), true);
-    const port = await devPort({}, async (p) => p === 8799 || p === 8819 || portTaken(p));
-    assert.ok(port >= 8820 && port < 8919);
+    const port = await devPort({}, async (p) => p === 18799 || p === 18819 || portTaken(p));
+    assert.ok(port >= 18820 && port < 18919);
   } finally { server.close(); }
 });
