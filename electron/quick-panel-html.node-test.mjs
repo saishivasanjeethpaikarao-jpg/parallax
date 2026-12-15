@@ -21,12 +21,15 @@ test("the mood eyes match the app's mood shapes", () => {
   assert.match(face, /<rect x="33" y="46" width="8" height="7" rx="2\.5" \/><rect x="60" y="46" width="8" height="7" rx="2\.5" \/>/);
   assert.match(face, /<circle cx="37" cy="49" r="4\.6" \/><circle cx="64" cy="49" r="4\.6" \/>/);
   assert.match(face, /M33 50 Q37 45 41 50/);
-  assert.match(eyesOnly("sprout", "working"), /<rect x="33" y="46"/);
-  assert.equal(/fill="#151a1f"/.test(eyesOnly("sprout", "working")), false, "eyes take their color from the surface they sit on");
-  assert.match(eyesOnly("ghost", "waiting"), /<circle cx="38" cy="47" r="4\.6"/);
-  assert.match(eyesOnly("sprout", "happy"), /M33 50 Q37 45 41 50/);
+  const eyes = eyesOnly("sprout");
+  assert.match(eyes, /<g data-mood="working"><g fill="currentColor"><rect x="33" y="46"/);
+  assert.match(eyes, /<g data-mood="waiting"><g fill="currentColor"><circle cx="37" cy="49" r="4\.6"/);
+  assert.match(eyes, /<g data-mood="happy">.*M33 50 Q37 45 41 50/);
+  assert.match(eyes, /<g data-mood="idle"><g fill="currentColor"><circle cx="37" cy="49" r="3\.5"/);
   assert.deepEqual(QUICK_MOODS, ["idle", "working", "waiting", "happy"]);
-  assert.match(eyesOnly("sprout", "nonsense"), /r="3\.5"/, "an unknown mood falls back to the resting eyes");
+  assert.equal(/fill="#151a1f"/.test(eyes), false, "eyes take their color from the surface they sit on");
+  assert.match(quickDockHtml({}), /svg \[data-mood\]\{display:none\}/, "the stylesheet hides the moods that are not current");
+  assert.match(quickPanelHtml({}), /svg \[data-mood\]\{display:none\}/);
 });
 
 test("the dock is one control with no remote resource and no background sheet", () => {
@@ -36,6 +39,9 @@ test("the dock is one control with no remote resource and no background sheet", 
   assert.equal((html.match(/<button/g) ?? []).length, 1);
   assert.match(html, /aria-label="Open Parallax"/);
   assert.match(html, /window\.quickPanel\.open\(\)/);
+  assert.match(html, /eyes\.dataset\.mood=view\.mood/, "a published mood moves the dock's eyes");
+  assert.match(quickDockHtml({ mood: "working" }), /<svg viewBox="25 40 50 18" data-mood="working"/);
+  assert.match(quickDockHtml({ mood: "nonsense" }), /<svg viewBox="25 40 50 18" data-mood="idle"/);
 });
 
 test("the panel carries the greeting, receipts, chips, composer and both theme palettes", () => {

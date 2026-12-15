@@ -153,6 +153,24 @@ test("a display change re-places the live windows on the new work area", async (
   assert.deepEqual(panel.bounds, { x: 162, y: 8, width: 700, height: 198 });
 });
 
+test("the notch gets the same view, so its eyes follow the bot while the panel is closed", async () => {
+  const { windows, made, loaded } = harness();
+  windows.dock();
+  const [dock] = made;
+  await loaded(dock);
+  const seen = [];
+  dock.webContents.on("sent", (channel, view) => seen.push([channel, view]));
+  windows.send({ mood: "working", activity: "Thinking" });
+  assert.deepEqual(seen, [["quick-panel:view", { mood: "working", activity: "Thinking" }]]);
+  windows.open();
+  const panel = made[1];
+  await loaded(panel);
+  const toPanel = [];
+  panel.webContents.on("sent", (channel, view) => toPanel.push([channel, view]));
+  windows.send({ mood: "waiting", activity: "Needs you" });
+  assert.deepEqual(toPanel, [["quick-panel:view", { mood: "waiting", activity: "Needs you" }]]);
+});
+
 test("shutdown destroys both windows and stops listening to displays", async () => {
   const { windows, made, screen, loaded } = harness();
   windows.dock();

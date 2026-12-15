@@ -18,6 +18,7 @@ import { installVoiceInput } from "./voice-input-main.mjs";
 import { installAmbient, isAmbientWindow } from "./ambient-main.mjs";
 import { createQuickPanelWindows, isQuickPanelWindow } from "./quick-panel-window.mjs";
 import { quickDockHtml, quickPanelHtml } from "./quick-panel-html.mjs";
+import { quickPanelMood } from "./quick-panel-mood.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 import { linuxDisablesGpu } from "./linux-gpu.mjs"; import { installGpuCrashFallback } from "./gpu-crash-fallback.mjs";
 import { pasteMenuItem } from "./paste-menu-item.mjs";
@@ -2787,7 +2788,7 @@ const talk = installTalk({ ipcMain, localOnly, placePage: event => homeWindow.ho
 // The quick panel's own state. It holds only what the typed ask reported, so the panel never invents an answer,
 // a receipt or a success of its own; the stop button aborts the ask instead of hiding the window.
 let quickPanel = null;
-const quickView = { state: "ready", asks: [], receipts: [], answer: "", status: "", busy: false, dot: 0, mood: "idle" };
+const quickView = { state: "ready", asks: [], receipts: [], answer: "", status: "", busy: false, dot: 0, mood: "idle", activity: "" };
 function quickPanelView() {
   return { ...quickView, state: quickView.busy || quickView.answer ? "chat" : quickView.state };
 }
@@ -2862,7 +2863,14 @@ installVoiceInput({ ipcMain, localOnly, placePage: event => homeWindow.homePage(
 // the notch island and the bot dock (ambient-main.mjs), fed by the app page's own summary of its bots
 const ambientSurfaces = installAmbient({ ipcMain, BrowserWindow, page: () => mainWindow?.webContents ?? null, origin: confirmedRendererOrigin, file: jsonFile(path.join(app.getPath("userData"), "ambient-prefs.json")),
   openChat: (botId, threadId, origin) => origin && desktopNotifications.openAt(origin, { botId, threadId }), reveal: revealForLink, log: slog,
-  activity: { app, powerMonitor, focused: () => Boolean(BrowserWindow.getFocusedWindow()) } });
+  activity: { app, powerMonitor, focused: () => Boolean(BrowserWindow.getFocusedWindow()) },
+  onBots: view => {
+    const { mood, activity } = quickPanelMood(view);
+    if (mood === quickView.mood && activity === quickView.activity) return;
+    quickView.mood = mood;
+    quickView.activity = activity;
+    quickPanel?.send(quickPanelView());
+  } });
 // ⌘Q waits for a hold while this computer's bots work, and the menu's Stop commands (desktop-bots.mjs)
 installReloadKeys({ app, fromContents: contents => BrowserWindow.fromWebContents(contents) });
 const desktopBots = installDesktopBots({ ipcMain, app, window: () => mainWindow, isLocal: contents => senderIsLocal({ sender: contents }) });

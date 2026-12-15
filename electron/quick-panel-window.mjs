@@ -73,7 +73,10 @@ export function createQuickPanelWindows({ BrowserWindow, screen, preload, dockHt
   return {
     dock() { if (!displayId) displayId = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id; showDock(); },
     open() { showPanel(); },
-    send(view) { if (live(panel) && panel.loaded) panel.webContents.send("quick-panel:view", view); },
+    /** The notch draws the same view as the panel, so the eyes read the bot's state while the panel is closed. */
+    send(view) {
+      for (const win of [dock, panel]) if (live(win) && win.loaded) win.webContents.send("quick-panel:view", view);
+    },
     close() {
       shuttingDown = true;
       for (const name of ["display-metrics-changed", "display-added", "display-removed"]) screen.removeListener(name, onDisplayChange);

@@ -21,21 +21,25 @@ const CREAM = "#f2eee4";
 const TEAL = "#4fb3a9";
 const TEAL_DARK = "#0e6e74";
 
-/** Eyes only, cropped to the eye band so the notch is a shallow strip rather than a squashed face. */
-export function eyesOnly(faceId, mood = "idle", { accent = TEAL } = {}) {
+/** Eyes only, cropped to the eye band so the notch is a shallow strip rather than a squashed face. Every mood is drawn
+ * and the page shows the one on the svg's own data-mood, so a state change is one attribute, not a new document. */
+export function eyesOnly(faceId, { accent = TEAL } = {}) {
   const dots = QUICK_EYES[faceId] ?? QUICK_EYES.sprout;
-  if (!QUICK_MOODS.includes(mood)) mood = "idle";
   const [left, right] = dots;
-  const pair = mood === "happy"
-    ? `<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M33 50 Q37 45 41 50"/><path d="M60 50 Q64 45 68 50"/></g>`
-    : mood === "working"
-      ? `<g fill="currentColor"><rect x="33" y="46" width="8" height="7" rx="2.5"/><rect x="60" y="46" width="8" height="7" rx="2.5"/></g>`
-      : mood === "waiting"
-        ? `<g fill="currentColor"><circle cx="${left[0]}" cy="${left[1]}" r="4.6"/><circle cx="${right[0]}" cy="${right[1]}" r="4.6"/></g>`
-        : `<g fill="currentColor"><circle cx="${left[0]}" cy="${left[1]}" r="3.5"/><circle cx="${right[0]}" cy="${right[1]}" r="3.5"/></g>`;
+  const group = (mood, body) => `<g data-mood="${mood}">${body}</g>`;
+  const resting = `<circle cx="${left[0]}" cy="${left[1]}" r="3.5"/><circle cx="${right[0]}" cy="${right[1]}" r="3.5"/>`;
+  const shapes = [
+    group("idle", `<g fill="currentColor">${resting}</g>`),
+    group("working", `<g fill="currentColor"><rect x="33" y="46" width="8" height="7" rx="2.5"/><rect x="60" y="46" width="8" height="7" rx="2.5"/></g>`),
+    group("waiting", `<g fill="currentColor"><circle cx="${left[0]}" cy="${left[1]}" r="4.6"/><circle cx="${right[0]}" cy="${right[1]}" r="4.6"/></g>`),
+    group("happy", `<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M33 50 Q37 45 41 50"/><path d="M60 50 Q64 45 68 50"/></g>`),
+  ].join("");
   const accents = `<g fill="${accent}"><circle cx="30" cy="${left[1]}" r="1.7"/><circle cx="71" cy="${right[1]}" r="1.7"/></g>`;
-  return `<svg viewBox="25 40 50 18" aria-hidden="true" focusable="false">${accents}${pair}</svg>`;
+  return `<svg viewBox="25 40 50 18" data-mood="idle" aria-hidden="true" focusable="false">${accents}${shapes}</svg>`;
 }
+
+/** Only the group matching the svg's mood is drawn. */
+const MOOD_CSS = `svg [data-mood]{display:none}svg[data-mood="idle"] [data-mood="idle"],svg[data-mood="working"] [data-mood="working"],svg[data-mood="waiting"] [data-mood="waiting"],svg[data-mood="happy"] [data-mood="happy"]{display:block}`;
 
 const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 
@@ -49,12 +53,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:2px solid var(--active);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}`;
 
-const DOCK_CSS = `${PALETTE}
+const DOCK_CSS = `${PALETTE}${MOOD_CSS}
 body{display:grid;place-items:center;background:transparent}
 #dock{display:grid;place-items:center;gap:0;width:214px;height:41px;padding:0 12px;background:var(--ground);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;box-shadow:0 8px 22px #10151a55;color:var(--text)}
 #dock svg{width:96px;height:28px;display:block}`;
 
-const PANEL_CSS = `${PALETTE}
+const PANEL_CSS = `${PALETTE}${MOOD_CSS}
 body{display:grid;grid-template-rows:auto 1fr auto;background:var(--ground);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:6px}
@@ -85,9 +89,9 @@ input::placeholder{color:var(--quiet)}
 /** The collapsed notch: eyes only, one click opens the panel. Nothing else is clickable, so it cannot swallow desktop clicks. */
 export function quickDockHtml({ faceId = "sprout", mood = "idle", label = "Open Parallax" } = {}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${CSP}"><title>Parallax</title><style>${DOCK_CSS}</style></head>
-<body><button id="dock" type="button" aria-label="${label}">${eyesOnly(faceId, mood)}</button>
+<body><button id="dock" type="button" aria-label="${label}">${eyesOnly(faceId).replace('data-mood="idle"', `data-mood="${QUICK_MOODS.includes(mood) ? mood : "idle"}"`)}</button>
 <script>const dock=document.getElementById("dock");dock.addEventListener("click",()=>window.quickPanel.open());
-window.quickPanel.subscribe(view=>{if(view&&view.mood)dock.dataset.mood=view.mood});</script></body></html>`;
+window.quickPanel.subscribe(view=>{const eyes=document.querySelector("#dock svg");if(eyes&&view&&view.mood)eyes.dataset.mood=view.mood;if(view&&typeof view.activity==="string")dock.setAttribute("aria-label",view.activity?"Parallax: "+view.activity:"Open Parallax")});</script></body></html>`;
 }
 
 /** The ready card and the conversation, in one document: the same panel grows instead of a second window. */
@@ -115,6 +119,7 @@ function paint(view){
   for(const item of (view&&view.asks)||[]) chips.append(el("p","chip",item));
   state.textContent=(view&&view.status)||"";
   document.body.dataset.ready=String(ready);
+  const eyeSvg=eyes.querySelector("svg");if(eyeSvg&&view&&view.mood)eyeSvg.dataset.mood=view.mood;
   window.quickPanel[ready?"ready":"chat"]();
   const busy=Boolean(view&&view.busy);input.disabled=busy;send.disabled=busy;
   document.querySelectorAll("#dots i").forEach((dot,index)=>dot.dataset.on=String(index===(view&&view.dot)||(!view&&index===0)));

@@ -29,7 +29,7 @@ const PAGE = "/ambient.html";
  * the one that carries out the surfaces' asks. `activity`: what tells the surfaces to hold still (ambient-still.mjs).
  * `openChat` gets the origin of the page whose bots the surfaces show: the chat opens in that place, not This computer.
  */
-export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, openChat, reveal, activity = null, platform = process.platform, log = () => {}, readPage = null, trace: given = undefined, placeable = dockPlaceable(platform) }) {
+export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, openChat, reveal, activity = null, platform = process.platform, log = () => {}, readPage = null, trace: given = undefined, placeable = dockPlaceable(platform), onBots = null }) {
   let throttled = null;
   let prefs = null, snapshot = null, from = null, screen = null, started = false, follow = null, displayId = null, dockCount = -1, stillness = null;
   let target = null, corrections = 0, settleTimer = null;
@@ -109,6 +109,8 @@ export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, ope
 
   function tellAll() {
     const shown = chats.fill(snapshot);
+    // whoever else draws the same bots (the quick panel's eyes) reads the one summary, never a second one
+    try { onBots?.(shown ?? snapshot); } catch (error) { log(`ambient onBots failed: ${error?.message ?? error}`); }
     if (shown) { island.send("ambient:state", shown); dock.send("ambient:state", shown); }
     const seen = saved().seen;
     island.send("ambient:seen", seen); dock.send("ambient:seen", seen);
