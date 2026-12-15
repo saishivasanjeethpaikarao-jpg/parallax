@@ -30,6 +30,8 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write
+    outputs:
+      types: ${{ steps.typecheck.outputs.types }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,8 +45,19 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Build and typecheck desktop UI
-        run: pnpm build
+      - name: Typecheck desktop and server source
+        id: typecheck
+        shell: bash
+        run: |
+          result=0
+          pnpm typecheck > "$RUNNER_TEMP/parallax-tsc.log" 2>&1 || result=$?
+          cat "$RUNNER_TEMP/parallax-tsc.log"
+          node scripts/parallax-ci-type-summary.mjs "$RUNNER_TEMP/parallax-tsc.log"
+          exit "$result"
+      - name: Bundle desktop UI
+        run: pnpm exec vite build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       - name: Build desktop seal bundle
         run: node scripts/bundle-cloud-seal.mjs
       - name: Build desktop server
@@ -63,7 +76,13 @@ jobs:
       - name: Assemble installer
         shell: bash
         run: |
-          pnpm exec electron-builder --config build/electron-builder.yml --win --x64 --publish never '-c.nsis.artifactName=Parallax-${version}-setup.${ext}'
+          pnpm exec electron-builder --config build/electron-builder.yml --win --x64 --publish never '-c.nsis.artifactName=Parallax-${version}-setup.${ext}' '-c.nsis.shortcutName=Parallax'
+      - name: Verify packaged Windows browser and server
+        env:
+          DUSK_SMOKE_DIST: ${{ github.workspace }}/release/win-unpacked/resources/server
+        run: |
+          node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/release/win-unpacked/resources"
+          node scripts/smoke-packaged-server.mjs --browser-bundle "${{ github.workspace }}/release/win-unpacked/resources/browser-engine"
       - name: Report what was built
         shell: bash
         run: |
@@ -96,6 +115,8 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write
+    outputs:
+      types: ${{ steps.typecheck.outputs.types }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,8 +130,19 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Build and typecheck desktop UI
-        run: pnpm build
+      - name: Typecheck desktop and server source
+        id: typecheck
+        shell: bash
+        run: |
+          result=0
+          pnpm typecheck > "$RUNNER_TEMP/parallax-tsc.log" 2>&1 || result=$?
+          cat "$RUNNER_TEMP/parallax-tsc.log"
+          node scripts/parallax-ci-type-summary.mjs "$RUNNER_TEMP/parallax-tsc.log"
+          exit "$result"
+      - name: Bundle desktop UI
+        run: pnpm exec vite build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       - name: Build desktop seal bundle
         run: node scripts/bundle-cloud-seal.mjs
       - name: Build desktop server
@@ -126,10 +158,24 @@ jobs:
           pnpm build:duckdb
       - name: Stage Computer runtime
         run: pnpm build:cua:linux
+      - name: Stage Parallax-only Linux launcher and install paths
+        run: node scripts/stage-parallax-linux-package.mjs
       - name: Assemble installer
         shell: bash
         run: |
           pnpm exec electron-builder --config build/electron-builder.yml --linux --x64 --publish never -c.productName=Parallax
+      - name: Verify Debian package paths and bundled browser
+        shell: bash
+        run: |
+          package=(release/*.deb)
+          test "${#package[@]}" -eq 1
+          test "$(dpkg-deb -f "${package[0]}" Package)" = parallax
+          dir="$RUNNER_TEMP/parallax-deb"
+          dpkg-deb -x "${package[0]}" "$dir"
+          test -x "$dir/opt/Parallax/parallax"
+          test ! -e "$dir/opt/dusk-bot"
+          grep -F 'profile parallax-browser "/opt/Parallax/resources/browser-engine/' "$dir/opt/Parallax/resources/parallax-browser.apparmor"
+          node scripts/smoke-browser-bundle.mjs --resources "$dir/opt/Parallax/resources"
       - name: Report what was built
         run: |
           echo "version: $(node -p "require('./package.json').version")"
@@ -178,13 +224,19 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Build the APK with a throwaway key
+      - name: Build mobile web UI
+        run: pnpm --filter @duskbot/mobile build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - name: Validate the mobile bundle's asset notices
+        run: node apps/mobile/scripts/release-gate.mjs
+      - name: Assemble and sign the APK with a throwaway key
         run: |
           export DUSK_ANDROID_KEYSTORE="$RUNNER_TEMP/parallax.keystore"
           export DUSK_ANDROID_KEYSTORE_PASSWORD="parallax-$GITHUB_RUN_ID" DUSK_ANDROID_KEY_PASSWORD="parallax-$GITHUB_RUN_ID" DUSK_ANDROID_KEY_ALIAS=parallax
           keytool -genkeypair -keystore "$DUSK_ANDROID_KEYSTORE" -alias parallax -keyalg RSA -keysize 2048 -validity 2 \
             -storepass "$DUSK_ANDROID_KEYSTORE_PASSWORD" -keypass "$DUSK_ANDROID_KEY_PASSWORD" -dname "CN=Parallax" > /dev/null
-          PARALLAX_LOCAL_TEST_APK=1 DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a,x86_64 DUSK_ANDROID_APK_OUT="$RUNNER_TEMP/apk" apps/mobile/scripts/build-android-apk.sh
+          PARALLAX_LOCAL_TEST_APK=1 PARALLAX_PREBUILT_MOBILE_WEB=1 DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a,x86_64 DUSK_ANDROID_APK_OUT="$RUNNER_TEMP/apk" apps/mobile/scripts/build-android-apk.sh
           mv "$RUNNER_TEMP/apk/dusk-bot-1.2.apk" "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
       - name: Enable emulator acceleration
         run: |
@@ -237,6 +289,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          WINDOWS_TYPES: ${{ needs.windows.outputs.types }}
+          LINUX_TYPES: ${{ needs.linux.outputs.types }}
         run: |
           sha="${GITHUB_SHA}"
           mkdir -p ci-status
@@ -264,6 +318,10 @@ jobs:
           else
             cp "ci-status/${sha}.json" "$RUNNER_TEMP/parallax-status.json"
           fi
+          jq --arg windows "$WINDOWS_TYPES" --arg linux "$LINUX_TYPES" \
+            '. + {type_diagnostics: {windows: ($windows | split(";") | map(select(length > 0))), linux: ($linux | split(";") | map(select(length > 0)))}}' \
+            "$RUNNER_TEMP/parallax-status.json" > "$RUNNER_TEMP/parallax-status-with-types.json"
+          mv "$RUNNER_TEMP/parallax-status-with-types.json" "$RUNNER_TEMP/parallax-status.json"
           rm "ci-status/${sha}.json"
           git config user.name "parallax-ci"
           git config user.email "ci@users.noreply.github.com"

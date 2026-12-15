@@ -36,8 +36,12 @@ export DUSK_ANDROID_ABIS="${DUSK_ANDROID_ABIS:-arm64-v8a,armeabi-v7a}"
 out_dir="${DUSK_ANDROID_APK_OUT:-$HOME/Desktop/dusk-android}"
 
 cd "$repo"
-echo "== web bundle"
-pnpm --filter @duskbot/mobile build
+if [ "${PARALLAX_LOCAL_TEST_APK:-}" != 1 ] || [ "${PARALLAX_PREBUILT_MOBILE_WEB:-}" != 1 ]; then
+  echo "== web bundle"
+  pnpm --filter @duskbot/mobile build
+else
+  [ -f "$mobile/dist/index.html" ] || { echo "error: prebuilt Parallax mobile web bundle missing" >&2; exit 1; }
+fi
 echo "== release gate"
 node apps/mobile/scripts/release-gate.mjs
 echo "== cap sync android"
