@@ -4,9 +4,11 @@ import test from "node:test";
 import vm from "node:vm";
 import { accountGateRequired, gateBlocks, installAccountGate } from "./account-gate.mjs";
 
-test("no desktop requires an account before the app unless the install asks for one (DUSK_REQUIRE_ACCOUNT=1), and never a remote page", () => {
+test("no install of this fork asks for an account before the app, whatever the install says", () => {
+  // There is no Parallax account here, and the gate's sign-in is the previous product's on dusk.bot, so the inherited
+  // DUSK_REQUIRE_ACCOUNT=1 no longer puts anything in front of the app.
   for (const packaged of [true, false]) for (const custom of [true, false]) for (const remote of [true, false]) for (const want of [undefined, "0", "1"]) {
-    assert.equal(accountGateRequired({ env: { DUSK_REQUIRE_ACCOUNT: want }, packaged, custom, remote }), !remote && want === "1");
+    assert.equal(accountGateRequired({ env: { DUSK_REQUIRE_ACCOUNT: want }, packaged, custom, remote }), false);
   }
 });
 

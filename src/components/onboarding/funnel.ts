@@ -26,11 +26,12 @@ export interface FunnelFacts {
   aiFound?: boolean;
 }
 
-/** Whether the first run asks to sign in, right after Get started: where this window can sign in and the person isn't
- * known to be signed in yet (an account handed over from the website, or one from before, goes straight on). Unread
- * counts as signed out, so Get started never skips past it; a replay of the welcome from Settings never asks. */
-export function accountDue({ canSignIn, signedIn, replay = false }: { canSignIn: boolean; signedIn: boolean | undefined; replay?: boolean }): boolean {
-  return canSignIn && !replay && signedIn !== true;
+/** Whether the first run asks to sign in, right after Get started. It never does in this fork: there is no Parallax
+ * account here, and the sign-in this app inherited signs a person in at the previous product's service on dusk.bot,
+ * which nothing in this app may send anyone to. A model of his own is chosen on the AI step instead, and that one signs
+ * in at the provider's own domain. */
+export function accountDue(_facts: { canSignIn: boolean; signedIn: boolean | undefined; replay?: boolean }): boolean {
+  return false;
 }
 
 /** The screens this person gets, in order: the hello, signing in (when due), then the one AI choice (free models or a

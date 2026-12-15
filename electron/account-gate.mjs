@@ -1,7 +1,7 @@
-/** The app works without an account: where bots live comes first, and an account is asked for only where something needs
- * one (dusk cloud's checkout, a server's link, a sign-in the person asks for), in the browser. DUSK_REQUIRE_ACCOUNT=1 puts
- * the sign-in back in front of the app, for an install that must have one. */
-export const accountGateRequired = ({ env, remote }) => !remote && env.DUSK_REQUIRE_ACCOUNT === "1";
+/** No install of this fork asks for an account before the app: there is no Parallax account here, and the gate this
+ * file came with signs in at the previous product's service on dusk.bot. The gate machinery stays for the IPC surface
+ * it exposes, and never blocks. */
+export const accountGateRequired = () => false;
 export const gateBlocks = state => !(state?.account && ["connected", "unavailable"].includes(state.status));
 const plain = value => typeof value === "string" ? value : "";
 

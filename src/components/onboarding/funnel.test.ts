@@ -41,11 +41,13 @@ describe("the funnel's steps", () => {
   });
 
   it("decides the sign-in step from the account: there until it is known to be signed in, never on a replay or where this window can't sign in", () => {
-    expect(accountDue({ canSignIn: true, signedIn: undefined }), "not read yet: kept, so Get started never skips past it").toBe(true);
-    expect(accountDue({ canSignIn: true, signedIn: false })).toBe(true);
-    expect(accountDue({ canSignIn: true, signedIn: true }), "a handoff from the website or an account from before").toBe(false);
-    expect(accountDue({ canSignIn: false, signedIn: false }), "a browser, a server's own page").toBe(false);
-    expect(accountDue({ canSignIn: true, signedIn: false, replay: true }), "the welcome again from Settings").toBe(false);
+    // This fork has no account, and the sign-in it inherited is the previous product's on dusk.bot, so the first run
+    // never asks for one whatever this window can do and whatever it knows.
+    expect(accountDue({ canSignIn: true, signedIn: undefined })).toBe(false);
+    expect(accountDue({ canSignIn: true, signedIn: false })).toBe(false);
+    expect(accountDue({ canSignIn: true, signedIn: true })).toBe(false);
+    expect(accountDue({ canSignIn: false, signedIn: false })).toBe(false);
+    expect(accountDue({ canSignIn: true, signedIn: false, replay: true })).toBe(false);
   });
 
   it("skips the hello on a server opened from the desktop app, where the person already met Parallax", () => {
