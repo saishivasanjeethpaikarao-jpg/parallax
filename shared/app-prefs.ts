@@ -1,7 +1,9 @@
 /** The person's app preferences a bot may change when they ask (app_settings): the synced preference each one is kept
  * under, and the values the page accepts for it. */
 export const APP_PREF_SETTINGS = {
-  theme: { pref: "dusk-skin", values: ["system", "midnight", "atelier", "foundry", "lagoon", "graphite", "linen", "dusk", "daylight", "meadow", "pop", "grok", "grok-dark", "halloween"] },
+  // this fork ships two skins (src/lib/skins.ts): the brand's cream page and the same palette reversed. the other
+  // names the previous product had are not values a bot may set here, because the page would refuse them.
+  theme: { pref: "dusk-skin", values: ["system", "parallax", "parallax-ink"] },
   font: { pref: "dusk-font", values: ["skin", "system", "inter", "poppins", "serif"] },
   chat_width: { pref: "dusk-chat-width", values: ["standard", "wide", "full"] },
   send_key: { pref: "dusk-send-key", values: ["enter", "shift-enter", "mod-enter"] },
