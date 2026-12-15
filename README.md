@@ -23,6 +23,10 @@ and get a team of bots, each with its own memory and computer.</p>
 
 Bots are contacts. You text one in plain words and it does the work.
 
+Each bot has its own face and its own colour, so a list of them reads as a row of characters rather than a list of names.
+
+<p align="center"><img src="docs/brand/bot-faces.jpg" alt="The eight bot faces: a leaf, a cloud, a ghost, a radio, a hill, a flower, an egg and a bear" width="720"></p>
+
 Each bot has its own browser and, on a computer that can host one, its own desktop. You can watch it live and take the mouse for a sign-in or a captcha.
 
 Routines start a bot on their own: a schedule, an app event, or a webhook.
@@ -122,3 +126,7 @@ skills/           skills that ship with the app
 ## Where this comes from
 
 The LICENSE file is upstream's PolyForm Noncommercial 1.0.0 with its Required Notice, unchanged. Upstream is [dusk bot](https://github.com/DuskBotAI/duskbot), which says it began as a fork of [OpenMausBot](https://github.com/milind-soni/OpenMausBot) under Apache 2.0. Nothing here changes the licence, and no other licence is offered. Upstream's `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md` are still in the tree as they came.
+
+<br>
+
+<p align="center"><img src="docs/brand/mark.jpg" alt="The Parallax mark" width="96"></p>
