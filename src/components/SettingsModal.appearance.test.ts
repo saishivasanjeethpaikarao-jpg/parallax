@@ -15,7 +15,6 @@ const fixture = vi.hoisted(() => ({
   setShowRunCard: vi.fn(),
   toolsLayout: "rows" as "rows" | "toolbar",
   setSidebarToolsLayout: vi.fn(),
-  feedbackHidden: false,
   setSidebarFeedbackHidden: vi.fn(),
   notificationSounds: true,
   setNotificationSounds: vi.fn(),
@@ -44,8 +43,6 @@ vi.mock("@/lib/sidebar-preferences", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/sidebar-preferences")>(),
   useSidebarToolsLayout: () => fixture.toolsLayout,
   setSidebarToolsLayout: fixture.setSidebarToolsLayout,
-  useSidebarFeedbackHidden: () => fixture.feedbackHidden,
-  setSidebarFeedbackHidden: fixture.setSidebarFeedbackHidden,
 }));
 vi.mock("@/lib/notification-preferences", () => ({
   useNotificationSounds: () => fixture.notificationSounds,
@@ -81,7 +78,6 @@ beforeEach(() => {
   fixture.section = "appearance";
   fixture.showRunCard = true;
   fixture.toolsLayout = "rows";
-  fixture.feedbackHidden = false;
   fixture.notificationSounds = true;
   fixture.sendKey = "enter";
   fixture.colorUserBubbles = false;
@@ -171,18 +167,14 @@ describe("Settings → General → Appearance", () => {
     expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
-  it.each([false, true])("shows or brings back the sidebar feedback button with its own icon at the bottom of General when hidden is %s", (hidden) => {
-    fixture.section = "general";
-    fixture.feedbackHidden = hidden;
-    const html = render();
-    expect(html).toContain("Show feedback button in sidebar");
-    expect(html).toContain('data-setting-glyph="megaphone"');
-    expect(html.indexOf('data-settings-block="more"')).toBeGreaterThan(html.indexOf('data-settings-block="data-sharing"'));
-    expect(html.indexOf("Show feedback button in sidebar")).toBeGreaterThan(html.indexOf('data-settings-block="more"'));
-    const toggle = fixture.switches.find((props) => props["aria-label"] === "Show feedback button in sidebar")!;
-    expect(toggle.checked).toBe(!hidden);
-    toggle.onClick!({} as never);
-    expect(fixture.setSidebarFeedbackHidden).toHaveBeenCalledWith(!hidden);
+  it("offers no feedback row anywhere, now that the button and its switch are gone", () => {
+    for (const section of ["general", "updates", "advanced"] as const) {
+      fixture.section = section;
+      const html = render();
+      expect(html, section).not.toContain("Show feedback button in sidebar");
+      expect(html, section).not.toContain('data-settings-open="feedback"');
+      expect(html, section).not.toContain("Give feedback");
+    }
   });
 
   it("has no choice of sidebar density: the sidebar's edge is dragged instead", () => {

@@ -1,7 +1,7 @@
 import { ModalLayer } from "../ui/ModalLayer";
 import "../../styles/settings.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Art } from "../ui/Art";
+import { ParallaxMark } from "@/components/ParallaxMark";
 import { ArrowLeft, Check, LoaderCircle, RefreshCw, X } from "../../icons";
 import { engineReady } from "@/components/EngineLibrary";
 import { ModelDirectory } from "@/components/models/ModelDirectory";
@@ -190,7 +190,7 @@ export function ConnectAiDialog({ tested, directory = false, onClose, start, onC
             {more
               ? <div data-connect-ai-directory=""><ModelDirectory /></div>
               : <>
-                  <Art name="plug" size="lg" className="mx-auto mb-4 block" />
+                  <ParallaxMark size={56} className="mx-auto mb-4 block" />
                   <ConnectAi tested={tested} onMore={() => setMore(true)} onConnected={onConnected} />
                 </>}
           </StageSwap>

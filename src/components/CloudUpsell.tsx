@@ -43,7 +43,7 @@ const INVESTED_LINE = { bots: "cloudUpsell.invested.bots", messages: "cloudUpsel
 // the invested pitch holds the card for the rest of the launch it first showed in
 let launchInvested: InvestedFacts | null = null;
 
-/** the dusk cloud offer in the sidebar's spot, in Give feedback's place, as the website's sidebar card: at most twice a
+/** the cloud offer in the sidebar's spot, as the website's sidebar card: at most twice a
  * day the app is used (lib/cloud-nudge.ts), never during first run, and only for an account without dusk cloud. A launch
  * that already showed a cloud notice in the corner leaves it out, so the pitch is said once. Someone clearly invested
  * (shared/cloud-upsell.ts INVESTED) gets it in their own numbers instead, once per account. `covered`: an update holds the

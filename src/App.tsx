@@ -96,7 +96,6 @@ const BotLimitPopup = lazyScreen("BotLimitPopup", async () => (await import("@/c
 const CloudHowTo = lazyScreen("CloudHowTo", async () => (await import("@/components/CloudHowTo")).CloudHowTo);
 const CloudSetup = lazyScreen("CloudSetup", async () => (await import("@/components/CloudSetup")).CloudSetup);
 const CloudWelcome = lazyScreen("CloudWelcome", async () => (await import("@/components/cloud-welcome/CloudWelcome")).CloudWelcome);
-const FeedbackHost = lazyScreen("FeedbackHost", async () => (await import("@/components/FeedbackDialog")).FeedbackHost);
 const LateCloudPlan = lazyScreen("LateCloudPlan", async () => (await import("@/components/onboarding/LateCloudPlan")).LateCloudPlan);
 const NotesAskHost = lazyScreen("NotesAskHost", async () => (await import("@/components/onboarding/NotesAskHost")).NotesAskHost);
 const RoutineCloudUpsell = lazyScreen("RoutineCloudUpsell", async () => (await import("@/components/RoutineCloudUpsell")).RoutineCloudUpsell);
@@ -408,7 +407,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <AddVpsHost />
       <PlaceSetupHost />
       <SignInSheetHost />
-      <FeedbackHost />
       <CloudMoveHost />
       <ComputerLingerHost />
       <CloudMoveOffer cloudHome={state.config?.cloudHome === true} />

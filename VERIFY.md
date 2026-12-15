@@ -87,8 +87,10 @@ Not yet swept, in this order:
   skins.test.ts assert that every stylesheet block is a registered skin again (it currently checks the other
   direction only).
 - `SITE_URL` is still `https://dusk.bot`, so docs links point at the upstream project. Decide the real URL.
-- The onboarding illustrations (the two plugs on Connect an AI) are upstream artwork in their own colours; the brand
-  sheet has no replacement yet.
+- The mark now stands where the plug illustration did on the connect screen (src/components/ParallaxMark.tsx, the sprout
+  geometry with the ball in cream). The rest of the upstream art set (`src/assets/art/*.webp`, 33 pixel-art drawings
+  behind `Art`) is untouched and still theirs; it shows in step headers, empty states and the connectors window. A
+  sweep that redraws those in the ink hand is queued.
 - The desktop window's native caption buttons still take the skin id from `applySkin`; the two brand ids are passed
   through unchanged, so a Windows build needs a look at that hand-off.
 
@@ -104,6 +106,14 @@ three-size preview are not built.
 - Accounts slice two: a session resolves to an account, `request-auth.ts` stops answering owner per request, bots and
   memory gain an accountId, the phone pairs to an account, and the cloud card plus `universalSignInLink` are deleted
   with their tests.
+
+## Removed this run: the feedback button
+
+The sidebar's Give feedback card, its right-click Hide, the profile menu's row (desktop and phone), the Settings
+switch and the sent-feedback history page are gone, with FeedbackDialog, FeedbackHistory, lib/feedback-sheet,
+lib/feedback-history, the mobile FeedbackPage and SentFeedbackPage, and their tests. The sidebar spot now carries an
+app update or an offer and is absent otherwise. The locale keys (`giveFeedback.*`, `settings.sidebarFeedback.*`) are
+still in all sixteen locale files as dead data; nothing reads them.
 
 ## Known follow-ups, not yet changes
 

@@ -30,7 +30,7 @@ export function SidebarFooter({ owner = null, archived }: { owner?: string | nul
   const move = useAccountMoveLine(state.config?.cloudHome === true);
   const apps = useSidebarApps();
   const spot = useSidebarSpot();
-  const cta = useSidebarCloudCta(spot.spot.kind !== "feedback");
+  const cta = useSidebarCloudCta(spot.spot !== null);
   const [appsEngaged, setAppsEngaged] = useState(false);
   const footer = useRef<HTMLDivElement>(null);
   // The move's words open the account menu just below them, where the move's row is.

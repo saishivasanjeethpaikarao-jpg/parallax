@@ -10,6 +10,7 @@ import { api, useStore, type InstanceInfo } from "@/state/store";
 import { AiCards, bringBackAi } from "./AiCards";
 import { ConnectAiDialog } from "./ConnectAi";
 import { aiTileOf, aiTiles, autoConnects, freeModel, type AiTileId } from "./funnel";
+import { ParallaxMark } from "@/components/ParallaxMark";
 import { PRIMARY, QUIET, StepArt, StepFrame } from "./FunnelSteps";
 import type { WelcomeAiNow } from "./welcome-ai";
 
@@ -48,7 +49,7 @@ export function AiStep({ tested, computerAis = [], onNext }: { tested: WelcomeAi
     : connected.length ? t("funnel.ai.connectSubFound", { ais: list(connected) }) : t("funnel.ai.connectSub");
   const goes = connected.length > 0 || free === "ready";
   return (
-    <StepFrame art={<StepArt art="plug" />} title={t("funnel.ai.connectTitle")} sub={sub} wide
+    <StepFrame art={<ParallaxMark size={56} className="place-mark" />} title={t("funnel.ai.connectTitle")} sub={sub} wide
       footer={<>
         <button type="button" data-primary="" data-funnel-ai-continue="" autoFocus={goes} disabled={!goes}
           onClick={() => onNext(connected.length ? "connected" : "free")} className={PRIMARY}>{t("funnel.next")}</button>

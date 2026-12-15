@@ -55,7 +55,6 @@ import { shownShare, useUsageDisplay, type UsageDisplay } from "@/lib/usage-disp
 import type { CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import { activeLocale, t } from "@/lib/i18n";
 import { HELP_CENTER_URL, appVersion, openExternalLink } from "@/lib/app-links";
-import { openFeedback } from "@/lib/feedback-sheet";
 import { openAccountDashboard } from "@/lib/account-dashboard";
 import { useOtherServerName } from "@/lib/other-server";
 import { showsOtherServer } from "./AppVersionRow";
@@ -563,7 +562,6 @@ export function profileMenuItems({
   onShortcuts,
   onAbout,
   onHelp,
-  onFeedback,
   onAccount,
   onDashboard,
 }: {
@@ -583,7 +581,6 @@ export function profileMenuItems({
   onShortcuts: () => void;
   onAbout: () => void;
   onHelp: () => void;
-  onFeedback: () => void;
   onAccount: () => void;
   /** opens the hosted account dashboard for this workspace */
   onDashboard?: () => void;
@@ -612,12 +609,11 @@ export function profileMenuItems({
   } : null;
   const dashboardItem: SidebarMenuItem | null = onDashboard ? { key: "dashboard", label: t("sidebar.menu.accountDashboard"), icon: <LayoutDashboard size={18} />, onSelect: onDashboard } : null;
   const support: SidebarMenuItem = { key: "support", label: t("sidebar.menu.support"), icon: <LifeBuoy size={18} />, submenu: help, onSelect: () => {} };
-  const feedback: SidebarMenuItem = { key: "feedback", label: t("giveFeedback.card"), icon: <MessageSquareText size={18} />, onSelect: onFeedback };
   const settings: SidebarMenuItem = { key: "settings", label: t("sidebar.menu.settings"), icon: <SettingsIcon size={18} />, onSelect: onSettings };
   const accountItem: SidebarMenuItem | null = account ? { key: "account", label: account, icon: <CircleUserRound size={18} />, onSelect: onAccount } : null;
   const present = (...items: Array<SidebarMenuItem | null | false>) => items.filter((item): item is SidebarMenuItem => Boolean(item));
   if (!simple) {
-    const rest = [...present(usageItem, dashboardItem), ...phone, support, feedback, settings, ...present(update), ...(accountItem ? [{ ...accountItem, separatorBefore: true }] : []), ...accounts.map((item, index) => (index === 0 ? { ...item, separatorBefore: true } : item))];
+    const rest = [...present(usageItem, dashboardItem), ...phone, support, settings, ...present(update), ...(accountItem ? [{ ...accountItem, separatorBefore: true }] : []), ...accounts.map((item, index) => (index === 0 ? { ...item, separatorBefore: true } : item))];
     return [...move, ...rest.map((item, index) => (move.length && index === 0 ? { ...item, separatorBefore: true } : item))];
   }
   const raised: SidebarMenuItem | null = update && updateTop ? {
@@ -630,7 +626,7 @@ export function profileMenuItems({
   const groups = [
     move,
     present(raised),
-    [...present(usageItem, dashboardItem), ...phone, { ...support, submenu: raised ? help : [...help, ...present(update)] }, feedback, settings],
+    [...present(usageItem, dashboardItem), ...phone, { ...support, submenu: raised ? help : [...help, ...present(update)] }, settings],
     simple.tools,
     [...simple.places, ...present(accountItem)],
     accounts,
@@ -653,8 +649,8 @@ export interface MenuAccountHeader {
 }
 
 /** Grok's profile menu: the account (address and plan) first, then the phone app, the account dashboard, Support (help,
- * shortcuts, about), Give feedback and Settings, and Sign out on its own last row. Everything else the menu once held is in Settings. */
-export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onFeedback, onAbout, onSettings, onAddAccount, onNeedsYou, onDashboard, accounts, header = null }: {
+ * shortcuts, about), Settings, and Sign out on its own last row. Everything else the menu once held is in Settings. */
+export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onAbout, onSettings, onAddAccount, onNeedsYou, onDashboard, accounts, header = null }: {
   /** the account block; this app's own page draws it from the account in use when none is given */
   header?: MenuAccountHeader | null;
   onAddAccount: () => void;
@@ -666,7 +662,6 @@ export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onFeedback
   onGetApp?: () => void;
   onHelp: () => void;
   onShortcuts: () => void;
-  onFeedback: () => void;
   onAbout: () => void;
   onSettings: () => void;
   accounts: Pick<AccountsAccess, "view" | "openSheet" | "signOut" | "add">;
@@ -693,7 +688,6 @@ export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onFeedback
       { key: "about", label: t("sidebar.menu.about"), icon: icon("info"), onSelect: onAbout },
       ...devItems(icon("code")),
     ] },
-    { key: "feedback", label: t("giveFeedback.card"), icon: icon("mail"), onSelect: onFeedback },
     { key: "settings", label: t("sidebar.menu.settings"), icon: icon("gear"), onSelect: onSettings },
   ];
   const needsYou: SidebarMenuItem[] = onNeedsYou ? [{ key: "needs-you", label: t("sidebar.account.automationsNeedYou"), icon: icon("alarm-clock"), attention: true, attentionTone: "danger", onSelect: onNeedsYou }] : [];
@@ -790,7 +784,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
       triggerRef.current?.closest("button")?.focus();
       dispatch({ type: "toggleShortcuts", open: true });
     },
-    onFeedback: openFeedback,
     onAbout: () => setAboutOpen(true),
     onSettings: () => dispatch({ type: "toggleAppSettings", open: true, section: "general" }),
     onAddAccount: () => dispatch({ type: "toggleAppSettings", open: true, section: "general" }),
@@ -829,7 +822,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     },
     onAbout: () => setAboutOpen(true),
     onHelp: () => void openExternalLink(HELP_CENTER_URL),
-    onFeedback: openFeedback,
     // signed out, the row reads sign in: the same sheet as the simple menu, not settings
     onAccount: accounts.view && !accounts.view.active ? () => openSignIn() : openCloudAccount,
     onDashboard: () => void openAccountDashboard(),

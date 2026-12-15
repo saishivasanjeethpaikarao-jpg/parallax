@@ -1,22 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState, type ReactNode } from "react";
 import { GROK_HOVER_TINT } from "./SidebarSimpleTop";
 import { X } from "../icons";
 
 import { openExternalLink } from "@/lib/app-links";
 import { productName } from "@/lib/brand";
 import { cn } from "@/lib/cn";
-import { openFeedback } from "@/lib/feedback-sheet";
 import { t } from "@/lib/i18n";
-import { setSidebarFeedbackHidden, useSidebarFeedbackHidden } from "@/lib/sidebar-preferences";
 
 import type { AppUpdateBridge, AppUpdateState } from "../../electron/app-update.mjs";
 import { Art, type ArtName } from "./ui/Art";
 import { MausAvatar } from "./Avatar";
-import { navigateThreadMenu } from "./BotProjects";
-import { Icon } from "./Icon";
-import { useHeldMenuMotion } from "./MenuMotion";
-import { GROK_LABEL, GROK_MENU_ITEM, GROK_ROW_FILL, MENU_SHEET } from "./menu-recipe";
 import { mdPrimaryCls } from "./ui/GrokDialog";
 import { UpdatedDialog } from "./UpdatedDialog";
 
@@ -33,7 +26,6 @@ function restartInto(bridge: AppUpdateBridge, setRestarting: (on: boolean) => vo
 }
 
 export type SpotState =
-  | { kind: "feedback" }
   | { kind: "checking"; version: null }
   | { kind: "restart"; version: string; restarting: boolean }
   | { kind: "available"; version: string }
@@ -44,7 +36,7 @@ export type SpotState =
   | { kind: "manual"; version: string };
 
 /** what the spot shows for main's update state; `asked`: the person pressed it, and the download it started has not failed */
-export function spotFor(update: AppUpdateState, asked: boolean, restarting: boolean): SpotState {
+export function spotFor(update: AppUpdateState, asked: boolean, restarting: boolean): SpotState | null {
   const ready = update.ready;
   if (ready) return { kind: "restart", version: ready, restarting };
   const version = update.available ?? null;
@@ -59,11 +51,12 @@ export function spotFor(update: AppUpdateState, asked: boolean, restarting: bool
     return { kind: "available", version };
   }
   if (asked) return { kind: "checking", version: null };
-  return { kind: "feedback" };
+  // nothing to say: no update and nothing asked for, so the spot is not there at all
+  return null;
 }
 
 /**
- * The sidebar's one spot above the account row: Give feedback, until this computer's app has an update. A mac that installs
+ * The sidebar's one spot above the account row: this computer's app update, or an offer. A mac that installs
  * or a Windows install or Linux AppImage that installs its own (electron/app-update.mjs) downloads it on a press and restarts into it once
  * ready; one that can't says what to do (move to Applications, or download from dusk.bot), and a .deb downloads its installer.
  */
@@ -86,11 +79,10 @@ export function useSidebarSpot(bridge: AppUpdateBridge | undefined = ownBridge()
     restartInto(bridge, setRestarting);
   }, [bridge, asked, ready]);
 
-  const spot: SpotState = bridge ? spotFor(update, asked, restarting) : { kind: "feedback" };
+  const spot: SpotState | null = bridge ? spotFor(update, asked, restarting) : null;
 
   const act = () => {
-    if (spot.kind === "feedback") return openFeedback();
-    if (!bridge) return;
+    if (!bridge || !spot) return;
     if (spot.kind === "restart") return restartInto(bridge, setRestarting);
     if (spot.kind === "failed" || spot.kind === "manual") return void (bridge.open ? bridge.open() : openExternalLink(DOWNLOAD_PAGE));
     if (spot.kind === "move") return void bridge.move?.();
@@ -107,7 +99,7 @@ const PRESS = "transition-[background-color,transform] duration-150 ease-[ease] 
 const TONAL = `border border-ink/[0.08] bg-composer ${GROK_HOVER_TINT}`;
 const BLUE = "bg-accent text-accent-ink hover:bg-[color-mix(in_srgb,var(--color-accent)_90%,black)] disabled:cursor-progress";
 
-function spotWords(spot: Exclude<SpotState, { kind: "feedback" }>): { title: string; end: ReactNode; hint?: string } {
+function spotWords(spot: SpotState): { title: string; end: ReactNode; hint?: string } {
   if (spot.kind === "restart") return { title: t("appUpdate.restart"), end: spot.version, hint: t("appUpdate.title", { version: spot.version }) };
   if (spot.kind === "checking") return { title: t("appUpdate.checking"), end: null };
   if (spot.kind === "downloading") return { title: t("appUpdate.downloadingShort"), end: spot.percent === null ? spot.version : t("appUpdate.percent", { percent: spot.percent }) };
@@ -118,8 +110,8 @@ function spotWords(spot: Exclude<SpotState, { kind: "feedback" }>): { title: str
   return { title: t("appUpdate.available", { version: spot.version }), end: null };
 }
 
-/** Something worth a press that takes Give feedback's place while it applies (the dusk cloud nudge, lib/cloud-nudge.ts).
- * Its own close ends it, and Give feedback comes back. An update always goes first. */
+/** Something worth a press while it applies (the cloud nudge, lib/cloud-nudge.ts). Its own close ends it. An update
+ * always goes first. */
 export interface SpotCta {
   /** names the offer on the card, `data-spot-cta` */
   id: string;
@@ -134,7 +126,7 @@ export interface SpotCta {
 }
 
 /** The website sidebar's dusk cloud card in the spot: a mascot beside one line (or the person's own numbers), the action
- * under them, and a close that brings Give feedback back. */
+ * under them, and a close that puts the spot away. */
 export function SpotCloudCard({ cta, card }: { cta: SpotCta; card: NonNullable<SpotCta["card"]> }) {
   return (
     <div data-sidebar-spot="cta" data-spot-cta={cta.id} data-spot-card="" data-invested={card.invested ? "" : undefined}
@@ -161,144 +153,26 @@ export function SpotCloudCard({ cta, card }: { cta: SpotCta; card: NonNullable<S
 
 const CARD = cn("flex h-9 w-full items-center gap-2.5 rounded-full ps-[15px] pe-3.5 text-start", PRESS, FOCUS);
 
-/** Give feedback, the update, or an offer: the same one-line card each time, so the spot only changes state. */
+/** The update, or an offer: the same one-line card each time, so the spot only changes state. */
 export function SidebarSpot({ className, bridge, cta = null }: { className?: string; bridge?: AppUpdateBridge; cta?: SpotCta | null }) {
   return <SpotView className={className} state={useSidebarSpot(bridge ?? ownBridge())} cta={cta} />;
 }
 
 export function SpotView({ className, state, cta = null }: { className?: string; state: ReturnType<typeof useSidebarSpot>; cta?: SpotCta | null }) {
   const { spot, act, updated, seen } = state;
-  const feedbackHidden = useSidebarFeedbackHidden();
-  const showFeedback = spot.kind === "feedback" && !cta && !feedbackHidden;
   const line = state.bridge ? <UpdatedDialog updated={updated} seen={seen} /> : null;
-  if (spot.kind === "feedback" && !cta && feedbackHidden) return line;
+  if (!spot && !cta) return line;
   return (
     <div className={className}>
       {line}
-      {spot.kind !== "feedback" ? <UpdateCard spot={spot} act={act} className={CARD} />
+      {spot ? <UpdateCard spot={spot} act={act} className={CARD} />
         : cta ? (cta.card ? <SpotCloudCard cta={cta} card={cta.card} /> : <SpotCtaCard cta={cta} />)
-        : showFeedback ? <FeedbackCard onOpen={act} /> : null}
+        : null}
     </div>
   );
 }
 
-function FeedbackCard({ onOpen }: { onOpen: () => void }) {
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const motion = useHeldMenuMotion(menu);
-  const shown = motion.value;
-  const close = () => setMenu(null);
-
-  useLayoutEffect(() => {
-    const element = menuRef.current;
-    if (!element || !shown) return;
-    const place = () => {
-      const { width, height } = element.getBoundingClientRect();
-      element.style.left = `${Math.max(8, Math.min(shown.x, window.innerWidth - width - 8))}px`;
-      element.style.top = `${Math.max(8, Math.min(shown.y, window.innerHeight - height - 8))}px`;
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [shown, motion.shown]);
-
-  useEffect(() => {
-    if (!menu) return;
-    menuRef.current?.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      setMenu(null);
-      triggerRef.current?.focus();
-    };
-    const onBlur = () => setMenu(null);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("blur", onBlur);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("blur", onBlur);
-    };
-  }, [menu]);
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        data-sidebar-spot="feedback"
-        data-art-hover=""
-        onClick={onOpen}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          setMenu({ x: event.clientX, y: event.clientY + 4 });
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
-          event.preventDefault();
-          const rect = event.currentTarget.getBoundingClientRect();
-          setMenu({ x: rect.left + Math.min(40, rect.width / 2), y: rect.top + rect.height / 2 });
-        }}
-        className={cn(CARD, TONAL)}
-      >
-        <Art name="bubbles" className="h-[18px] w-[18px] shrink-0 object-contain" />
-        <span className="min-w-0 flex-1 truncate text-[13px] font-medium leading-5 text-ink">{t("giveFeedback.card")}</span>
-      </button>
-      {motion.shown && shown && createPortal(
-        <div
-          className={cn("fixed inset-0 z-40", motion.closing && "pointer-events-none")}
-          onMouseDown={close}
-          onContextMenu={(event) => { event.preventDefault(); close(); }}
-        >
-          <div
-            ref={menuRef}
-            role="menu"
-            aria-label={t("giveFeedback.card")}
-            data-sidebar-spot-menu=""
-            style={{ left: Math.max(8, shown.x), top: Math.max(8, shown.y) }}
-            className={cn("absolute w-max min-w-[160px] max-w-[min(280px,calc(100vw-16px))] origin-top-left text-ink rtl:origin-top-right", MENU_SHEET, motion.className)}
-            {...motion.exitProps}
-            onMouseDown={(event) => event.stopPropagation()}
-            onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                close();
-                triggerRef.current?.focus();
-                return;
-              }
-              if (event.key === "Tab") {
-                event.preventDefault();
-                event.stopPropagation();
-                close();
-                return;
-              }
-              navigateThreadMenu(event);
-            }}
-          >
-            <button
-              type="button"
-              role="menuitem"
-              data-sidebar-spot-hide=""
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => { close(); setSidebarFeedbackHidden(true); }}
-              className={cn(GROK_MENU_ITEM, GROK_ROW_FILL, "text-ink")}
-            >
-              <span aria-hidden="true" className="flex size-[18px] shrink-0 items-center justify-center text-ink/[0.66]">
-                <Icon name="eye-slash" size={14} />
-              </span>
-              <span className={GROK_LABEL}>{t("giveFeedback.hide")}</span>
-            </button>
-          </div>
-        </div>,
-        document.body,
-      )}
-    </>
-  );
-}
-
-/** the offer as the feedback card's twin, with a close at its end; the close sits beside the card's button, never in it */
+/** the offer as one line, with a close at its end; the close sits beside the card's button, never in it */
 export function SpotCtaCard({ cta }: { cta: SpotCta }) {
   return (
     <div data-sidebar-spot="cta" data-spot-cta={cta.id} className="relative">
@@ -314,7 +188,7 @@ export function SpotCtaCard({ cta }: { cta: SpotCta }) {
   );
 }
 
-function UpdateCard({ spot, act, className }: { spot: Exclude<SpotState, { kind: "feedback" }>; act: () => void; className: string }) {
+function UpdateCard({ spot, act, className }: { spot: SpotState; act: () => void; className: string }) {
   const { title, end, hint } = spotWords(spot);
   const busy = spot.kind === "downloading" || spot.kind === "retrying" || spot.kind === "checking" || (spot.kind === "restart" && spot.restarting);
   return (
@@ -343,8 +217,8 @@ function UpdateCard({ spot, act, className }: { spot: Exclude<SpotState, { kind:
 /** The collapsed sidebar's form of the same spot: one round button over the account's. */
 export function RailSpot({ bridge }: { bridge?: AppUpdateBridge }) {
   const { spot, act } = useSidebarSpot(bridge ?? ownBridge());
-  // the collapsed rail keeps no Give feedback: only an update takes this spot
-  if (spot.kind === "feedback") return null;
+  // the collapsed rail keeps only an update in this spot
+  if (!spot) return null;
   const label = spotWords(spot).title;
   return (
     <button
