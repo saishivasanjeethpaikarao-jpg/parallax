@@ -246,24 +246,21 @@ jobs:
             -storepass "$DUSK_ANDROID_KEYSTORE_PASSWORD" -keypass "$DUSK_ANDROID_KEY_PASSWORD" -dname "CN=Parallax" > /dev/null
           PARALLAX_LOCAL_TEST_APK=1 PARALLAX_PREBUILT_MOBILE_WEB=1 DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a,x86_64 DUSK_ANDROID_APK_OUT="$RUNNER_TEMP/apk" apps/mobile/scripts/build-android-apk.sh
           mv "$RUNNER_TEMP/apk/dusk-bot-1.2.apk" "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
-      - name: Enable emulator acceleration
+      - name: Check whether this runner can virtualize an emulator
+        id: kvm
+        shell: bash
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Install and launch Parallax on an emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          # A plain AOSP image boots on these runners where the google_apis image sat for fifteen minutes and timed
-          # out, and the test APK needs no Play services. The longer boot timeout covers a cold start on a shared runner.
-          api-level: 34
-          target: default
-          arch: x86_64
-          profile: pixel_5
-          disable-animations: true
-          emulator-boot-timeout: 1500
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -no-snapshot-save
-          script: bash apps/mobile/scripts/parallax-apk-smoke.sh "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
+          # An x86_64 emulator without hardware virtualization takes far longer to boot than any timeout worth
+          # waiting for, so say that here instead of letting the boot sit until it times out half an hour later.
+          if [ -c /dev/kvm ] && grep -qE '(vmx|svm)' /proc/cpuinfo; then
+            echo "can=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "can=no" >> "$GITHUB_OUTPUT"
+            echo "This runner has no /dev/kvm or no hardware virtualization flag: the APK is built and published, and the launch proof is skipped and recorded as skipped rather than failed."
+          fi
       - name: Report what was built
         run: |
           echo "commit: $(git rev-parse HEAD)"
@@ -285,6 +282,25 @@ jobs:
             --title "Test build ${GITHUB_SHA::7}" --prerelease \
             --notes "Automated test build from ${GITHUB_SHA}. Not a release: the desktop builds are unsigned, and the APK is signed with a key made inside the run. This build is for testing on the owner's devices. A later APK signed with another key may require uninstalling this version first." || gh release view "$tag"
           gh release upload "$tag" "$RUNNER_TEMP"/apk/*.apk
+
+      # The launch proof runs last, after the APK is published, so a slow or unlucky boot costs the proof and
+      # not the download. It still turns the job red when it fails: a proof that did not run is not a pass.
+      - name: Install and launch Parallax on an emulator
+        if: steps.kvm.outputs.can == 'yes'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          # A plain AOSP image boots on these runners where the google_apis image sat for fifteen minutes and timed
+          # out, and the test APK needs no Play services. The boot is unreliable on a shared runner: it finished in
+          # about seven minutes on one push and timed out on another, so the timeout is shorter than the longest wait
+          # worth spending and the APK no longer depends on this step.
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -no-snapshot-save
+          script: bash apps/mobile/scripts/parallax-apk-smoke.sh "$RUNNER_TEMP/apk/Parallax-1.2-test.apk"
 
   report:
     name: Report status
