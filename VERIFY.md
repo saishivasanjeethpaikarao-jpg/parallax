@@ -437,6 +437,14 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## Building the APK without CI: not on this box
+
+`scripts/parallax-apk-here.sh` is the whole APK build in one command for any Linux machine: it installs its own Temurin JDK 21 and Android SDK (platform 36, build-tools 36) under `~/.cache/parallax-build`, makes a throwaway signing key, builds the phone's web bundle, then runs the repo's own `apps/mobile/scripts/build-android-apk.sh` and prints the APK's path and SHA-256. Nothing is uploaded.
+
+It cannot finish on the machine this was written on, and it says so before it starts rather than dying halfway. Measured here: 1,993 MB of RAM, one CPU, no swap, and no root to add any. The phone's web bundle was killed for memory with a 4,096 MB heap, again at 1,650, aborted at 1,400, and killed unminified at 1,500; it is one entry that pulls the whole phone app, so there is no smaller build to fall back on. Past that, Gradle is asked for 2 GB more on the same 2 GB machine. The guard refuses under 3,800 MB (`PARALLAX_APK_MIN_MEMORY_MB` overrides it); the toolchain half is proved here, including reuse of a warm cache.
+
+The Windows installer cannot be built here either: there is no wine on this box, and the packaging job uses windows-latest with a Windows-only `build:cua:win` step. So no installable artifact exists for any commit in this file until either the Actions minutes are unblocked or a machine with 4 GB or more runs the script.
+
 ## Running this computer as a cloud, from the app's own server
 
 `server/machine-host.ts` and `server/routes/machine.ts` are the app-side half of `parallax machine`: the same service, started and stopped from inside Parallax instead of a terminal, so there is one implementation of the three routes, the key and the sessions.
