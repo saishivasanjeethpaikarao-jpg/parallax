@@ -285,3 +285,13 @@ What it does now, in `electron/data-dir-lease.mjs`:
 The guard itself is unchanged: two Parallax instances on one data folder still refuse, and the refusal now carries which process is in the way and whether stopping it was tried, so a caller can act on it instead of printing it.
 
 Proved here: 31 tests in `electron/data-dir-lease.node-test.mjs`, including a new one that spawns a real server child, kills its parent hard, and asserts the next start waits, stops the child, takes the lease and lets go of it again. 30 pass, one is the Windows-only pid-reuse case. Not proved here: the page itself on a real screen, which needs a desktop.
+
+### Why the previous server was still there
+
+The quit path does wait for its server: `before-quit` runs `serverSupervisor.shutdown()`, which calls `stopUtilityServer`, and if that returns false the app logs "server child did not stop before desktop exit; retaining the data-directory lease" and quits anyway. The gap was inside `stopUtilityServer`: it sent one signal, waited 6.5 seconds, and gave up. A child that ignores the polite signal survived the quit, kept the data folder, and the next start found it and refused.
+
+It now escalates: the polite signal, then `SIGKILL`, then a three-second wait, and it returns true only when the child has actually exited. A quit therefore ends its server instead of leaving an orphan behind. 25 server-supervisor tests pass.
+
+The same shape still catches an app that was killed outright (task manager, a crash, an installer update that terminates the process), which is why the startup recovery above exists as well: one is prevention, the other is the cure.
+
+One unrelated failure found while running the Electron tests, and not caused by this change: `electron/vps-link.test.mjs` expects "Sign in to your Parallax account in the app to link a server" and the code still says "dusk bot account". Either the test or the copy is stale; it is a sweep item, and it is the same class of thing the owner is spotting by eye.
