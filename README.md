@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>Parallax</h1>
+<img src="docs/brand/banner.png" alt="Parallax: a team of AI agents, on your own machine" width="100%">
 
 <p><b>A local-first app for a team of AI agents, with an account for each person.</b><br><br>
 Parallax is a fork of <a href="https://github.com/DuskBotAI/duskbot">dusk bot</a>, kept for personal use under its
@@ -9,12 +9,11 @@ Use the ChatGPT, Claude or Grok subscription you already pay for,<br>
 and get a team of bots, each with its own memory and computer.</p>
 
 <p>
-<a href="https://dusk.bot/download"><b>Download for Mac, Windows and Linux</b></a> &nbsp;·&nbsp;
-<a href="https://dusk.bot">dusk.bot</a> &nbsp;·&nbsp;
-<a href="https://dusk.bot/docs">Docs</a>
+<a href="https://github.com/saishivasanjeethpaikarao-jpg/parallax"><b>Source</b></a> &nbsp;·&nbsp;
+<a href="https://github.com/saishivasanjeethpaikarao-jpg/parallax/issues">Issues</a>
 </p>
 
-<sub><a href="https://github.com/DuskBotAI/duskbot/releases/latest">latest release</a> · free forever for personal use · source available</sub>
+<sub>private build · free forever for personal use · source available</sub>
 
 </div>
 
