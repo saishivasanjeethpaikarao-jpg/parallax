@@ -21,6 +21,7 @@ import { ServerPairingCard } from "./ServerPairingCard";
 import { MobilePairingCard, type PhoneParts } from "./MobilePairingCard";
 import { RemoteComputerSection } from "./RemoteComputerSection";
 import { CloudAccountSettings } from "./CloudAccountSettings";
+import { ConnectOwnCloudSheet } from "./ConnectOwnCloudSheet";
 import { RunAsCloudPanel } from "./RunAsCloudPanel";
 import { TransferSettings } from "./vps-link/TransferSettings";
 import { vpsLinkAvailable } from "@/lib/vps-link";
@@ -276,7 +277,8 @@ export function SettingsModal() {
   const cloudAccount = has("cloudAccount") && !remoteActive
     ? <><CloudAccountSettings linkRequest={state.appSettingsCloudLink} cloudHome={cloudHome} teamHome={state.config?.team}
       onConnectPhone={phoneAppEnabled() ? () => dispatch(phonePairingSettingsAction()) : undefined}
-      onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })} />
+      onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })}
+      connectSheet={() => <ConnectOwnCloudSheet />} />
       <RunAsCloudPanel /></>
     : null;
 

@@ -49,6 +49,23 @@ it("loads optional account state without enrollment/network, and says plainly th
   click("Add a cloud", { onAddCloud }); await flush();
   expect(onAddCloud).toHaveBeenCalledOnce(); expect(bridge.begin).not.toHaveBeenCalled();
 });
+it("the card's own Add a cloud opens the connect sheet in place, with no plan sheet in front of it", async () => {
+  await ready();
+  const sheet = () => createElement("div", { "data-testid": "own-cloud-sheet" });
+  const closed = render({ connectSheet: sheet });
+  expect(closed.html).not.toContain("own-cloud-sheet");
+  const button = closed.nodes.find(node => node.type === "button" && node.props.children === "Add a cloud");
+  expect(button, "the action is there without anybody passing a handler").toBeTruthy();
+  expect(button!.props["aria-expanded"]).toBe(false);
+  button!.props.onClick!();
+  const open = render({ connectSheet: sheet });
+  expect(open.html).toContain("data-cloud-connect-sheet");
+  expect(open.html).toContain("own-cloud-sheet");
+  // a caller with its own action keeps it: the sheet is only the card's default way in
+  const own = vi.fn();
+  click("Add a cloud", { onAddCloud: own, connectSheet: sheet });
+  expect(own).toHaveBeenCalledOnce();
+});
 it("signed out, nothing opens a browser sign-in: the connect action is the way in", async () => {
   vi.stubGlobal("window", { duskDesktop: { cloudAccount: { ...bridge, continueInBrowser: vi.fn() } } });
   await ready(); signIn.open.mockClear();

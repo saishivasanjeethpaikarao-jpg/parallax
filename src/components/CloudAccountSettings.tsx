@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { phoneAppEnabled } from "@/lib/feature-flags";
 import type { CloudAccountState, CloudPlanBridge, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import type { CloudMachine, CloudTrial } from "../../electron/cloud-home.mjs";
@@ -178,8 +178,11 @@ export function TeamPeopleCard({ team }: { team: { name: string; cloudPage?: str
   </Card>;
 }
 
-export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamHome, onConnectPhone, onAddCloud, onSignIn }: {
+export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamHome, onConnectPhone, onAddCloud, onSignIn, connectSheet }: {
   linkRequest?: number; cloudHome?: boolean; teamHome?: { name: string; cloudPage?: string }; onConnectPhone?: () => void; onAddCloud?: () => void; onSignIn?: () => void;
+  /** The way in to a machine of the person's own: address and key, then the three checks. Drawn in place, under the
+   * action, so no plan sheet or checkout stands between a person and their own computer. */
+  connectSheet?: () => ReactNode;
 } = {}) {
   const bridge = window.duskDesktop?.remoteClient?.active ? undefined : window.duskDesktop?.cloudAccount;
   const { platform } = useDesktopCapabilities().capabilities.host;
@@ -187,6 +190,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const [busy, setBusy] = useState(false), [error, setError] = useState(false), [confirm, setConfirm] = useState(false);
   const [addingEmail, setAddingEmail] = useState(false);
   const [homeFailed, setHomeFailed] = useState(false), [phoneFailed, setPhoneFailed] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const generation = useRef(0), revision = useRef(0), pending = useRef(false);
   const link = useRef({ request: 0, arrived: false, connected: false });
   useEffect(() => {
@@ -264,9 +268,13 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const moneyBack = moneyBackLine(offer);
   // adding a cloud is connecting a machine of the owner's own, which this build always allows; what it never does is
   // name a trial, a price or a money-back, because nothing is bought here
-  const addCloudButton = onAddCloud && (OWN_CLOUD_ONLY || buyOfferAllowed(view)) && <div className="flex flex-col items-start gap-1">
-    <button type="button" disabled={busy} className="ui-button ui-button-primary" onClick={onAddCloud}>{t(OWN_CLOUD_ONLY || offerTrialDays(offer) === null ? "cloudAccount.upgrade" : "cloudBuy.card.startTrial")}</button>
+  // the card's own way in: with a connect sheet beside it, Add a cloud opens that in place; a caller that passes its own
+  // onAddCloud keeps whatever it had
+  const openAdd = onAddCloud ?? (connectSheet ? () => setConnecting((open) => !open) : undefined);
+  const addCloudButton = openAdd && (OWN_CLOUD_ONLY || buyOfferAllowed(view)) && <div className="flex flex-col items-start gap-1">
+    <button type="button" disabled={busy} className="ui-button ui-button-primary" onClick={openAdd} aria-expanded={connectSheet ? connecting : undefined}>{t(OWN_CLOUD_ONLY || offerTrialDays(offer) === null ? "cloudAccount.upgrade" : "cloudBuy.card.startTrial")}</button>
     {!OWN_CLOUD_ONLY && moneyBack && <p className="text-[12px] text-ink-secondary">{moneyBack}</p>}
+    {connectSheet && connecting && <div data-cloud-connect-sheet="" className="mt-1 w-full">{connectSheet()}</div>}
   </div>;
   return <>
     <Card title={t("settings.section.cloudAccount")}>

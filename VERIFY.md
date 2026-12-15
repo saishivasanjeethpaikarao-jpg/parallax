@@ -426,7 +426,9 @@ Tests: the paid-state tests that asserted those strings were rewritten to assert
 
 `src/components/ConnectOwnCloudSheet.tsx` is the screen's body: one box for the code the machine printed, or the address and the key typed separately, then Connect, then the three checks in the order they happen with the machine's own words on each. It hands the caller the session token only when all three pass, and never the key. 5 tests cover the address-and-key path, one code carrying both, a refusal shown in the machine's words with the button left usable, what it says before calling anybody, and a result without a token never counting as connected.
 
-Still not done: nothing opens this sheet yet. The account card's "Add a cloud" action is not even wired (`CloudAccountSettings` takes an `onAddCloud` that no caller passes), and the surfaces that do offer a cloud still open the old plan-and-checkout dialog through `openCloudAdd`. Connecting the sheet to that action is the next piece, and none of it can be called done on a screen here.
+The card's own way in is wired now: `CloudAccountSettings` takes an optional `connectSheet`, and with it the "Add a cloud" action opens the sheet in place under the button (`aria-expanded` says which state it is in) instead of needing a caller to pass `onAddCloud`. `SettingsModal` passes the sheet, so the "Your cloud" card in settings reaches a machine of the person's own with no plan sheet or checkout in between. A caller that still passes its own `onAddCloud` keeps it.
+
+Still open: the other two places that offer a cloud, `AddPlaceSettings` and the cloud notice in `AppNotices`, still dispatch `openCloudAdd` and land in the old plan-and-checkout dialog. They need the same sheet hosted there before the own-cloud path is off the paid dialog everywhere. And none of this can be called done on a screen here: there is no display, so the card with the sheet open has never been looked at.
 
 ## The machine-side service
 
