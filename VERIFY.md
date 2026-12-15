@@ -445,6 +445,12 @@ Still not proved: none of this has been seen on a screen. There is no display he
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## Whose name is on the commits
+
+From this commit on, every commit in this repository is authored and committed as the owner: `Sai Shiva Sanjeeth Paikarao <253645226+saishivasanjeethpaikarao-jpg@users.noreply.github.com>`. The name and the account id were read from his GitHub account through the API, and the address is GitHub's own noreply form built from that id and login, so his personal address never appears in commit metadata. The setting lives in this repository's `.git/config` with `user.useConfigOnly true`, so it survives and nothing can fall back to a machine default.
+
+Everything before this commit says `Instinct <agent@instinct.local>`. Rewriting that history would change every SHA and break the release tag and links that now exist; it has not been done.
+
 ## The first green build: run 49587067228
 
 All three jobs passed on tag `ci-2026-12-15-2146` (head 5a4b57b80): Windows installer, Linux packages, Android APK, and the report job. https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49587067228
