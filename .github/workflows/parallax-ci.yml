@@ -1,0 +1,114 @@
+# This fork's own checks: the ones that can pass here, and nothing that cannot.
+#
+# Upstream's ci.yml is left exactly as it came and still runs beside this. It is written for a repository with a model,
+# a hosted cloud and paid provider machines, so most of it cannot pass in a personal fork: its shards spend their time
+# in suites that start a real server and wait for a turn to start ("timed out waiting for a turn to start"), and in
+# provider suites that ask for a model this repository has no key for. A suite that can never pass here is worse than
+# no suite, because it hides the failures that are real behind ones that never will be.
+#
+# What this runs, and it is the same first step upstream's workflow uses, so a green here means the tree typechecks,
+# lints, keeps its locale catalogs and its verification recipes valid, and passes every test that does not need a
+# model:
+#
+#   checks   typecheck, lint, i18n:check, the source guards, and the CI-selection and docs-reference tests
+#   tests    every test file that is not an end-to-end suite, in four shards on one runner
+#   report   fails the whole run when any of them failed, so "Parallax CI" is the one thing to look at
+#
+# What it deliberately does not run, so nobody later mistakes the gap for green:
+#
+#   - server/**/*.e2e.test.ts, and the provider suites beside them. They start a real server and wait for a model turn
+#     or a provider key this repository does not have. Their real coverage is the model-dependent half of upstream's
+#     workflow, and it is not available to a fork.
+#   - the packaged-server, macOS, Electron and browser-identity smokes. Those need a packaged build and, on macOS, a
+#     signing identity. The tagged build in parallax-package.yml does the packaging that applies here, on Windows, Linux
+#     and Android, and it smoke-checks the packaged browser and server inside each.
+#   - behaviour evals, the Composio broker deployment and the desktop-provider VMs: they need credentials, a worker
+#     deployment or paid machines.
+name: Parallax CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one run per ref: a second push waits for the first rather than spending a second set of runners
+concurrency:
+  group: parallax-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # nothing here launches Electron or a browser engine: the suites that would are not in scope
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  checks:
+    name: Typecheck, lint and the source guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck the desktop and the server
+        run: pnpm typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - name: Verify the CI selection and the documentation references
+        run: pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts
+      - name: Validate the locale catalogs
+        run: pnpm i18n:check
+      - run: pnpm lint
+      - name: Source guards
+        run: pnpm exec vitest run src/locales/ scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts src/lib/friendly-error.guard.test.ts
+
+  tests:
+    name: Tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the tests that do not need a model
+        # the end-to-end suites are named out on purpose: see the note at the top of this file
+        run: >-
+          pnpm exec vitest run
+          --shard=${{ matrix.shard }}/4
+          --exclude '**/node_modules/**'
+          --exclude '**/*.e2e.test.ts'
+          --reporter=default --reporter=github-actions
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+  report:
+    name: Every required job passed
+    runs-on: ubuntu-latest
+    needs: [checks, tests]
+    if: always()
+    steps:
+      - name: Fail unless every job succeeded
+        run: |
+          echo "checks: ${{ needs.checks.result }}"
+          echo "tests:  ${{ needs.tests.result }}"
+          test "${{ needs.checks.result }}" = "success" && test "${{ needs.tests.result }}" = "success"
