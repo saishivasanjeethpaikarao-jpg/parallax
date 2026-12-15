@@ -9,7 +9,7 @@ import { ConnectOwnCloudSheet } from "./ConnectOwnCloudSheet";
 import { DialogScrimLayer, DialogSheet } from "./ui/SheetMotion";
 import { SHEET } from "./cloud-buy/parts";
 
-export function OwnCloudDialog({ onConnected }: { onConnected?: (connected: { origin: string; name: string; token: string }) => void } = {}) {
+export function OwnCloudDialog({ onConnected }: { onConnected?: (connected: { origin: string; name: string }) => void } = {}) {
   const { dispatch } = useStore();
   const close = () => dispatch({ type: "closeCloudAdd" });
   return (

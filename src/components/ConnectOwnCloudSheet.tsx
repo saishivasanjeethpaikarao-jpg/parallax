@@ -2,22 +2,24 @@
 // the key typed separately, then the three checks in the order they happen (reachable, key accepted, a bot there). Each
 // check shows the machine's own words, so a refusal reads as what the machine said rather than as "failed".
 //
-// Nothing here is bought, nobody signs in, and the key is not kept: a successful connect hands the caller the session
-// token the machine gave back, which is what the desktop keeps.
+// Nothing here is bought and nobody signs in. The key is handed to the machine once and dropped, and the session token the
+// machine gives back is kept in main (electron/own-cloud.mjs), never here: this screen only shows what the checks said.
 import { useState } from "react";
 
-import { connectToCloud, parseConnectCode, type ConnectOutcome, type ConnectStepId, type CloudTarget } from "@/lib/cloud-connect";
+import { parseConnectCode, type ConnectOutcome, type ConnectStepId, type CloudTarget } from "@/lib/cloud-connect";
+import { announceOwnCloud, connectOwnCloud } from "@/lib/own-cloud";
 import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
 
 const CHECK_LABEL: Record<ConnectStepId, LocaleKey> = { reachable: "cloudConnect.checkReachable", key: "cloudConnect.checkKey", bot: "cloudConnect.checkBot" };
 
 export interface ConnectOwnCloudSheetProps {
-  onConnected?: (connected: { origin: string; name: string; token: string }) => void;
-  connect?: typeof connectToCloud;
+  /** Told once all three checks pass. It carries no token: the session token is kept in main and never reaches the page. */
+  onConnected?: (connected: { origin: string; name: string }) => void;
+  connect?: typeof connectOwnCloud;
 }
 
-export function ConnectOwnCloudSheet({ onConnected, connect = connectToCloud }: ConnectOwnCloudSheetProps = {}) {
+export function ConnectOwnCloudSheet({ onConnected, connect = connectOwnCloud }: ConnectOwnCloudSheetProps = {}) {
   const [code, setCode] = useState("");
   const [address, setAddress] = useState("");
   const [key, setKey] = useState("");
@@ -35,7 +37,10 @@ export function ConnectOwnCloudSheet({ onConnected, connect = connectToCloud }: 
     try {
       const result = await connect(target);
       setOutcome(result);
-      if (result.ok && result.token && result.name) onConnected?.({ origin: target.origin, name: result.name, token: result.token });
+      if (result.ok && result.name) {
+        announceOwnCloud();
+        onConnected?.({ origin: target.origin, name: result.name });
+      }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
     } finally { setBusy(false); }

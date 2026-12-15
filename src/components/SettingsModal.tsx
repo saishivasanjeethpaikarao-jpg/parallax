@@ -23,6 +23,7 @@ import { RemoteComputerSection } from "./RemoteComputerSection";
 import { CloudAccountSettings } from "./CloudAccountSettings";
 import { ConnectOwnCloudSheet } from "./ConnectOwnCloudSheet";
 import { RunAsCloudPanel } from "./RunAsCloudPanel";
+import { useOwnCloud } from "./OwnCloudMachineCard";
 import { TransferSettings } from "./vps-link/TransferSettings";
 import { vpsLinkAvailable } from "@/lib/vps-link";
 import { Icon } from "./Icon";
@@ -124,6 +125,8 @@ export function SettingsModal() {
   const remoteActive = window.duskDesktop?.remoteClient?.active === true;
   const ownerOrAdmin = useOwnerOrAdmin();
   const cloudHome = state.config?.cloudHome === true;
+  // a machine of the person's own that this computer is connected to, read once here and shown by the cloud card
+  const ownCloudMachine = useOwnCloud();
 
   const offered: Record<AppSettingsSection, boolean> = {
     general: true, appearance: true, texting: true, companion: true, remote: true, computer: true, logins: true, updates: true,
@@ -278,6 +281,7 @@ export function SettingsModal() {
     ? <><CloudAccountSettings linkRequest={state.appSettingsCloudLink} cloudHome={cloudHome} teamHome={state.config?.team}
       onConnectPhone={phoneAppEnabled() ? () => dispatch(phonePairingSettingsAction()) : undefined}
       onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })}
+      ownMachine={ownCloudMachine}
       connectSheet={() => <ConnectOwnCloudSheet />} />
       <RunAsCloudPanel /></>
     : null;

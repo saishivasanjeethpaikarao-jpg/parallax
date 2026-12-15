@@ -917,6 +917,14 @@ const bridge = {
     ...(onHomePage ? { saveLastSeen: snapshot => ipcRenderer.invoke("home:last-seen-save", snapshot), takeHeld: () => ipcRenderer.invoke("home:held") } : {}),
     updating: onHomePage && reloadedForUpdate(),
   },
+  /** A machine of the person's own (electron/own-cloud.mjs): the three checks, the card, and Disconnect. The session
+   *  token is kept in main, so nothing here ever hands it back. */
+  ownCloud: {
+    state: () => ipcRenderer.invoke("own-cloud:state"),
+    connect: target => ipcRenderer.invoke("own-cloud:connect", target),
+    check: () => ipcRenderer.invoke("own-cloud:check"),
+    disconnect: () => ipcRenderer.invoke("own-cloud:disconnect"),
+  },
   /** This computer's page while the chosen server isn't answering (main refuses any other sender). */
   reconnect: isLocalPage ? {
     state: () => ipcRenderer.invoke("workspace-reconnect:state"),

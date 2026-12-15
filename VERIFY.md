@@ -580,3 +580,43 @@ Run for real on this box, not only in tests: `node --experimental-strip-types se
 Not done: the app cannot start this command for the person yet (no menu item or button that runs it), and the connect screen still does not call `connectToCloud`. The screen needs a rendered check this environment cannot do.
 
 `server/cli.ts` sits at 994 of its 1,000-line ratchet limit; the next change to it should move a command out rather than collapse another import.
+
+## The connected state: a machine of the person's own, kept on this computer
+
+`electron/own-cloud.mjs` is design step 5: the connection the desktop keeps after the three checks pass, and what the
+"Your cloud" card shows. Its name, its address, what runs there, when it last answered, and Disconnect, which forgets
+the key on this computer and touches nothing on the machine.
+
+The session token the machine hands back now lives in main only, sealed with the OS keychain (`own-cloud.bin` in
+userData, `0600`), and the page is never given it: the bridge returns the card, and a test holds the token out of both
+the card and the checks. With no usable keychain the connection is held for the run and the card says so, rather than
+writing a session token to a plain file.
+
+**A defect in the earlier connect flow, found while wiring this.** The sheet used to run the three checks from the page.
+The machine answers no browser at all (no CORS grant, on purpose), so a page's fetch to it is refused before it reaches
+the service: the flow could not have worked in the running app. The checks now run in main (`connectToMachine`), which is
+also why the token never has to cross. `connectToCloud` stays in `src/lib/cloud-connect.ts` for the tests that exercise
+it directly and for a page with no main process.
+
+Verified on this box: `node --test electron/own-cloud.node-test.mjs`, 10 tests, all pass, against a real HTTP server
+standing in for the machine. They cover the address rules, the hello and bot-list checks, the three checks in order over
+HTTP, a wrong key stopping at the key step in the machine's own words, a machine with no bot not counting as a
+connection, the kept record sealed and reloaded (and the token absent from both the card and the checks), `check`
+remembering when the machine answered and keeping the last time when it does not, no-keychain behaviour, Disconnect
+sending the machine nothing, and a malformed file being dropped whole.
+
+`src/components/OwnCloudMachineCard.tsx` and the wiring (the sheet saves through the bridge, `SettingsModal` reads the
+connection and hands it to `CloudAccountSettings`) pass lint and the limited tsconfig check on the touched files. Not
+verified, and the runner is where it runs:
+
+- `src/components/OwnCloudMachineCard.test.ts` has not run. DOM tests cannot run on this box at present: the tree's DOM
+  test path reaches `server/message-db.ts` (`node:sqlite`), which Node 22 here will not bundle for happy-dom. That is
+  pre-existing and reproduces on an untouched file at HEAD (`src/components/MobilePairingCard.renew.test.ts`, which
+  passed when it was written). `src/components/ConnectOwnCloudSheet.test.ts` fails the same way, so its updated
+  expectations (the page is told the machine's name, never a token) are unrun too.
+- The card, the sheet and the panel have not been looked at on a screen. There is no display here.
+- `pnpm typecheck` has not run: this box cannot give it the memory. A runner is its authority.
+
+`SettingsModal` now calls `useOwnCloud()` and passes the connection down as a prop rather than reading it inside
+`CloudAccountSettings`: that card's tests replace React's hooks with a counting stand-in, so a hook added inside it
+shifted every index and broke 45 of its 56 tests. The prop keeps that card's contract and its tests intact (56 pass).

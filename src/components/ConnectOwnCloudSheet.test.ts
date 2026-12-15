@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ConnectOutcome } from "@/lib/cloud-connect";
+import type { OwnCloudResult } from "@/lib/own-cloud";
 import { loadLocale } from "@/lib/i18n";
 import { ConnectOwnCloudSheet, type ConnectOwnCloudSheetProps } from "./ConnectOwnCloudSheet";
 
@@ -14,7 +14,7 @@ await loadLocale("en");
 const hosts: Array<{ host: HTMLElement; root: ReturnType<typeof createRoot> }> = [];
 afterEach(() => { for (const { host, root } of hosts.splice(0)) { flushSync(() => root.unmount()); host.remove(); } });
 
-const draw = (outcome: ConnectOutcome, onConnected = vi.fn()) => {
+const draw = (outcome: OwnCloudResult, onConnected = vi.fn()) => {
   const connect = vi.fn<NonNullable<ConnectOwnCloudSheetProps["connect"]>>(async () => outcome);
   const host = document.createElement("div");
   document.body.append(host);
@@ -33,9 +33,9 @@ const press = (host: HTMLElement) => act(async () => { host.querySelector<HTMLBu
 const settle = async (done: () => boolean) => { for (let i = 0; i < 100 && !done(); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); }); };
 
 describe("connecting to a machine of your own", () => {
-  it("takes the address and the key, shows the three checks, and hands over the token once they all pass", async () => {
+  it("takes the address and the key, shows the three checks, and says the machine's name once they all pass", async () => {
     const { host, connect, onConnected } = draw({
-      ok: true, name: "Sai laptop", token: "tok-1",
+      ok: true, name: "Sai laptop", state: null,
       steps: [
         { id: "reachable", ok: true, detail: "Sai laptop" },
         { id: "key", ok: true, detail: "the key was accepted" },
@@ -49,11 +49,12 @@ describe("connecting to a machine of your own", () => {
     expect(connect).toHaveBeenCalledWith({ origin: "http://192.168.1.20:18799", key: "k-123456789012345678" });
     expect([...host.querySelectorAll("[data-connect-own-step]")].map((one) => one.getAttribute("data-connect-own-step"))).toEqual(["reachable", "key", "bot"]);
     expect(host.textContent).toContain("Echo, Nova");
-    expect(onConnected).toHaveBeenCalledWith({ origin: "http://192.168.1.20:18799", name: "Sai laptop", token: "tok-1" });
+    // the session token is kept in main: what the page hears is the machine's name, never the token
+    expect(onConnected).toHaveBeenCalledWith({ origin: "http://192.168.1.20:18799", name: "Sai laptop" });
   });
 
   it("takes one code carrying both, without touching the two boxes", async () => {
-    const { host, connect } = draw({ ok: true, name: "Old laptop", token: "tok-2", steps: [{ id: "reachable", ok: true, detail: "Old laptop" }] });
+    const { host, connect } = draw({ ok: true, name: "Old laptop", state: null, steps: [{ id: "reachable", ok: true, detail: "Old laptop" }] });
     await type(host, "[data-connect-own-code]", "https://old-laptop.example:18899#k-abcdefghijklmnop");
     await press(host);
     await settle(() => Boolean(host.querySelector("[data-connect-own-done]")));
@@ -62,7 +63,7 @@ describe("connecting to a machine of your own", () => {
 
   it("shows a refusal in the machine's own words and keeps the way back open", async () => {
     const { host, onConnected } = draw({
-      ok: false,
+      ok: false, state: null,
       steps: [
         { id: "reachable", ok: true, detail: "Sai laptop" },
         { id: "key", ok: false, detail: "that key is not this machine's" },
@@ -79,7 +80,7 @@ describe("connecting to a machine of your own", () => {
   });
 
   it("says what is missing before it calls anybody", async () => {
-    const { host, connect } = draw({ ok: true, steps: [] });
+    const { host, connect } = draw({ ok: true, state: null, steps: [] });
     await press(host);
     await settle(() => Boolean(host.querySelector("[data-connect-own-error]")));
     expect(connect).not.toHaveBeenCalled();
@@ -90,8 +91,8 @@ describe("connecting to a machine of your own", () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
-  it("does not call a connect that failed without a token a success", async () => {
-    const { host, onConnected } = draw({ ok: true, name: "Sai laptop", steps: [{ id: "reachable", ok: true, detail: "Sai laptop" }] });
+  it("never calls a connect that stopped short a success", async () => {
+    const { host, onConnected } = draw({ ok: false, name: "Sai laptop", state: null, steps: [{ id: "reachable", ok: true, detail: "Sai laptop" }, { id: "key", ok: false, detail: "the key was not accepted" }] });
     await type(host, "[data-connect-own-code]", "192.168.1.20:18799 k-123456789012345678");
     await press(host);
     await settle(() => Boolean(host.querySelector("[data-connect-own-steps]")));

@@ -196,13 +196,15 @@ export function createOwnCloudStore({ file, encryption, fs = { readFile, writeFi
     /** The three checks, and the connection kept when they all pass. The token never leaves this module's record. */
     async connect(target) {
       const outcome = await connectToMachine(target, { fetch: request });
-      if (!outcome.ok || !outcome.token) return { ...outcome, state: view(await load()) };
+      // the steps are the whole of what a page may see: the token is kept here and nowhere else
+      const shown = { ok: outcome.ok, steps: outcome.steps, ...(outcome.name ? { name: outcome.name } : {}), ...(outcome.bots ? { bots: outcome.bots } : {}), ...(outcome.awake === undefined ? {} : { awake: outcome.awake }) };
+      if (!outcome.ok || !outcome.token) return { ...shown, state: view(await load()) ?? null };
       const at = now();
       const machine = await keep({
         origin: machineOrigin(target.origin), name: outcome.name ?? machineOrigin(target.origin), token: outcome.token,
         connectedAt: at, lastSeenAt: at, bots: outcome.bots ?? [], awake: outcome.awake === true,
       });
-      return { ...outcome, state: view(machine) };
+      return { ...shown, state: view(machine) };
     },
 
     /** Asks the machine how it is now, and remembers when it answered. A machine that does not answer keeps the time it last did. */

@@ -17,6 +17,7 @@ import { StagingMark } from "./cloud-buy/parts";
 import { CloudSetupSteps } from "./CloudSetupSteps";
 import { useCloudSendNotice } from "./CloudSendStrip";
 import { CloudFilesSettings } from "./CloudFilesSettings";
+import { OwnCloudMachineCard } from "./OwnCloudMachineCard";
 import { openAccountDeletion } from "./bot-panel/StartFresh";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 
@@ -178,8 +179,10 @@ export function TeamPeopleCard({ team }: { team: { name: string; cloudPage?: str
   </Card>;
 }
 
-export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamHome, onConnectPhone, onAddCloud, onSignIn, connectSheet }: {
+export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamHome, onConnectPhone, onAddCloud, onSignIn, connectSheet, ownMachine = null }: {
   linkRequest?: number; cloudHome?: boolean; teamHome?: { name: string; cloudPage?: string }; onConnectPhone?: () => void; onAddCloud?: () => void; onSignIn?: () => void;
+  /** A machine of the person's own that this computer is connected to: its card stands where "Not connected" would. */
+  ownMachine?: import("@/lib/own-cloud").OwnCloudView | null;
   /** The way in to a machine of the person's own: address and key, then the three checks. Drawn in place, under the
    * action, so no plan sheet or checkout stands between a person and their own computer. */
   connectSheet?: () => ReactNode;
@@ -281,11 +284,11 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
       {account?.staging && <StagingMark className="mb-3" />}
       {(!account || view.kind === "unknown") && <p role="status" className="text-[13px] text-ink-secondary">{t("cloudAccount.loading")}</p>}
       {message && <p role="status" className="mb-3 text-[13px] text-ink-secondary">{message}</p>}
-      {(view.kind === "signed-out" || view.kind === "removed") && (OWN_CLOUD_ONLY ? <div data-cloud-not-connected="" className="flex flex-col items-start gap-3">
+      {(view.kind === "signed-out" || view.kind === "removed") && (OWN_CLOUD_ONLY ? (ownMachine ? <OwnCloudMachineCard machine={ownMachine} /> : <div data-cloud-not-connected="" className="flex flex-col items-start gap-3">
         <span className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[12px] font-medium text-ink-secondary">{t("cloudAccount.notConnected")}</span>
         <p className="text-[13px] leading-relaxed text-ink-secondary">{t("cloudAccount.notConnectedYet")}</p>
         {addCloudButton}
-      </div> : <div className="flex flex-col items-start gap-3">
+      </div>) : <div className="flex flex-col items-start gap-3">
         {addCloudButton}
         <button type="button" disabled={busy} className={addCloudButton ? "text-[13px] font-medium text-accent-text underline underline-offset-2 hover:text-ink" : "ui-button"}
           onClick={() => onSignIn ? onSignIn() : browserSignIn() ? openSignIn() : void perform(() => bridge.begin())}>{t("cloudAccount.signIn")}</button>

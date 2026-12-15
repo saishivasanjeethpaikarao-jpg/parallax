@@ -118,6 +118,7 @@ test("what is kept is the card, never the token, and it survives a restart seale
     assert.equal(result.ok, true);
     assert.equal(result.state.name, "Sai laptop");
     assert.equal("token" in result.state, false, "the page never sees the session token");
+    assert.equal("token" in result, false, "and never in the checks either");
     assert.equal(result.state.remembered, true);
     assert.ok(existsSync(file));
     assert.equal(readFileSync(file, "utf8").includes(TOKEN), false, "the token is not on disk in the clear");
