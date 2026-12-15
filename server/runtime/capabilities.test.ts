@@ -28,6 +28,7 @@ const EXPECTED: Record<string, EngineCapabilities> = {
   clineAgent: { resume: true, nativeReviewer: false, full: true, edits: false, subagents: false },
   copilotAgent: bare,
   customAcp: bare,
+  "free-chain": chat,
   "openai-compat": chat,
   grok: chat,
   minimax: chat,
@@ -86,13 +87,16 @@ describe("replaysTranscriptNatively", () => {
   const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? sources(join(dir, entry.name))
       : entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts") ? [join(dir, entry.name)] : []);
-  const chatKinds = sources(root).flatMap((file) => {
+  // a driver that extends OpenAICompatDriver rather than calling createOpenAIChatRuntime itself is still a chat kind,
+  // and the scan above cannot see a subclass: this fork's free-model chain is one
+  const DELEGATES: readonly string[] = ["free-chain"];
+  const chatKinds = [...DELEGATES, ...sources(root).flatMap((file) => {
     const text = readFileSync(file, "utf8");
     if (!text.includes("createOpenAIChatRuntime(")) return [];
     const kind = /driverKind: "([^"]+)"/.exec(text)?.[1] ?? /DRIVER_KIND = "([^"]+)"/.exec(text)?.[1];
     expect(kind, `${file} calls createOpenAIChatRuntime but declares no readable driverKind`).toBeDefined();
     return [kind!];
-  });
+  })];
 
   it("finds the chat-completions family", () => {
     expect(chatKinds.length).toBeGreaterThanOrEqual(7);

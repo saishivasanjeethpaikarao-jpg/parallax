@@ -35,6 +35,9 @@ const ENGINES: Readonly<Record<string, EngineRow>> = {
   clineAgent: { resume: true },
   copilotAgent: { resume: true },
   customAcp: { resume: true },
+  // this fork's own chain of free models: it runs in the app's loop like the other chat rows, so there is no engine
+  // session to resume and the thread is replayed from the transcript
+  "free-chain": CHAT_ROW,
   "openai-compat": CHAT_ROW,
   grok: CHAT_ROW,
   minimax: CHAT_ROW,
