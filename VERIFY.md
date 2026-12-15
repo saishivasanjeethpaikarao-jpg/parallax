@@ -450,6 +450,8 @@ The key lives in the server process's memory and nowhere else: no file, no log, 
 
 8 tests: `server/machine-host.test.ts` starts the service on a free port and runs the desktop's real `connectToCloud` against it (reachable, key accepted, a bot by name), then checks a second start is the same one, that stopping really stops it and the next start has a new key, and the naming rules; `server/routes/machine.test.ts` runs the routes over HTTP as an owner and as a paired phone.
 
+`src/lib/machine-cloud.ts` is the call those screens will make: `readMachineState`, `startMachine` (which hands the key back once and keeps no copy), `stopMachine`, and `machineAddressLine` for showing an address a person can type. 7 tests cover the state read keeping only what it says, an empty name box sending no name at all, refusing to claim a start that came back without an address or a key, repeating the server's own refusal words, and the address line.
+
 Not done: nothing in the app's own screens calls these routes yet. The card still only offers "Add a cloud" (connecting to a machine), with no action to run this computer as one, and none of this has been seen on a screen, which this box cannot show.
 
 ## The brand mark is not a provider logo
