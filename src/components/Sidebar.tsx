@@ -22,7 +22,6 @@ import { lastNonReceipt } from "@/lib/receipts";
 import { botPreview, groupPreview, lastLine, lastPreviewable, openWait, sidebarPreviewMessages, waitingLine, withNewerPreview } from "./sidebar-preview";
 import { activeLocale, t } from "@/lib/i18n";
 import { copyText } from "@/lib/copy-text";
-import type { LocaleKey } from "@/locales";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { GroupAvatar, useGroupYou } from "./GroupAvatar";
 import { nextRename } from "@/lib/rename";
@@ -37,7 +36,7 @@ import { navigateThreadMenu } from "./BotProjects";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { setSidebarDensity, useSidebarBotOrder, useSidebarDensity, usePinnedCircles, useUniversalPins, type SidebarDensity } from "@/lib/sidebar-preferences";
 import { botShowsUnread } from "@/lib/bot-unread";
-import { BOT_CHATS_SECTION_ID, BOTS_SECTION_ID, CHANNELS_SECTION_ID, PINNED_SECTION_ID, activeBotsFirst, botActivityAt, byRecentActivity, partitionSidebarBots, partitionSidebarGroups, pinnedCircleThreadListVisible, sidebarSectionLabel, userSectionId, userSectionName } from "@/lib/sidebar-layout";
+import { BOT_CHATS_SECTION_ID, BOTS_SECTION_ID, CHANNELS_SECTION_ID, PINNED_SECTION_ID, activeBotsFirst, botActivityAt, byRecentActivity, partitionSidebarBots, partitionSidebarGroups, pinnedCircleThreadListVisible, userSectionId, userSectionName } from "@/lib/sidebar-layout";
 import { stepKey } from "@/lib/sidebar-bot-drop";
 import { botRowDropClass, useSidebarBotDrag, type BotRowDrag } from "./SidebarBotDrag";
 import { useSidebarSections } from "./SidebarSections";
@@ -91,22 +90,10 @@ import { roomDeleteCopy } from "./room-delete-copy"; export { roomDeleteCopy };
 import { friendlyError } from "@/lib/plain-error";
 import { useActivityReorder, useRailMorph } from "./sidebar-motion";
 import { openRowRevealer } from "@/lib/sidebar-reveal";
+import { grokWaiting, sectionLabel } from "./sidebar-labels";
 
 /** The centre of macOS's traffic lights (14px tall) with the window's frame off, where the window puts them at 16,16. */
 export const MAC_TRAFFIC_LIGHT_CENTER_Y = 23;
-
-const SECTION_LABEL_KEYS: Record<string, LocaleKey> = {
-  [PINNED_SECTION_ID]: "sidebar.section.pinned",
-  [CHANNELS_SECTION_ID]: "sidebar.section.channels",
-  [BOT_CHATS_SECTION_ID]: "sidebar.section.botChatsChat",
-  [BOTS_SECTION_ID]: "sidebar.section.bots",
-};
-
-function sectionLabel(id: string, simple = false): string {
-  if (simple && id === BOTS_SECTION_ID) return t("sidebar.grok.unassigned");
-  const key = SECTION_LABEL_KEYS[id];
-  return key ? t(key) : sidebarSectionLabel(id);
-}
 
 export interface MenuState {
   botId: string;
@@ -462,12 +449,6 @@ export function useVisibleMessages(bot: Bot): Message[] {
   return useMemo(() => transcriptLoaded === false ? sidebarPreviewMessages(bot)
     : transcriptStale ? sidebarPreviewMessages({ messages: visibleMessages({ messages, activeLeafId }), previewMessages, transcriptStale })
     : visibleMessages({ messages, activeLeafId }), [messages, activeLeafId, previewMessages, transcriptLoaded, transcriptStale]);
-}
-
-/** grok's waiting row names what it waits on: "Waiting for you: send the reply?" */
-function grokWaiting(preview: string): string {
-  const text = preview.trim();
-  return text ? t("sidebar.grok.waiting", { text }) : t("sidebar.preview.waiting");
 }
 
 /** Grok's row glance: while the pointer is over the row, the mascot's eyes turn toward it. */
