@@ -164,6 +164,14 @@ jobs:
         shell: bash
         run: |
           pnpm exec electron-builder --config build/electron-builder.yml --linux --x64 --publish never -c.productName=Parallax
+      # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor, so the bundled Chromium cannot start
+      # with its own sandbox on this runner. Allow the namespace sandbox rather than weakening the smoke test with
+      # --no-sandbox: the point of the check is that the packaged browser runs sandboxed.
+      - name: Allow the Chromium namespace sandbox on this runner
+        shell: bash
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns
       - name: Verify Debian package paths and bundled browser
         shell: bash
         run: |
