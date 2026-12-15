@@ -445,6 +445,21 @@ Still not proved: none of this has been seen on a screen. There is no display he
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## The first green build: run 49587067228
+
+All three jobs passed on tag `ci-2026-12-15-2146` (head 5a4b57b80): Windows installer, Linux packages, Android APK, and the report job. https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49587067228
+
+The files, hashed from the downloaded artifacts rather than from the build log:
+
+```
+1e624a0ff346e681315dc20938d3e66b52b906c21e314ddd3c807751e34bf557  Parallax-1.2-test.apk         (22,115,346 bytes)
+4893449d56621d99c606029c361eac8913b80fe38a8a4592052309e701c63bd3  Parallax-0.2.46-setup.exe    (278,764,503 bytes)
+42f584d5963c152c4933eefaf577f6bb2c5650e900a95582b15c75ec04469d75  Parallax-0.2.46-amd64.deb
+9b5e638c7f406e59e5ee90f1f0792cafa8f5ec024387b28812e70402a53bc29b  Parallax-0.2.46-x86_64.AppImage
+```
+
+There is no release page for it. The workflow's "Publish as a test build" step is gated on `github.event.repository.private`, which was written when the repo was private so a test build could never be world-readable; with the repo public the step is skipped and the files stay as run artifacts. Whether to drop that condition, and so make every tagged build a public download of an unsigned installer, is the owner's decision, not a fix to make quietly.
+
 ## What the packaged builds prove, as of tonight
 
 The repo went public at 9:30 PM IST, so Actions are free and the packaging workflow can build on tags (`ci-*`). Four tagged runs tonight:
