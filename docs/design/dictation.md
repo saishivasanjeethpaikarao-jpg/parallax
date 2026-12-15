@@ -14,14 +14,20 @@ the feature audit ranked third. It is a design note first: nothing here is built
   hole the audit flagged.
 - **Linux**: nothing. There is no capture path at all.
 - Where the words go today: into Parallax's own composer. Nothing types into another application.
-- `onnxruntime-node@1.31.1` is already a dependency, so an ONNX-based recogniser needs no new runtime.
+- `onnxruntime-node@1.31.1` is already a dependency, but it is not the enabler for the engine below: `sherpa-onnx-node`
+  ships its own ONNX runtime inside its native addon.
 
 ## Engines, in the order they should be tried
 
-1. **sherpa-onnx** (Apache-2.0, https://github.com/k2-fsa/sherpa-onnx) with a streaming zipformer transducer in
-   int8. It gives partial words while the person speaks, runs on `onnxruntime-node`, and needs no network. The
-   per-model licence and size must be checked before any model is bundled or downloaded: the toolkit's licence
-   does not cover every model in its release list.
+1. **sherpa-onnx** (Apache-2.0, https://github.com/k2-fsa/sherpa-onnx) through the `sherpa-onnx-node` package
+   (2.0.4, Apache-2.0, published 2026-12-09, a native addon that brings its own ONNX runtime). It gives partial
+   words while the person speaks and needs no network. Checked model, to be downloaded on first use and never
+   shipped in the installer: `sherpa-onnx-streaming-zipformer-en-20M-2023-02-17` from the sherpa maintainer's
+   Hugging Face account, int8 encoder 42.8 MB plus a 0.54 MB decoder and a 0.26 MB joiner, about 43.6 MB in
+   total, all files marked safe by Hugging Face's scanner when this was written. The larger
+   `sherpa-onnx-streaming-zipformer-en-2023-02-21` is about 128 MB in int8 and its two largest files are flagged
+   by that scanner, so it is only worth taking with a pinned checksum and a measured accuracy win. Pin a checksum
+   for whichever model is used: the toolkit's licence does not cover every model in its release list.
 2. **whisper.cpp** (MIT, https://github.com/ggerganov/whisper.cpp) for a second pass over a finished utterance.
    It is a batch recogniser, so it cannot show partials; it is worth it only if it measurably beats the streaming
    model on short dictation, which has to be measured rather than assumed.
@@ -61,7 +67,8 @@ transcript replaces the partial, so a misheard word does not stay on screen.
 
 - First partial under 300 ms, final text under 1.2 s for a five-second utterance, on the low-end laptop the audit
   names.
-- Model under 80 MB int8, resident memory under 250 MB, no more than one core busy while idle.
+- Model under 60 MB int8, which the 20M model meets at about 43.6 MB; resident memory under 250 MB; no more than
+  one core busy while idle.
 - If those are missed, the answer is a smaller model or a different engine, not a bigger claim.
 
 ## Order of work
