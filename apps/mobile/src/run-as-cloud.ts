@@ -7,6 +7,7 @@
 // Nothing here is bought, no account is involved, and the key is shown once: it comes back in the answer to `start` and
 // the screen shows it, and no state read carries it again.
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import type { LocaleKey } from "@/locales";
 
 export interface RunAsCloudState {
   running: boolean;
@@ -48,12 +49,12 @@ export interface RunAsCloudLine { title: string; body: string }
 /** What the screen says, in the person's words rather than Android's. The charge line is not a nicety: Doze pauses a
  * service on battery and the other computer then cannot reach this phone, with nothing to explain it. */
 export const RUN_AS_CLOUD_LINES = {
-  title: "Run as your cloud",
-  body: "Another computer can use this phone as its cloud while this is on. Keep the phone on charge and on Wi-Fi, or Android will pause it in the background and the other computer will lose the connection.",
-  keyOnce: "This key is shown once. Type it on the other computer now; if you lose it, stop and start again.",
-  batteryOff: "Android is still allowed to pause this. Allow it to run without that, or it will stop when the screen sleeps.",
-  batteryAllow: "Allow it to keep running",
-} as const;
+  title: "cloudOwn.runTitle",
+  body: "cloudOwn.phoneBody",
+  keyOnce: "cloudOwn.keyOnce",
+  batteryOff: "cloudOwn.batteryOff",
+  batteryAllow: "cloudOwn.batteryAllow",
+} as const satisfies Record<string, LocaleKey>;
 
 export interface RunAsCloudBridge {
   available: () => boolean;

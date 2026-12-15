@@ -58,8 +58,10 @@ describe("running the phone as a cloud", () => {
     expect(await bridge.allowBattery()).toEqual({ granted: false });
   });
 
-  it("says plainly that the phone should stay on charge, and never mentions buying anything", () => {
-    const said = Object.values(RUN_AS_CLOUD_LINES).join(" ").toLowerCase();
+  it("says plainly that the phone should stay on charge, and never mentions buying anything", async () => {
+    const { t } = await import("@/lib/i18n");
+    await (await import("@/lib/i18n")).loadLocale("en");
+    const said = Object.values(RUN_AS_CLOUD_LINES).map((key) => t(key)).join(" ").toLowerCase();
     expect(said).toContain("on charge");
     expect(said).toContain("pause");
     for (const word of ["plan", "price", "trial", "upgrade", "subscribe", "checkout", "buy"]) expect(said, word).not.toContain(word);
