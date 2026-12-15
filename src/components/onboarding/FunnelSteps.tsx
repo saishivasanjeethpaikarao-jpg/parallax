@@ -4,11 +4,9 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { ChevronLeft } from "../../icons";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { MausAvatar } from "../Avatar";
-import { usePrefersReducedMotion } from "../mascot-clock";
+import { ParallaxMark } from "../ParallaxMark";
 import { Art, type ArtName } from "../ui/Art";
 import { PlaceArt, type PlaceArtName } from "../ui/PlaceArt";
-import { DEFAULT_BOT_NAME } from "@/lib/default-bot";
 import { MAC_TRAFFIC_LIGHT_CLEAR_X, useDesktopCapabilities } from "../DesktopCapabilities";
 
 export const PRIMARY = "ui-button ui-button-pill ui-button-lg ui-button-primary w-[288px] max-w-full font-normal tracking-[0.14px]";
@@ -116,10 +114,11 @@ export function StepArt({ art, place }: { art?: ArtName; place?: PlaceArtName })
 
 /** The hello. On a cloud the desktop app set up it greets the person by the name and picture that computer knows. */
 export function WelcomeStep({ onStart, cloud }: { onStart: () => void; cloud?: { name: string; picture?: string } }) {
-  const reduced = usePrefersReducedMotion();
+  // The hello wears this fork's own mark, the same one the AI step and the app icon carry. The pixel mascot that used
+  // to sit here was the previous product's artwork, on the first screen anyone sees.
   const art = cloud?.picture
     ? <img src={cloud.picture} alt="" data-welcome-picture="" className="size-[72px] rounded-full object-cover" />
-    : <MausAvatar color="purple" gradient={BRAND_LILAC} size={72} state="excited" animated={!reduced} label={DEFAULT_BOT_NAME} />;
+    : <ParallaxMark size={72} className="place-mark" />;
   return (
     <div className="flex min-h-full w-full flex-col">
       <StepFrame
