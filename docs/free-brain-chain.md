@@ -108,3 +108,19 @@ Build it as a wrapper instead:
 
 That keeps every auth, catalog and snapshot behaviour in the one driver that
 already has it, and puts the chain's whole risk surface in the adapter's retry.
+
+## Next run, in order
+
+1. Read `ProviderAdapter` in `server/contracts.ts` end to end (it is larger than the
+   turn call: capabilities, tool identity, cancel, resume) and list the members a
+   forwarding adapter must implement rather than inherit.
+2. Write the forwarding adapter alone, with the fixture tests, before any hop
+   logic: a fixture that answers 429 then 200, one that answers 401, one that
+   closes the socket, and one that succeeds first time. The adapter is the whole
+   risk surface, so it is proved before the chain exists.
+3. Then the hop list, the remembered hop and its five-minute cooldown, and the
+   all-hops-failed message.
+4. Then the provider entry, the model picker line and the first-run screen.
+
+Nothing in the chain touches a real provider key in a test. Keys arrive through
+the vault when they arrive at all.
