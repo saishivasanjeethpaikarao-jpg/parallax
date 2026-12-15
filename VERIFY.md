@@ -437,6 +437,10 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## A test that pinned a motion literal the tokens replaced
+
+Shard 9 of the sweep: 823 tests pass, one failure in `src/components/Sidebar.simple-mode.test.ts`. The test pinned the unread dot's fade as the literal class `duration-[120ms]`; the row now reads `duration-[var(--motion-fast)]`, and `--motion-fast` is 120ms in `src/styles.css`, where the motion system keeps every timing. Nothing a person sees changed, so this one was the test being wrong, not the row: it now expects the token and says why in a comment.
+
 ## One labelled face per bot, and a face that says what it is doing
 
 Three real failures in `src/components/RoomWorkingLines.test.ts` (shard 8 of the sweep). Both were the component, not the assertions:
