@@ -684,3 +684,34 @@ cannot pass in a fork with no provider key.
 `ic_launcher_monochrome` drawable at all, and neither adaptive-icon XML wires `<monochrome>`, so Android 13's themed
 icons fall back to a plain icon. The test also builds its expected path from `build/logo.mjs`'s old brand glyph, which
 this fork does not use. Left alone for now, and next.
+
+## The fork's own CI, first run: run 49606741461
+
+"Parallax CI" on 53c49778b. The `Typecheck, lint and the source guards` job passed, which is the full project typecheck
+on a runner, the whole-repo lint, the locale check, the source guards and the docs tests: the first time the own-cloud
+work has been typechecked for real. All four test shards failed, 14 files in one and 9 in another out of about 1,480.
+
+Fixed from that run:
+
+- `src/components/OwnCloudMachineCard.test.ts`: the card's "last answered" line calls `remote.time.*` inside
+  `cloudOwn.machineLastSeen`, and the test's mocked `t` returns the nested key rather than words. The expectations were
+  wrong, not the card; they now name both keys.
+- `src/pair/PairPage.tsx` still told a person to open "Settings → dusk cloud", a place that no longer exists. It says
+  "Settings → Your cloud"; its 8 tests pass on this box.
+- `src/styles.css`: the parallax skin's success fill was 4.35:1 against its ink where 4.5 is needed; #2f7d4f is now
+  #2c754a at 4.83:1, and both parallax skins pass `pnpm check:contrast`.
+- `scripts/check-skin-contrast.mjs` compares at the precision it prints, so a pair that reads "1.05:1 (needs 1.05:1)" is
+  no longer called a failure.
+
+Still red, and not touched:
+
+- Around twenty server and shared test files fail on this box as well as on the runner: `server/branching`,
+  `server/decision-log-wiring`, `server/email-signin`, `server/claude-account-api`, `server/index`,
+  `server/post-to-room`, `server/vps-routing`, `server/drivers/agents-catalog-wire`, `server/bot-folder`,
+  `server/cli-probe-env`, `server/headless/main`, `server/steer-e2e`, `shared/app-prefs`, `shared/mobile-link`,
+  `shared/notes-markdown`, `src/components/ChromeRail`, `src/lib/voice-input/vocabulary`. The failures read like the
+  fork's own changes to what upstream's suites assume: a `.duskbot` data folder where this build writes `.parallax`,
+  404 and 409 where a test expects 200 and 202, an email sign-in capability that reads false. One file at a time.
+- Five of upstream's dark skins fail the frame-on-app pair (1.02 to 1.04 against 1.05). Raising `--frame-shade` fixed
+  the pair and pulled a derived token on the phone's midnight skin under 3:1, so the attempt was backed out whole. It
+  needs its own pass with the phone skin in view.
