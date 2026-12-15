@@ -87,6 +87,9 @@ Not yet swept, in this order:
   skins.test.ts assert that every stylesheet block is a registered skin again (it currently checks the other
   direction only).
 - `SITE_URL` is still `https://dusk.bot`, so docs links point at the upstream project. Decide the real URL.
+- `build/icon.icns`, `build/icon.ico` and `build/icon.iconset/` still hold the upstream logo: this box has no icns or ico
+  packer. `build/icon.svg` and `build/icon-1024.png` are the new mark, so electron-builder regenerates the mac and
+  Windows icons from those when it runs; confirm it did, or pack the two by hand, before a packaged build ships.
 - The mark now stands where the plug illustration did on the connect screen (src/components/ParallaxMark.tsx, the sprout
   geometry with the ball in cream). The rest of the upstream art set (`src/assets/art/*.webp`, 33 pixel-art drawings
   behind `Art`) is untouched and still theirs; it shows in step headers, empty states and the connectors window. A
