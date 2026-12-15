@@ -31,6 +31,25 @@ function gateNeeds(selected: string[]) {
   };
 }
 
+describe("the Parallax packaging workflow", () => {
+  const packages = parse(readFileSync(new URL("../.github/workflows/parallax-package.yml", import.meta.url), "utf8"));
+  it("builds when someone asks, not on every push: a dispatch or a tag, and nothing else", () => {
+    const on = packages.on;
+    expect(Object.keys(on)).toEqual(["workflow_dispatch", "push"]);
+    expect(on.push.branches, "a push to main no longer spends three runners' minutes").toBeUndefined();
+    expect(on.push.tags).toEqual(["v*", "ci-*"]);
+  });
+  it("runs one build at a time, so a second dispatch waits instead of spending a second set of minutes", () => {
+    expect(packages.concurrency).toEqual({ group: "parallax-packages", "cancel-in-progress": false });
+  });
+  it("publishes under the tag it was given, or as ci-<sha> when dispatched", () => {
+    for (const job of ["windows", "linux", "android"]) {
+      const publish = (packages.jobs[job].steps as { name?: string; run?: string }[]).find((step) => step.name === "Publish as a test build");
+      expect(publish?.run, job).toContain('if [ "$GITHUB_REF_TYPE" = "tag" ]');
+    }
+  });
+});
+
 describe("CI concurrency", () => {
   it("supersedes old PR checks but never cancels a running main or merge-queue run", () => {
     expect(workflow.on.push.branches).toEqual(["main"]);

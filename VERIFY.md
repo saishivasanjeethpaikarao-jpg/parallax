@@ -394,3 +394,11 @@ Seven tests that drove the paid sign-in from that screen were rewritten to the n
 Two English strings changed (the card title and the two new "Not connected" lines), so the stale list grew to 777; the locale check passes.
 
 Not done yet: the plan vocabulary deeper inside the card — "Pro active · verified by dusk cloud", the trial lines and the Manage subscription row — and the meter titles that still say "plan". Those belong with the connected-state work, and I have not touched them.
+
+## Packaging runs when asked, not on every push
+
+The "Parallax packages" workflow triggered on every push to main, and each trigger spent three runners (Windows, Linux, Android). GitHub rejected runs 38 to 43 before any job started, on the account's Actions minutes. It now runs on `workflow_dispatch` or a `v*`/`ci-*` tag only, with a `concurrency` group so a second build waits rather than spending a second set of minutes, and it publishes under the tag it was given (or `ci-<sha>` when dispatched). The three jobs stay three jobs because a Windows installer needs a Windows runner and the Linux packages and the APK need a Linux one: one event, one build, one release.
+
+`scripts/ci-workflow.test.ts` pins all of that: no push-to-main trigger, the concurrency group, and each publish step naming the tag rule.
+
+Not proved here: that a build now succeeds end to end, because no build can start until the account's billing is settled. Nothing in this repository is waiting on that; it is the owner's call.
