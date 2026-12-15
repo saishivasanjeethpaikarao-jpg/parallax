@@ -11,7 +11,8 @@ import {
 import { cn } from "@/lib/cn";
 import { MASCOT_INK, type MausColor, type MausMotion, type MausState } from "@/lib/mascot";
 import { DuskMark, type DuskMarkHandle } from "./mascot-view";
-import { BotFace, faceSpecFor, moodForState, type BotFaceSpec, type FaceMood } from "./BotFace";
+import { InkBotFace, moodForState, type FaceMood } from "./BotFace";
+import { inkFaceForBot } from "./inkFaces";
 import { hoverGaze, type MarkReaction } from "./mascot-engine";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
 import { bodyShapeFor, type StoredBodyId } from "../../shared/bot-body";
@@ -242,13 +243,11 @@ export function BotAvatar({
   });
 
   if (outcome !== "flatImage" && face) {
-    const stored = (bot as { face?: BotFaceSpec }).face ?? null;
     return (
       <span role="img" aria-label={label ?? bot.name} className="inline-flex shrink-0">
-        <BotFace
-          spec={faceSpecFor(bot.id, stored)}
+        <InkBotFace
+          face={inkFaceForBot(bot.id)}
           size={size}
-          surface={readable ? "dark" : "light"}
           tile="disc"
           mood={momentMood ?? moodForState(state)}
           gaze={gaze}

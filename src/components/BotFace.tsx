@@ -7,6 +7,8 @@
 // silhouette feature per shape so the face still reads at 24 pixels in a sidebar.
 import type { JSX } from "react";
 
+import type { InkFace } from "./inkFaces";
+
 export type FaceShape = "circle" | "ellipse" | "ghost" | "robot" | "sprout" | "pebble" | "cloud" | "scallop";
 export type FaceEyes = "dots" | "shut" | "square" | "wide";
 export type FaceMouth = "smile" | "bar" | "tiny" | "none";
@@ -159,4 +161,41 @@ export function BotFace({ spec, size, surface = "light", tile = true, mood = "id
       {features(MOOD_EYES[mood] ?? spec.eyes, spec.mouth, spec.shape, gaze)}
     </svg>
   );
+}
+
+/** One of the eight characters as drawn, at any size, on either surface. The face is a record of paths rather than a
+ * generated shape, so what renders is exactly the drawing that was approved; a mood borrows the eyes and a gaze moves
+ * the two dots, and nothing else about the drawing changes. */
+export function InkBotFace({ face, size, mood = "idle", gaze, tile = "disc", className }: {
+  face: InkFace;
+  size: number;
+  mood?: FaceMood;
+  gaze?: { x?: number; y?: number };
+  tile?: boolean | "disc";
+  className?: string;
+}) {
+  const dx = Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4;
+  const dy = Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.8;
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-hidden="true" data-ink-face={face.id} data-mood={mood}
+      style={{ width: size, height: size }} className={className}>
+      {tile ? <rect width="100" height="100" rx={tile === "disc" ? 50 : 26} fill={FACE_SURFACE_LIGHT} /> : null}
+      {face.shapes.map((shape, index) => {
+        const Tag = shape.tag;
+        const isEye = shape.tag === "circle" && shape.attrs.r === "3.5";
+        const attrs = isEye && (dx !== 0 || dy !== 0)
+          ? { ...shape.attrs, cx: String(Number(shape.attrs.cx) + dx), cy: String(Number(shape.attrs.cy) + dy) }
+          : shape.attrs;
+        return <Tag key={`${shape.tag}-${index}`} {...(attrs as unknown as Record<string, string>)} />;
+      })}
+      {mood === "idle" ? null : <MoodEyes mood={mood} />}
+    </svg>
+  );
+}
+
+function MoodEyes({ mood }: { mood: Exclude<FaceMood, "idle"> }) {
+  const ink = "#151A1F";
+  if (mood === "happy") return <g fill="none" stroke={ink} strokeWidth="3.2" strokeLinecap="round"><path d="M33 50 Q37 45 41 50" /><path d="M60 50 Q64 45 68 50" /></g>;
+  if (mood === "working") return <g fill={ink}><rect x="33" y="46" width="8" height="7" rx="2.5" /><rect x="60" y="46" width="8" height="7" rx="2.5" /></g>;
+  return <g fill={ink}><circle cx="37" cy="49" r="4.6" /><circle cx="64" cy="49" r="4.6" /></g>;
 }
