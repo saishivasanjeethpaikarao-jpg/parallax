@@ -93,6 +93,10 @@ Once the checks pass, this computer keeps the connection: the card shows the mac
 - The desktop typecheck runs on the build runners. It cannot run on the machine these changes were written on.
 - No one except the person building this has used any of it.
 
+## What it sends
+
+Anonymous usage counts and crash reports are on until you turn off **Help improve Parallax** in Settings. They never include your messages or files, and the phone app sends none. What is sent, and what is not, is in [docs/analytics.md](docs/analytics.md).
+
 ## Build from source
 
 Node 24 and pnpm 10.
