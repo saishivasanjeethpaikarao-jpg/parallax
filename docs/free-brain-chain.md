@@ -84,3 +84,27 @@ fails, and try the full order again after a cooldown of five minutes.
 
 No paid provider is ever a hop. No hop is added silently: the order is the three
 named here until a person edits the instance.
+
+## How to build it without rewriting the driver
+
+`ProviderInstance` in `server/contracts.ts` carries about forty members (catalog,
+auth flows, runtime install, snapshot, generateText, the adapter, the turn
+surface). A hand-written chain instance that satisfies all of them is a week of
+work and a week of bugs, so do not write one.
+
+Build it as a wrapper instead:
+
+1. `server/drivers/free-chain.ts` holds the hop list and calls
+   `OpenAICompatDriver.create()` once per hop that has a key, with that hop's URL,
+   key variable and model.
+2. The instance it returns is the first hop's instance, with `adapter` replaced by
+   a thin adapter that forwards each turn to the current hop and, on the refusal
+   codes above, retries the same turn on the next hop's adapter.
+3. `models` is the first hop's catalog, plus the other hops' default models
+   marked `custom: true`, so a person can pick Groq's model without switching
+   connection.
+4. `refreshModels` refreshes every hop, so a hop whose key was added later starts
+   working without a restart.
+
+That keeps every auth, catalog and snapshot behaviour in the one driver that
+already has it, and puts the chain's whole risk surface in the adapter's retry.
