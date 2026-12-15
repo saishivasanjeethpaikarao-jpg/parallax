@@ -59,6 +59,10 @@ const BASE_URL: ProviderField = { id: "baseUrl", label: "Base URL", placeholder:
 const MODEL: ProviderField = { id: "model", label: "Model id", placeholder: "Optional, for example gpt-5", optional: true };
 
 export const MODEL_PROVIDERS: readonly ModelProviderDef[] = [
+  { id: "freechain", label: "Free brain", section: "major", wire: "openai", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", catalogId: "google",
+    keyUrl: "https://aistudio.google.com/apikey", keyPlaceholder: "AIza…", listModels: "openai", driverKinds: ["free-chain"],
+    words: ["free", "gemini", "nvidia", "nim", "groq", "no subscription", "chain"],
+    note: "Gemini first, then NVIDIA NIM and Groq as their free keys are added. No paid model is ever used." },
   { id: "anthropic", label: "Anthropic", section: "major", wire: "anthropic", baseUrl: "https://api.anthropic.com", catalogId: "anthropic",
     keyUrl: "https://console.anthropic.com/settings/keys", keyPlaceholder: "sk-ant-…", listModels: "anthropic",
     signIn: { label: "Sign in with Claude", driverKinds: ["claudeAgent"] }, hosts: ["api.anthropic.com"], words: ["claude", "opus", "sonnet", "haiku"] },
