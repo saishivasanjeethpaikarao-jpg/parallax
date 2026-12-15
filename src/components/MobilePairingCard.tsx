@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { Apple, ChevronLeft } from "../icons";
 import { PairingQr } from "./PairingQr";
 
-import { cleanPairSignIn, universalPairLink, universalSignInLink, type MobileDevice, type MobilePairingRequest, type MobilePairingResponse } from "../../shared/mobile-link";
+import { cleanPairSignIn, universalPairLink, type MobileDevice, type MobilePairingRequest, type MobilePairingResponse } from "../../shared/mobile-link";
 import type { CloudPhoneSignIn, CloudPlanBridge } from "../../electron/cloud-account.mjs";
 import { companionBridge } from "@/lib/companion-bridge";
 import { desktopShowsOtherServer } from "@/lib/other-server";
@@ -125,8 +125,10 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   const signInsSeen = useRef(cloudSignIns);
   signInsSeen.current = cloudSignIns;
   const [offer, setOffer] = useState<Offer | null>(null);
-  const cloudCodes = cloudCodeBridge(cloudHome);
-  const desktopAccount = useMemo(() => desktopAccountBridge(remote, cloudHome), [remote, cloudHome]);
+  // Parallax pairs with the machine that shows the code and with nothing else. Their account service is never offered
+  // here, so no code, link or scan from this card can create an account on it.
+  const cloudCodes = null;
+  const desktopAccount = useMemo(() => null, [remote, cloudHome]);
   // null while asked; false shows only the sign-in card
   const [deskSignedIn, setDeskSignedIn] = useState<boolean | null>(desktopAccount ? null : true);
   // the account's presence check is asked once a panel open: "approved" renews quietly, "declined" never asks again
@@ -358,17 +360,6 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
 
   /** null: the person did not confirm it was them, so nothing is shown and nothing is said */
   async function mint(renew: boolean): Promise<Offer | null> {
-    if (cloudCodes) {
-      const result = await cloudCodes.phoneSignIn(renew);
-      if (result.outcome === "code") {
-        setAccountEmail(result.email);
-        return { qr: universalSignInLink(result.email, result.code, result.service, typeof location === "undefined" ? null : location.origin), code: result.code, expiresAt: result.expiresAt, email: result.email };
-      }
-      if (result.outcome === "canceled") return null;
-      if (result.outcome === "signed-out") throw new SignedOutHere(t("settings.phone.cloudSignedOut"));
-      if (result.outcome === "failed") throw new Error(t("settings.mobile.error"));
-      throw new EmailLogInInstead();
-    }
     const request: MobilePairingRequest = {};
     const companion = remote ? null : companionBridge();
     if (companion) {
@@ -665,20 +656,7 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   };
 
   // a cloud from the desktop app: one qr and one letters-only code that log the phone in to the account, no email step
-  const cloudCodeCard = () => card(offerTile(t("settings.phone.cloudCodeQr")), typed, codeActions, status(t("settings.phone.waitingCloud"), countdown));
-  const cloudCodeLink = (live: boolean) => column(live, { "data-phone-cloud": "", "data-phone-cloud-code": "" }, t(ios ? "settings.phone.cloudIos" : "settings.phone.cloudAndroid"),
-    signInEmail && <span data-phone-cloud-as="" className="break-all">{t("settings.phone.cloudAs", { email: signInEmail })}</span>,
-    cloudCodeCard(), t(ios ? "settings.phone.openIos" : "settings.phone.openAndroid"));
-
-  // a cloud in a browser tab or an older app: no code to make, the qr opens the app at its dusk cloud log in with the email filled in
-  const cloudEmailCard = () => card(qrTile(universalSignInLink(signInEmail), t("settings.phone.cloudQr")),
-    signInEmail
-      ? <span data-phone-cloud-sign-in="" className="max-w-[320px] break-all text-[14px] leading-5 text-ink-secondary">{t("settings.phone.logInWith")} <span className="font-medium text-ink">{signInEmail}</span></span>
-      : <span className="max-w-[300px] text-pretty text-[13px] leading-[18px] text-ink-secondary">{t("settings.phone.cloudScanAny")}</span>,
-    <span data-phone-camera-hint="" className="text-pretty text-[13px] leading-[18px] text-ink-tertiary">{t(ios ? "settings.phone.cameraIos" : "settings.phone.cameraAndroid")}</span>,
-    status(t("settings.phone.waitingCloud"), null));
-  const cloudLink = (live: boolean) => codesInCloud && !emailOnly ? cloudCodeLink(live) : column(live, { "data-phone-cloud": "" }, t(ios ? "settings.phone.cloudIos" : "settings.phone.cloudAndroid"), undefined,
-    cloudEmailCard(), t("settings.phone.logInStep"));
+  const cloudLink = (live: boolean) => localLink(live);
 
   const doneStep = (live: boolean) => (
     <div role={live ? "status" : undefined} data-phone-linked="" className="flex flex-col items-center gap-6">
@@ -761,7 +739,7 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
     if (view === "done") return doneStep(true);
     if (flow !== "link") return loadingStep;
     const sub = directSub();
-    const body = cloudHome ? (codesInCloud && !emailOnly ? cloudCodeCard() : cloudEmailCard()) : localParts().body;
+    const body = localParts().body;
     return (
       <div data-phone-link="" data-phone-direct="" className="flex w-full flex-col">
         {sub && <p className="m-0 mb-3 text-pretty text-[13px] leading-[18px] tracking-[-0.08px] text-ink/68">{sub}</p>}
