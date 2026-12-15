@@ -452,7 +452,11 @@ The key lives in the server process's memory and nowhere else: no file, no log, 
 
 `src/lib/machine-cloud.ts` is the call those screens will make: `readMachineState`, `startMachine` (which hands the key back once and keeps no copy), `stopMachine`, and `machineAddressLine` for showing an address a person can type. 7 tests cover the state read keeping only what it says, an empty name box sending no name at all, refusing to claim a start that came back without an address or a key, repeating the server's own refusal words, and the address line.
 
-Not done: nothing in the app's own screens calls these routes yet. The card still only offers "Add a cloud" (connecting to a machine), with no action to run this computer as one, and none of this has been seen on a screen, which this box cannot show.
+`src/components/RunAsCloudPanel.tsx` is the action itself, mounted under the "Your cloud" card: when nothing runs it says what the action is for and offers Start; once started it shows the address and the key once with the line to type them on the other computer; it offers Stop, and stopping takes the key off the screen. A panel opened while it is already running shows the address but never the key, because the key is shown once, when it is started. A refusal from the server is repeated in the server's own words and never looks like a start.
+
+5 tests in `src/components/RunAsCloudPanel.test.ts` cover those states. The English lines are 12 new `cloudOwn.*` keys; the i18n catalog test and the three settings tests beside it still pass.
+
+Still not proved: this has not been looked at on a screen. There is no display on this box, so the panel's layout, spacing and how the address and key read at a glance are unverified, and the whole path has only ever been exercised with a fake server in tests and with real HTTP in the server's own tests, never from the running app.
 
 ## The brand mark is not a provider logo
 

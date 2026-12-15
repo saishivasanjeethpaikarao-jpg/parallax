@@ -21,6 +21,7 @@ import { ServerPairingCard } from "./ServerPairingCard";
 import { MobilePairingCard, type PhoneParts } from "./MobilePairingCard";
 import { RemoteComputerSection } from "./RemoteComputerSection";
 import { CloudAccountSettings } from "./CloudAccountSettings";
+import { RunAsCloudPanel } from "./RunAsCloudPanel";
 import { TransferSettings } from "./vps-link/TransferSettings";
 import { vpsLinkAvailable } from "@/lib/vps-link";
 import { Icon } from "./Icon";
@@ -273,9 +274,10 @@ export function SettingsModal() {
     companion: remoteActive ? null : <CompanionSection profileEmail={state.config?.profile?.email} focusRequest={computerPairs ? phoneFocus : 0} />,
   };
   const cloudAccount = has("cloudAccount") && !remoteActive
-    ? <CloudAccountSettings linkRequest={state.appSettingsCloudLink} cloudHome={cloudHome} teamHome={state.config?.team}
+    ? <><CloudAccountSettings linkRequest={state.appSettingsCloudLink} cloudHome={cloudHome} teamHome={state.config?.team}
       onConnectPhone={phoneAppEnabled() ? () => dispatch(phonePairingSettingsAction()) : undefined}
       onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })} />
+      <RunAsCloudPanel /></>
     : null;
 
   const renderBody = (at: AdvancedPage | undefined) => {
