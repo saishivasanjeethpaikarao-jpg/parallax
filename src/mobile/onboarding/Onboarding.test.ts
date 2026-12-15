@@ -521,7 +521,10 @@ describe("another account is always a tap away", () => {
   });
 });
 
-describe("a signed-in desktop's QR signs the phone in as it pairs", () => {
+// Parallax pairs on the machine that shows the code: `universalPairLink` no longer writes an account sign-in into the
+// QR (shared/mobile-link.ts), so scanning one pairs the phone and never logs it in to anybody's cloud account. The QR
+// below is built with a sign-in on purpose, the way an older desktop's QR carried one: it must still be ignored.
+describe("a desktop's QR pairs on the computer alone, and never signs the phone in", () => {
   const linkPayload: MobileLinkPayload = {
     v: MOBILE_LINK_VERSION, workspace: { name: "Studio Mac", environmentId: "env-mac", kind: "vps" },
     grant: { id: "grant-1", secret: "s3cret", expiresAt: Date.now() + 5 * 60_000 },
@@ -541,30 +544,31 @@ describe("a signed-in desktop's QR signs the phone in as it pairs", () => {
       : response({ v: 1, providers: [], signupOpen: true }));
   });
 
-  it("a signed-out phone logs in to the desktop's account and pairs in one scan", async () => {
+  it("a signed-out phone pairs in one scan, and no cloud account is touched", async () => {
     platform = scanning();
     const onLinked = vi.fn();
     await mount(onboarding({ onLinked }));
     await press("[data-entry=scan]");
     await settle(() => onLinked.mock.calls.length > 0);
-    expect(phoneCalls()).toHaveLength(1);
-    expect(secrets.has("dusk.account")).toBe(true);
     expect(onLinked).toHaveBeenCalledWith(expect.objectContaining({ id: "linked" }), "session", expect.any(String));
+    expect(phoneCalls(), "pairing never signs the phone in to a cloud account").toHaveLength(0);
+    expect(secrets.has("dusk.account")).toBe(false);
   });
 
-  it("a phone on another account is asked first, then switches and pairs", async () => {
+  it("a phone on another account is not interrupted: it pairs and keeps that account and its clouds", async () => {
     secrets.set("dusk.account", JSON.stringify({ origin, token, expiresAt: Date.now() + 60_000, account, deviceId: "phone" }));
+    prefs.set("dusk.mobile.connections.v1", JSON.stringify([{ id: "old", environmentId: "env-old", label: "Old cloud", transport: "https", origin: "https://d1111111111111111111a.dusk.bot", sessionRef: "token.old", capabilities: {}, addedAt: 1, lastUsedAt: 1 }]));
+    secrets.set("token.old", "old-token");
     platform = scanning();
     const onLinked = vi.fn();
     await mount(onboarding({ onLinked, startAtLink: true, onCancel: vi.fn() }));
     await press("[data-entry=scan]");
-    await settle(() => Boolean(host.querySelector("[data-entry=switch-account]")));
-    expect(heading()).toBe("Log in as owner@example.com?");
-    expect(onLinked).not.toHaveBeenCalled();
-    await press("[data-entry=switch-account]");
     await settle(() => onLinked.mock.calls.length > 0);
-    expect(phoneCalls()).toHaveLength(1);
-    expect(onLinked).toHaveBeenCalled();
+    expect(host.querySelector("[data-entry=switch-account]"), "no account question: the pairing is with the computer").toBeNull();
+    expect(phoneCalls()).toHaveLength(0);
+    expect(secrets.has("dusk.account")).toBe(true);
+    expect(JSON.parse(prefs.get("dusk.mobile.connections.v1") ?? "[]").map((one: { id: string }) => one.id)).toEqual(["old"]);
+    expect(secrets.get("token.old")).toBe("old-token");
   });
 
   it("a sign-in that does not take never stops the pairing", async () => {

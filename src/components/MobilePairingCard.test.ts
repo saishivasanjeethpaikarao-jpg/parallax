@@ -89,10 +89,12 @@ describe("mobile workspace pairing", () => {
     expect(words["mobile.desktop.storesSoon"]).toBe("Google Play soon");
   });
 
-  it("never says the Android app is coming: its APK is on dusk.bot/download", () => {
+  it("never says the Android app is coming: it says the APK is there to install", () => {
     const words = en as Record<string, string>;
     const said = Object.entries(words).filter(([, text]) => /android/i.test(text) && /soon|coming/i.test(text));
     expect(said).toEqual([]);
-    expect(words["mobile.desktop.noStoreApp"]).toContain("On Android, download it from dusk.bot");
+    expect(words["mobile.desktop.noStoreApp"]).toContain("On Android, install the Parallax APK");
+    // the rebrand took dusk.bot's download page with it, so this line must not send anyone there
+    expect(words["mobile.desktop.noStoreApp"]).not.toMatch(/dusk\.bot/i);
   });
 });

@@ -437,6 +437,13 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## Two pairing tests that described the cloud we left behind
+
+Shard 11 of the sweep: 727 tests, three failures, all three assertions rather than code.
+
+- `src/components/MobilePairingCard.test.ts` pinned the line "On Android, download it from dusk.bot". The rebrand took that download page with it and the English line now reads "On Android, install the Parallax APK". The test now checks that line and also that it never sends anyone to dusk.bot.
+- `src/mobile/onboarding/Onboarding.test.ts` had two tests for a desktop's QR signing the phone in to a cloud account. `universalPairLink` deliberately stopped writing a sign-in into the QR (`shared/mobile-link.ts`, f6721cfdf): Parallax pairs on the machine that shows the code, so scanning one cannot create an account on their service. The tests now describe that: a signed-out phone pairs in one scan with no phone sign-in call and no account written, and a phone already on another account is not asked to switch, keeping that account and its clouds. The QR in the tests is still built with a sign-in on purpose, the way an older desktop's QR carried one, so the guard against using it stays.
+
 ## A test that pinned a motion literal the tokens replaced
 
 Shard 9 of the sweep: 823 tests pass, one failure in `src/components/Sidebar.simple-mode.test.ts`. The test pinned the unread dot's fade as the literal class `duration-[120ms]`; the row now reads `duration-[var(--motion-fast)]`, and `--motion-fast` is 120ms in `src/styles.css`, where the motion system keeps every timing. Nothing a person sees changed, so this one was the test being wrong, not the row: it now expects the token and says why in a comment.
