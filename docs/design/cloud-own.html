@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parallax: your own cloud</title>
+<style>
+  :root {
+    --cream: #faf3e3; --cream-2: #f3e9d5; --ink: #14171a; --ink-2: #3d444b; --ink-3: #6b7480;
+    --teal: #2f7f8f; --teal-soft: #7fb3bd; --paper: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1113; color: var(--cream); font-family: "Inter", "Helvetica Neue", Arial, sans-serif; }
+  .sheet { width: 1240px; padding: 40px 52px 46px; }
+  .head { display: flex; align-items: baseline; gap: 14px; }
+  h1 { font-size: 29px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+  .why { color: #9aa4ae; font-size: 15px; line-height: 1.5; margin: 10px 0 26px; max-width: 940px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; margin-bottom: 26px; }
+  .label { font: 500 11px/1 ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: #6d7681; margin-bottom: 9px; }
+  .stage { background: linear-gradient(#191c1f, #121517); border-radius: 14px; padding: 24px; }
+  .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .hand { font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; }
+
+  .card { width: 100%; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 22px 24px; box-shadow: 0 22px 50px rgba(0,0,0,.45); }
+  .card h2 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .card .sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+  .card .rule { height: 1px; background: rgba(20,23,26,.10); margin: 16px 0; }
+  .card .dash { border-top: 1px dashed rgba(20,23,26,.22); margin: 16px 0; }
+  .body { font-family: "Iowan Old Style", Georgia, serif; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+  .body em { font-style: normal; border-bottom: 2px solid var(--teal-soft); }
+  .btn { display: inline-flex; align-items: center; gap: 9px; background: var(--ink); color: var(--cream); border-radius: 13px; padding: 11px 17px; font-size: 14.5px; font-weight: 600; border: 0; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.6px solid rgba(20,23,26,.5); border-radius: 14px 16px 13px 17px / 16px 13px 17px 14px; font-weight: 500; }
+  .btn.teal { background: var(--teal); color: var(--cream); }
+  .field { margin-top: 14px; }
+  .field .cap { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+  .field .box { border: 1.6px solid rgba(20,23,26,.28); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--ink); background: #fffefb; display: flex; align-items: center; gap: 10px; }
+  .field .box .ph { color: #9aa0a6; }
+  .field .hint { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+  .steps { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .step { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); }
+  .step .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; }
+  .step.done .dot { background: var(--teal); color: var(--cream); }
+  .step.now .dot { border: 2px solid var(--teal); color: var(--teal); }
+  .step.wait .dot { border: 1.6px solid rgba(20,23,26,.25); color: var(--ink-3); }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); border: 1.4px solid rgba(20,23,26,.35); border-radius: 999px; padding: 4px 11px; }
+  .pill .led { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  .mono { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2); }
+  .tiny { font-size: 12.5px; color: var(--ink-3); }
+  .split { display: flex; gap: 18px; }
+  .split > * { flex: 1; }
+</style>
+</head>
+<body>
+<section class="sheet">
+  <div class="head"><h1>Your own cloud</h1></div>
+  <p class="why">The cloud becomes a machine the person owns: an old laptop at home, or a small server they rent. Parallax connects straight to it with an address and a key that machine shows them. No account with anybody, no provider name, no plan, no upgrade, nothing to buy. Four screens, the whole surface.</p>
+
+  <div class="label">1 · settings, nothing connected yet</div>
+  <div class="stage" style="margin-bottom:26px">
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div>
+          <h2>Your cloud</h2>
+          <div class="sub">A machine you own, running your bots when this computer is off.</div>
+        </div>
+        <span class="pill" style="margin-left:auto"><span class="led" style="background:#b9b1a2"></span>not connected</span>
+      </div>
+      <div class="dash"></div>
+      <p class="body" style="margin:0 0 16px">Nothing is connected yet. Your bots run on this computer until you connect one.</p>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn">Connect a machine</button>
+        <span class="tiny">an old laptop, a small server, anything you can reach</span>
+      </div>
+      <div class="rule"></div>
+      <p class="tiny" style="margin:0">Nothing about this computer leaves it unless a bot does something you asked for. A connected machine holds only what you send it.</p>
+    </div>
+  </div>
+
+  <div class="label">2 · connecting, two ways in</div>
+  <div class="stage" style="margin-bottom:26px">
+    <div class="card">
+      <h2>Connect your machine</h2>
+      <div class="sub">On that machine, open Parallax and choose "Run as a cloud" to see its address and key.</div>
+      <div class="split" style="margin-top:18px">
+        <div>
+          <div class="field" style="margin-top:0">
+            <div class="cap">Address</div>
+            <div class="box"><span class="mono">http://</span><span class="ph">192.168.1.24:4321</span></div>
+            <div class="hint">On your own network, or the address your tunnel gives it.</div>
+          </div>
+          <div class="field">
+            <div class="cap">Key from that machine</div>
+            <div class="box"><span class="mono">prx_••••••••••••••••</span></div>
+            <div class="hint">Shown once, on that machine. It is the only thing that lets this computer in.</div>
+          </div>
+        </div>
+        <div style="border-left:1px dashed rgba(20,23,26,.2); padding-left:18px">
+          <div class="cap" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px">Or scan the code it shows</div>
+          <div style="width:150px;height:150px;border:1.6px solid rgba(20,23,26,.3);border-radius:14px;display:grid;place-items:center;background:#fffefb">
+            <div class="hand" style="color:#9aa0a6;font-size:13px">the machine's code</div>
+          </div>
+          <p class="tiny" style="margin:12px 0 0">The code carries the address and the key together, so there is nothing to type.</p>
+        </div>
+      </div>
+      <div class="dash"></div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn teal">Connect</button>
+        <button class="btn ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="label">3 · checking it, out loud</div>
+  <div class="stage" style="margin-bottom:26px">
+    <div class="card">
+      <h2>Checking the machine</h2>
+      <div class="sub">Three things, in order. Each one says what it found.</div>
+      <div class="steps" style="margin-top:16px">
+        <div class="step done"><span class="dot">✓</span><span>Reached it at <span class="mono">192.168.1.24:4321</span></span></div>
+        <div class="step done"><span class="dot">✓</span><span>The key is right</span></div>
+        <div class="step now"><span class="dot">·</span><span>Asking it to start a bot…</span></div>
+      </div>
+      <div class="dash"></div>
+      <p class="tiny" style="margin:0">If it stops, the line that stopped stays on screen with what the machine said, rather than a spinner that gives up.</p>
+    </div>
+  </div>
+
+  <div class="label">4 · connected</div>
+  <div class="stage">
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div>
+          <h2>Your cloud</h2>
+          <div class="sub">study-laptop · <span class="mono">192.168.1.24:4321</span></div>
+        </div>
+        <span class="pill" style="margin-left:auto"><span class="led"></span>connected · awake</span>
+      </div>
+      <div class="dash"></div>
+      <div class="split">
+        <div>
+          <div class="cap" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px">Running there</div>
+          <p class="body" style="margin:0">Two bots, one working: <em>Sprout</em> is filing invoices.</p>
+        </div>
+        <div>
+          <div class="cap" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px">Since</div>
+          <p class="body" style="margin:0">connected 3 days ago, last seen 12 seconds ago</p>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost">Open its settings</button>
+        <button class="btn ghost">Copy the key again</button>
+        <button class="btn ghost" style="border-color:rgba(150,40,40,.45);color:#962828">Disconnect</button>
+        <span class="tiny" style="margin-left:auto">Disconnecting leaves everything on that machine; nothing is deleted from here.</span>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
