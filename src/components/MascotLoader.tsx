@@ -230,7 +230,7 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
       <span role="status" className="sr-only">{t("loading.status")}</span>
       <canvas ref={canvas} aria-hidden className="pointer-events-none absolute text-ink-tertiary"
         style={{ left: -PAD_X * unit, top: -PAD_TOP * unit, width: (16 + PAD_X * 2) * unit, height: (PAD_TOP + 16 + PAD_BOTTOM) * unit, imageRendering: "pixelated" }} />
-      <span aria-hidden style={{ opacity: exiting ? 0 : 1, transition: "opacity 120ms ease-[var(--ease-standard)]" }} className={cn("absolute left-1/2 top-full mt-7 grid -translate-x-1/2 place-items-center text-[16px] font-medium leading-[22px] text-ink-secondary", say ? "w-[min(300px,calc(100vw-48px))]" : "h-[22px] w-[260px]", lineClassName)}>
+      <span aria-hidden style={{ opacity: exiting ? 0 : 1, transition: "opacity 120ms var(--ease-standard)" }} className={cn("absolute left-1/2 top-full mt-7 grid -translate-x-1/2 place-items-center text-[16px] font-medium leading-[22px] text-ink-secondary", say ? "w-[min(300px,calc(100vw-48px))]" : "h-[22px] w-[260px]", lineClassName)}>
         <AnimatePresence initial={false}>
           <motion.span
             key={line}

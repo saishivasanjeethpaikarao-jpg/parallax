@@ -713,7 +713,7 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
     [data-reduced-motion="true"] .phone-link-wait { animation-play-state: paused; }
     .phone-wipe { display: grid; }
     .phone-wipe[data-wiping] { overflow: clip; }
-    .phone-wipe-layer { position: relative; z-index: 0; grid-area: 1 / 1; min-width: 0; background-color: var(--color-app); animation-duration: ${WIPE_MS}ms; animation-timing-function: var(--dusk-ease-[var(--ease-standard)]); }
+    .phone-wipe-layer { position: relative; z-index: 0; grid-area: 1 / 1; min-width: 0; background-color: var(--color-app); animation-duration: ${WIPE_MS}ms; animation-timing-function: var(--dusk-ease-out); }
     .phone-wipe-layer[data-wipe-out] { pointer-events: none; animation-fill-mode: forwards; }
     .phone-wipe-layer[data-wipe="push"]:not([data-wipe-out]) { z-index: 1; animation-name: dusk-wipe-push-in; }
     .phone-wipe-layer[data-wipe="push"][data-wipe-out] { animation-name: dusk-wipe-push-out; }

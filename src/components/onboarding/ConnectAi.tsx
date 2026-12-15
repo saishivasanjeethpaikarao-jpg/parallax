@@ -155,7 +155,7 @@ export function ConnectAiDialog({ tested, directory = false, onClose, start, onC
       inert={leaving || undefined}
       // a click outside never closes it: a sign-in may be under way; Close or Escape does
     >
-      <div aria-hidden="true" className="settings-backdrop" style={{ opacity: leaving ? 0 : 1, transition: `opacity ${DIALOG_LEAVE_MS}ms ease-[var(--ease-standard)]` }} />
+      <div aria-hidden="true" className="settings-backdrop" style={{ opacity: leaving ? 0 : 1, transition: `opacity ${DIALOG_LEAVE_MS}ms var(--ease-standard)` }} />
       <div
         ref={box}
         tabIndex={-1}

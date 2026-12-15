@@ -53,7 +53,7 @@ function Turn({ pick, elapsed, start, seed }: { pick: WorkingLinePick; elapsed: 
   return (
     <div className="flex min-h-[220px] flex-col gap-3 px-4 pb-4 pt-3">
       <div className="flex justify-end">
-        {sent && <div style={{ animation: "chat-row-fade 280ms var(--dusk-ease-[var(--ease-standard)]) backwards" }} className="max-w-[85%] rounded-[20px] bg-[color-mix(in_srgb,var(--color-ink)_7%,transparent)] px-3.5 py-2 text-[14px] leading-[1.45] text-ink">is the friday flight still on time?</div>}
+        {sent && <div style={{ animation: "chat-row-fade 280ms var(--dusk-ease-out) backwards" }} className="max-w-[85%] rounded-[20px] bg-[color-mix(in_srgb,var(--color-ink)_7%,transparent)] px-3.5 py-2 text-[14px] leading-[1.45] text-ink">is the friday flight still on time?</div>}
       </div>
       {replied && (
         <p className="m-0 text-[14px] leading-[1.55] text-ink">

@@ -11,7 +11,7 @@ export function VersionRun({ count, max = 14, hover = false, className }: { coun
           className={cn(
             "h-3 w-[2px] rounded-full",
             index === shown - 1 ? "bg-accent" : "bg-ink/[0.22]",
-            hover && index !== shown - 1 && "transition-colors duration-(--dusk-duration-normal) ease-(--dusk-ease-[var(--ease-standard)]) group-hover:bg-ink/[0.34]",
+            hover && index !== shown - 1 && "transition-colors duration-(--dusk-duration-normal) ease-(--dusk-ease-out) group-hover:bg-ink/[0.34]",
           )}
         />
       ))}
