@@ -5,8 +5,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadLocale } from "@/lib/i18n";
-import type { MachineState, MachineStarted } from "@/lib/machine-cloud";
-import { RunAsCloudPanel } from "./RunAsCloudPanel";
+import { RunAsCloudPanel, type RunAsCloudPanelProps } from "./RunAsCloudPanel";
 
 await loadLocale("en");
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -14,19 +13,16 @@ await loadLocale("en");
 const hosts: Array<{ host: HTMLElement; root: ReturnType<typeof createRoot> }> = [];
 afterEach(() => { for (const { host, root } of hosts.splice(0)) { flushSync(() => root.unmount()); host.remove(); } });
 
-function draw({ read, start, stop }: {
-  read?: () => Promise<MachineState>;
-  start?: () => Promise<MachineStarted>;
-  stop?: () => Promise<void>;
-} = {}) {
+function draw({ read, start, stop }: RunAsCloudPanelProps = {}) {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
-  flushSync(() => root.render(createElement(RunAsCloudPanel, {
-    read: read ?? (async () => ({ running: false as const })),
-    start: start ?? (async (_options?: { name?: string }) => ({ address: "http://192.168.1.24:18899", key: "k-abcdefghijklmnop", name: "Sai laptop" })),
+  const props: RunAsCloudPanelProps = {
+    read: read ?? (async () => ({ running: false })),
+    start: start ?? (async () => ({ address: "http://192.168.1.24:18899", key: "k-abcdefghijklmnop", name: "Sai laptop" })),
     stop: stop ?? (async () => {}),
-  })));
+  };
+  flushSync(() => root.render(createElement<RunAsCloudPanelProps>(RunAsCloudPanel, props)));
   hosts.push({ host, root });
   return host;
 }

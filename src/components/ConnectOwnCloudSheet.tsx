@@ -12,10 +12,12 @@ import { t } from "@/lib/i18n";
 
 const CHECK_LABEL: Record<ConnectStepId, LocaleKey> = { reachable: "cloudConnect.checkReachable", key: "cloudConnect.checkKey", bot: "cloudConnect.checkBot" };
 
-export function ConnectOwnCloudSheet({ onConnected, connect = connectToCloud }: {
+export interface ConnectOwnCloudSheetProps {
   onConnected?: (connected: { origin: string; name: string; token: string }) => void;
   connect?: typeof connectToCloud;
-} = {}) {
+}
+
+export function ConnectOwnCloudSheet({ onConnected, connect = connectToCloud }: ConnectOwnCloudSheetProps = {}) {
   const [code, setCode] = useState("");
   const [address, setAddress] = useState("");
   const [key, setKey] = useState("");

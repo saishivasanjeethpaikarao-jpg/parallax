@@ -11,11 +11,13 @@ import { machineAddressLine, readMachineState, startMachine, stopMachine, type M
 
 interface Shown { address: string; key: string; name: string }
 
-export function RunAsCloudPanel({ read = readMachineState, start = startMachine, stop = stopMachine }: {
+export interface RunAsCloudPanelProps {
   read?: typeof readMachineState;
   start?: typeof startMachine;
   stop?: typeof stopMachine;
-} = {}) {
+}
+
+export function RunAsCloudPanel({ read = readMachineState, start = startMachine, stop = stopMachine }: RunAsCloudPanelProps = {}) {
   const [state, setState] = useState<MachineState | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
