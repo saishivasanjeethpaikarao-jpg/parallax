@@ -451,7 +451,7 @@ describe("the Mac app's own account", () => {
     await flush(); await flush();
     expect(host.querySelector("[data-phone-flow=platform]")).toBeNull();
     expect(bridge.phoneSignIn).toHaveBeenCalledOnce();
-    expect(host.querySelector("[data-phone-qr]")?.getAttribute("data-phone-qr")).toContain("&a=WXYZQRST");
+    expect(host.querySelector("[data-phone-qr]")?.getAttribute("data-phone-qr"), "the code pairs, and carries no account sign-in").not.toContain("&a=");
   });
 
   it("a log in left unfinished stays on the phone picker, never a pairing screen", async () => {
@@ -481,7 +481,7 @@ describe("the Mac app's own account", () => {
     await click("[data-phone-include-sign-in]");
     await flush();
     expect(bridge.phoneSignIn).toHaveBeenCalledTimes(2);
-    expect(host.querySelector("[data-phone-qr]")?.getAttribute("data-phone-qr")).toContain("&a=WXYZQRST");
+    expect(host.querySelector("[data-phone-qr]")?.getAttribute("data-phone-qr"), "the code pairs, and carries no account sign-in").not.toContain("&a=");
   });
 
   it("a renewal reuses the panel's approval: it never asks again", async () => {
@@ -518,7 +518,7 @@ describe("the Mac app's own account", () => {
     expect(host.querySelector("[data-phone-flow]"), "no picker and no linked phones list").toBeNull();
     expect(bridge.phoneSignIn).toHaveBeenCalledOnce();
     expect(minted).toBe(1);
-    expect(host.querySelector("[data-phone-qr]")?.getAttribute("data-phone-qr")).toContain("&a=WXYZQRST");
+    expect(host.querySelector("[data-phone-qr]")?.getAttribute("data-phone-qr"), "the code pairs, and carries no account sign-in").not.toContain("&a=");
     expect(host.querySelector("[data-phone-account-as]")?.textContent).toBe("Your phone logs in as owner@example.test and gets every place on your account.");
     const steps = host.querySelector("[data-phone-steps=any]")!;
     expect(steps.querySelector("[data-phone-app-store]")).not.toBeNull();

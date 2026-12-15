@@ -3,33 +3,38 @@
 Every change that has not been typechecked or tested, in the order a machine with
 enough memory should run it. This box has 1 CPU and 2 GB, so `pnpm typecheck`
 and `pnpm build` are OOM-killed here by design (`scripts/typecheck.mjs` asks for a
-4 GB heap) and the suites cannot run. A run adds to this file; a machine that runs
-an item deletes it.
+4 GB heap). **Vitest does run here for a single file** with
+`NODE_OPTIONS=--max-old-space-size=1400 node_modules/.bin/vitest run <file>`, in a
+few seconds, so a run proves its own tests instead of deferring them. A run adds
+to this file; a machine that runs an item deletes it.
 
 Run these first, in this order, on any machine that can:
 
 ```sh
 pnpm install
 pnpm typecheck                     # never run on the 2 GB box: OOM
-pnpm vitest run src/components/MobilePairingCard.renew.test.ts src/mobile/connection
-pnpm vitest run electron/managed-composio.test.mjs electron/app-update.node-test.mjs
 pnpm test:electron
 pnpm lint
 pnpm build                         # vite build + the packaged pieces
 ```
 
+## Verified on this box
+
+- `server/drivers/free-chain.test.ts`: 9 tests pass. The hop order, 429 then 200,
+  401, a closed socket, first-hop success, starting from the remembered hop, a 400
+  that must not move on, every hop refusing, and skipped hops with no key.
+- `electron/managed-composio.test.mjs`: 6 tests pass, with no default service URL.
+- `src/components/MobilePairingCard.renew.test.ts`: 29 tests pass, with the QR
+  carrying no account sign-in.
+
 ## Waiting to be verified
 
 - `shared/mobile-link.ts` `universalPairLink`: the QR is now `duskbot://pair?m=…&c=CODE`
-  and the account sign-in fields are dropped. Checked by calling the function
-  directly (old: `https://dusk.bot/m/pair#…`, new: the app's own link, sign-in
-  variant carries no `a=`, `ae=`, `as=`). **Not** typechecked. The card's test
-  expectations were rewritten to the new shape and have not been run.
-- `src/components/MobilePairingCard.tsx`: the cloud code bridge and the desktop
-  account bridge are forced off, and the cloud page renders the local link. The
-  cloud card and code-card builders are still in the file, unreachable. **Not**
-  typechecked, and the tests that covered the cloud card will fail until the
-  removal pass deletes them.
+  and the account sign-in fields are dropped. Its tests pass; still not typechecked.
+- `src/components/MobilePairingCard.tsx`: the containment was reverted (commit
+  6e46a4d) because it broke 14 of that file's tests, which encode the cloud flow.
+  The card therefore still offers their account service. Removing it properly, with
+  those tests, belongs with the accounts pass.
 - `electron/managed-composio.mjs`, `electron/main.mjs`, `server/cloud-connected-apps.ts`:
   `DEFAULT_MANAGED_COMPOSIO_BROKER_URL` and `devDesktopUsesManagedApps` deleted,
   `managedComposioBrokerUrl` takes one argument. `node --check` passes on the two
