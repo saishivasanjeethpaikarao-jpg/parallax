@@ -13,7 +13,7 @@ and get a team of bots, each with its own memory and computer.</p>
 <a href="https://github.com/saishivasanjeethpaikarao-jpg/parallax/issues">Issues</a>
 </p>
 
-<sub>private build · free forever for personal use · source available</sub>
+<sub>a personal build · free for personal use · source available</sub>
 
 </div>
 
