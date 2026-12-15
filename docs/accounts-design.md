@@ -86,9 +86,22 @@ roles, any cloud account, and migrating between machines.
 - **Simplicity is a requirement, not a preference.** One screen, two names, one
   code. No server settings, no roles UI beyond "add a person", no sign-up flow.
 
-## What I need from you
+## Settled
 
-Approval of the shape, and one decision: whether the father is a `member` from day
-one, or whether the two accounts are equal owners until one of them needs the
-difference. Equal owners is less code and less to explain; a member account is
-safer if the machine is ever handed over.
+Sai is the `owner`; his father is a `member` from day one. A member cannot reach
+the settings that break the machine, and the owner is the one who will be fixing it.
+
+Three requirements, each one a way to embarrass Sai in front of his father:
+
+1. **The vault isolation test comes before the vault UI.** One account's key must
+   never open another account's item, proved by a test that fails loudly.
+2. **The phone pairs to an account, not to the machine.** A phone that shows the
+   other person's bots is the worst possible first impression.
+3. **Loopback owner trust, answered plainly.** Slice one closes it *inside the app*:
+   the desktop app asks who is using it and switching person needs that person's
+   code, so a second person at the laptop cannot open the first person's bots by
+   launching the app. Slice one does **not** close it for a local process that is
+   not the app: a CLI or a script talking to the loopback port still resolves as
+   owner, because the port has no per-account credential yet. That hole closes in
+   slice two, with a per-account token on the loopback path, and until then the
+   guarantee is "the app cannot be walked into", not "the machine cannot be".
