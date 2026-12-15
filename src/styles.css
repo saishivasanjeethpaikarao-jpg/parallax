@@ -449,19 +449,19 @@ a.link-pill:focus-visible {
   --radius-2xl: 14px;
   --radius-3xl: 16px;
   --radius-4xl: 18px;
-  --identity-green: #0d864d;
-  --identity-blue: #246bf9;
-  --identity-red: #d23c22;
-  --identity-orange: #b95b01;
+  --identity-green: #0c7c48;
+  --identity-blue: #125ff8;
+  --identity-red: #c63920;
+  --identity-orange: #ac5401;
   --identity-purple: #7b4bd0;
-  --identity-cyan: #037cb6;
+  --identity-cyan: #0373a8;
   --identity-pink: #c81a72;
   --identity-yellow: #8a6410;
   --identity-teal: #0e6e74;
-  --identity-coral: #d9542b;
+  --identity-coral: #bb4622;
   --identity-brown: #8f5726;
-  --identity-silver: #6d7683;
-  --identity-chrome: #6a7688;
+  --identity-silver: #656d7a;
+  --identity-chrome: #626d7e;
   --shadow-float: 0 4px 12px -1px rgb(21 26 31 / 0.10), 0 2px 4px -2px rgb(21 26 31 / 0.08);
 }
 

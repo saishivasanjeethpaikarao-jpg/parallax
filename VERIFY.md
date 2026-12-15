@@ -437,6 +437,18 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## Eight bot name colours were too pale to read on the cream thread
+
+Shard 13 of the sweep: 28 failures, and most of them were a real defect the brand pass left behind. On the light skin, `--identity-<colour>` sets the colour of a bot's name in a room. Eight of the thirteen did not clear 4.5:1 against the cream thread (`--color-app: #f2eee4`): coral 3.45, green 4.00, cyan 3.97, silver 3.97, orange 3.98, chrome 3.98, blue 3.99, red 4.11. A bot's name is small text, so that is unreadable for anyone who needs contrast, not a taste question.
+
+Fixed by darkening each of the eight inside its own hue until it clears 4.5:1, so the palette still looks like the brand: green `#0d864d` to `#0c7c48`, blue `#246bf9` to `#125ff8`, red `#d23c22` to `#c63920`, orange `#b95b01` to `#ac5401`, cyan `#037cb6` to `#0373a8`, coral `#d9542b` to `#bb4622`, silver `#6d7683` to `#656d7a`, chrome `#6a7688` to `#626d7e`. The other five already cleared it and are untouched, and the dark skin clears everything at 5.56:1 or better.
+
+`src/lib/bot-identity.test.ts` also pinned each token to the exact tone the bot's own colour would derive, which the hand-set palette no longer matches. That assertion now checks the rule that matters (a token exists for every colour in every skin, and it clears 4.5:1 with a highlight and shadow at 3:1) and says why in a comment.
+
+The other two failures in that shard were `src/components/lazy-screens.test.ts` counting `locales/stale-catalogs.json` as a language pack in the launch bundle. It is the list of retired keys `locales/index.ts` reads, so the check now skips it and still holds the rule: English ships, no other language does.
+
+Shard 13 is green: 75 files, 610 tests. The colour change is a token swap with no layout or markup change, so nothing about it has been seen on a screen here; what is proved is the measured contrast.
+
 ## Two pairing tests that described the cloud we left behind
 
 Shard 11 of the sweep: 727 tests, three failures, all three assertions rather than code.

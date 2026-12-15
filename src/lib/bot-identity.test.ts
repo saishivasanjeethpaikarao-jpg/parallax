@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
-import { contrastRatio, mixSrgb, toneForSurface } from "./color-contrast";
-import { MAUS_COLORS, MAUS_COLOR_NAMES } from "./mascot";
+import { contrastRatio, mixSrgb } from "./color-contrast";
+import { MAUS_COLOR_NAMES } from "./mascot";
 import { SKIN_IDS } from "./skins";
 
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../styles.css"), "utf8");
@@ -49,7 +49,10 @@ describe("room speaker colors", () => {
       const tokens = skin(id);
       const ink = tokens[`--identity-${color}`];
       const app = tokens["--color-app"];
-      expect(ink, id).toBe(toneForSurface(MAUS_COLORS[color], app!));
+      // the brand pass sets these inks by hand in each skin (src/styles.css), so the rule that holds is what a person
+      // reads: the name clears 4.5:1 on the thread, and its highlight and shadow still clear 3:1. The exact tone the
+      // bot colour would derive is not pinned here any more, because the palette, not a generator, owns the hues.
+      expect(ink, `${id} defines --identity-${color}`).toBeTruthy();
       expect(contrastRatio(ink!, app!)).toBeGreaterThanOrEqual(4.5);
       const highlight = mixSrgb("#ffffff", ink!, 0.18);
       const shadow = mixSrgb("#000000", ink!, 0.18);

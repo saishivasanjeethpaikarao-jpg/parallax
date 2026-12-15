@@ -308,8 +308,12 @@ describe("launch bundle", () => {
     expect(["App.tsx", "state/store.tsx", "components/Sidebar.tsx", "components/ChatView.tsx"].filter((file) => page.has(file))).toEqual([]);
   });
 
+  // locales/stale-catalogs.json is the list of translated keys the rebrand retired, which locales/index.ts reads to drop
+  // them; it is not a language pack, so the rule stays: English ships, no other language does
+  const packs = (files: Iterable<string>) => [...files].filter((file) => file.startsWith("locales/") && file !== "locales/stale-catalogs.json").sort();
+
   it("carries English and no other language: the one a person chose loads before the first render", () => {
-    expect([...launchModules()].filter((file) => file.startsWith("locales/")).sort()).toEqual(["locales/en.json", "locales/index.ts"]);
+    expect(packs(launchModules())).toEqual(["locales/en.json", "locales/index.ts"]);
   });
 
   // the rail of places is gone (59d0ffb68); its page now only holds the accounts sheet over the window (d791a7fc9)
@@ -318,6 +322,6 @@ describe("launch bundle", () => {
     expect(rail.has("components/ChromeRail.tsx")).toBe(true);
     expect(rail.has("components/AccountMenu.tsx")).toBe(true);
     expect(["App.tsx", "state/store.tsx", "components/Sidebar.tsx", "components/ChatView.tsx"].filter((file) => rail.has(file))).toEqual([]);
-    expect([...rail].filter((file) => file.startsWith("locales/")).sort()).toEqual(["locales/en.json", "locales/index.ts"]);
+    expect(packs(rail)).toEqual(["locales/en.json", "locales/index.ts"]);
   });
 });
