@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  BOT_FACE_PRESETS, BotFace, FACE_COLOURS, FACE_EYES, FACE_MOUTHS, FACE_SHAPES, presetById, type BotFaceSpec,
+  BOT_FACE_PRESETS, BotFace, FACE_COLOURS, FACE_EYES, FACE_MOUTHS, FACE_SHAPES, faceSpecFor, presetById, type BotFaceSpec,
 } from "./BotFace.tsx";
 
 const render = (spec: BotFaceSpec, size = 24) => {
@@ -38,6 +38,16 @@ describe("bot faces", () => {
     expect(onInk).toContain("#F4F1EA");
     expect(onPaper).not.toContain('fill="#F4F1EA"');
     expect(onInk).not.toContain('fill="#12232B"');
+  });
+
+  it("gives a bot a face from its id, the same one every time, and lets a stored face win", () => {
+    const first = faceSpecFor("bot-abc");
+    expect(faceSpecFor("bot-abc")).toEqual(first);
+    expect(BOT_FACE_PRESETS.map((preset) => preset.spec)).toContainEqual(first);
+    const stored: BotFaceSpec = { shape: "robot", colour: FACE_COLOURS.slate, eyes: "square", mouth: "bar" };
+    expect(faceSpecFor("bot-abc", stored)).toEqual(stored);
+    const ids = Array.from({ length: 40 }, (_, index) => `bot-${index}`);
+    expect(new Set(ids.map((id) => faceSpecFor(id).shape)).size).toBeGreaterThan(4);
   });
 
   it("finds a preset by id and says nothing for an id it does not have", () => {

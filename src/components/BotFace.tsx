@@ -55,6 +55,15 @@ export const BOT_FACE_PRESETS: readonly BotFacePreset[] = [
 
 export const presetById = (id: string | null | undefined): BotFacePreset | undefined => BOT_FACE_PRESETS.find((preset) => preset.id === id);
 
+/** The face a bot shows when nobody chose one: a preset picked from its id, so the same bot keeps the same face on every
+ * machine and every restart, and no bot ever falls back to the old cat. */
+export function faceSpecFor(botId: string, stored?: BotFaceSpec | null): BotFaceSpec {
+  if (stored) return stored;
+  let hash = 0;
+  for (const char of botId) hash = (hash * 31 + char.codePointAt(0)!) % 1_000_003;
+  return BOT_FACE_PRESETS[hash % BOT_FACE_PRESETS.length]!.spec;
+}
+
 /** The head, drawn on the 100-unit grid. Every shape keeps its own silhouette feature: leaves, an antenna, a hem, lobes. */
 function head(shape: FaceShape, fill: string): JSX.Element {
   switch (shape) {
