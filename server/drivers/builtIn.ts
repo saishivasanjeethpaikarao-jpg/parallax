@@ -16,6 +16,7 @@ import { DeepSeekAgentDriver } from "./acp/deepseek.ts";
 import { ClineAgentDriver } from "./acp/cline.ts";
 import { CopilotAgentDriver } from "./acp/copilot.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
+import { FreeChainDriver } from "./free-chain.ts";
 import { PiDriver } from "./pi.ts";
 import { MistralDriver } from "./mistral.ts";
 import { CerebrasDriver } from "./cerebras.ts";
@@ -40,6 +41,7 @@ export const BUILT_IN_DRIVERS: readonly AnyProviderDriver[] = [
   CustomAcpDriver,
   PiDriver,
   OpenAICompatDriver,
+  FreeChainDriver,
   ClaudeDriver,
   CodexDriver,
   AntigravityDriver,
