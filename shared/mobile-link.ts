@@ -415,17 +415,18 @@ export const UNIVERSAL_LINK_HOSTS: readonly string[] = ["dusk.bot"];
  * account and pairs in one step; apps that predate it pair alone. */
 export type PairSignIn = { code: string; email: string; service?: SignInService };
 
-/** The desktop's one QR: `https://dusk.bot/m/pair#m=...&c=CODE`. With the app, iOS opens it there (the `m` pairs); without
- * it, the site's page sends them to the store and shows the typed code. Both ride after the `#`, which no server sees. */
-export function universalPairLink(deepLink: string, code: string | null, signIn?: { code: string; email: string; serviceOrigin?: string | null } | null): string {
-  let query = "";
-  try { query = new URL(deepLink).search.slice(1); } catch {}
+/** The desktop's one QR: the app's own link, `duskbot://pair?m=...&c=CODE`. Parallax pairs on the machine that shows the
+ * code, so the code never points at a page on dusk.bot and never carries an account sign-in (`a=`, `ae=`, `as=`): scanning
+ * it cannot create an account on their service. The sign-in argument stays in the signature for callers that still compute
+ * one; it is deliberately not written into the link. */
+export function universalPairLink(deepLink: string, code: string | null, _signIn?: { code: string; email: string; serviceOrigin?: string | null } | null): string {
   const typed = code?.replace(/[^a-z0-9]/gi, "").toUpperCase();
-  const account = signIn?.code.replace(/[^a-z]/gi, "").toUpperCase();
-  const service = signIn?.serviceOrigin ? SIGN_IN_SERVICES[signIn.serviceOrigin] : undefined;
-  const fields = [query, ...(typed ? [`c=${typed}`] : []), ...(account && signIn?.email.trim() ? [`a=${account}`, `ae=${encodeURIComponent(signIn.email.trim())}`] : []),
-    ...(account && service ? [`as=${service}`] : [])].filter(Boolean);
-  return `https://${UNIVERSAL_LINK_HOSTS[0]}/m/pair#${fields.join("&")}`;
+  const base = deepLink.trim();
+  if (!typed) return base;
+  const cut = base.indexOf("#");
+  const head = cut === -1 ? base : base.slice(0, cut);
+  const tail = cut === -1 ? "" : base.slice(cut);
+  return `${head}${head.includes("?") ? "&" : "?"}c=${typed}${tail}`;
 }
 
 /** Validates and normalizes a desktop account sign-in carried alongside a pairing offer, or returns null. */
