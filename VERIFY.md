@@ -219,3 +219,9 @@ Android, proved on the emulator rather than assumed: the job installs the APK, s
 Windows and Linux are built and their packaged browser and server are smoke-tested, but no job opens the desktop UI, so neither installer proves the notch appears. That still needs a real machine.
 
 The repo's own CI gate (`typecheck + lint`, then the vitest matrix) runs on every push. It had been red while the unit tests passed, because `oxlint --deny-warnings` failed on a single unused import; lint is clean again as of 8b3af99. Treat a green vitest summary alone as not proof: the lint and typecheck steps sit in front of it.
+
+### What the packaging jobs do not prove
+
+The Windows and Linux jobs verify the packaged contents: that the installer and packages were built, that the bundled server starts and that the bundled browser launches headless. They do not open a window, so they say nothing about whether the desktop UI appears, whether the notch shows, or whether it can be clicked. The notch still has no machine proof. Only running the installer on a real desktop gives us that, and until then nothing here should be described as working on a machine.
+
+Each pre-release now also carries the SHA-256 of every file as it sits on the release, taken from the digest GitHub reports for the stored asset rather than from the local build. The `report` job writes that block into the release notes once, after all three builds finish, so the three machines never race over the same notes. To check a download on Windows: `Get-FileHash .\Parallax-0.2.46-setup.exe -Algorithm SHA256`, and compare it with the notes. A hash proves the file is the one we built; it says nothing about the installer being unsigned, which is why Windows shows a warning on first run.

@@ -350,3 +350,44 @@ jobs:
             sleep "$attempt"
           done
           exit 1
+
+      # The three build jobs upload into one release from three machines, so the hash block is written
+      # here, once, after all of them: one writer, no lost update. The digests come from the API, so they
+      # describe the bytes stored on the release, not the bytes on any runner.
+      - name: Record the SHA-256 of each uploaded file in the release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="ci-${GITHUB_SHA::7}"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            echo "no release ${tag}; nothing to hash"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+            --jq '.assets | sort_by(.name) | .[] | "\(.digest // "") \(.name)"' > "$RUNNER_TEMP/parallax-digests.txt"
+          if [ ! -s "$RUNNER_TEMP/parallax-digests.txt" ]; then
+            echo "the release has no assets yet; leaving the notes alone"
+            exit 0
+          fi
+          if grep -qv '^sha256:' "$RUNNER_TEMP/parallax-digests.txt"; then
+            echo "at least one asset has no digest from the API; leaving the notes alone rather than publishing a partial list"
+            exit 0
+          fi
+          {
+            echo
+            echo "SHA-256 of each file as it sits on this release, as GitHub reports it:"
+            echo
+            echo '```'
+            sed -E 's/^sha256:([0-9a-f]+) (.*)$/\1  \2/' "$RUNNER_TEMP/parallax-digests.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/parallax-hash-block.md"
+          gh release view "$tag" --json body --jq .body > "$RUNNER_TEMP/parallax-notes.md"
+          # Cut a block written by an earlier attempt, so a re-run replaces it instead of stacking a second copy.
+          awk '/^SHA-256 of each file as it sits on this release/{exit} {print}' \
+            "$RUNNER_TEMP/parallax-notes.md" > "$RUNNER_TEMP/parallax-notes-clean.md"
+          cat "$RUNNER_TEMP/parallax-notes-clean.md" "$RUNNER_TEMP/parallax-hash-block.md" \
+            > "$RUNNER_TEMP/parallax-notes-final.md"
+          gh release edit "$tag" --notes-file "$RUNNER_TEMP/parallax-notes-final.md"
+          cat "$RUNNER_TEMP/parallax-hash-block.md"
