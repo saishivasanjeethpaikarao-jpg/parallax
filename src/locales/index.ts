@@ -1,4 +1,5 @@
 import en from "./en.json";
+import staleCatalogs from "./stale-catalogs.json";
 
 export { en };
 export type LocaleKey = keyof typeof en;
@@ -51,10 +52,21 @@ export const localePacks: Readonly<Record<string, PackName>> = {
 /** The packs this page has loaded, under every tag that shows them: English, and each one loadLocalePack fetched. */
 export const locales: Record<string, LocalePack> = { en };
 
+/** The translations the rebrand left behind the English, by pack name. The app shows English for these, so a
+ * person never reads a sentence about a product that no longer exists; the packs keep them for a later refresh. */
+const staleByLocale: Readonly<Record<string, readonly string[]>> = (staleCatalogs as { locales?: Record<string, string[]> }).locales ?? {};
+
+/** The pack without its stale entries: every one of them falls back to the English string. */
+export function withoutStaleTranslations(pack: LocalePack, name: string): LocalePack {
+  const stale = new Set(staleByLocale[name] ?? []);
+  if (stale.size === 0) return pack;
+  return Object.fromEntries(Object.entries(pack).filter(([key]) => !stale.has(key))) as LocalePack;
+}
+
 export async function loadLocalePack(tag: string): Promise<LocalePack | undefined> {
   const name = localePacks[tag];
   if (locales[tag] || !name || name === "en") return locales[tag];
-  const pack: LocalePack = (await packLoaders[name]()).default;
+  const pack: LocalePack = withoutStaleTranslations((await packLoaders[name]()).default, name);
   for (const [alias, shown] of Object.entries(localePacks)) if (shown === name) locales[alias] ??= pack;
   return pack;
 }

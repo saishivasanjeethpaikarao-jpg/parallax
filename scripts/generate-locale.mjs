@@ -25,6 +25,9 @@ const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const LOCALES_DIR = join(dirname(SCRIPT_PATH), "..", "src", "locales");
 const SOURCE_FILE = "en.json";
 const SOURCE_HASH_FILE = "source-hashes.json";
+// The translations the rebrand left behind the English. They stay in the repo, and the app shows English for
+// them, so a later refresh is a translation job rather than a rewrite. This file is the explicit list.
+const STALE_FILE = "stale-catalogs.json";
 const LOCALE_CODE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/;
 const PLACEHOLDER = /\{(\w+)\}/g;
 const MODEL_TIMEOUT_MS = 5 * 60 * 1_000;
@@ -219,8 +222,54 @@ function readSourceCatalog(directory) {
 
 function catalogFiles(directory) {
   return readdirSync(directory)
-    .filter((file) => file.endsWith(".json") && file !== SOURCE_HASH_FILE)
+    .filter((file) => file.endsWith(".json") && file !== SOURCE_HASH_FILE && file !== STALE_FILE)
     .sort();
+}
+
+function emptyStaleCatalogs() {
+  return { version: 1, note: "", locales: {} };
+}
+
+function readStaleCatalogs(directory = LOCALES_DIR) {
+  const path = join(directory, STALE_FILE);
+  if (!existsSync(path)) return emptyStaleCatalogs();
+  const value = readJson(path, STALE_FILE);
+  if (value?.version !== 1 || !isRecord(value.locales)) {
+    throw new Error(`${STALE_FILE}: expected { "version": 1, "locales": { ... } }`);
+  }
+  return value;
+}
+
+/** Every key whose translation was written against English that has since changed, by locale: the strings the
+ * app shows in English until someone refreshes that translation. */
+export function staleKeysByLocale(directory = LOCALES_DIR) {
+  const source = readSourceCatalog(directory);
+  const state = readSourceHashes(directory);
+  const stale = {};
+  for (const file of catalogFiles(directory)) {
+    if (file === SOURCE_FILE) continue;
+    const code = file.slice(0, -".json".length);
+    const catalog = readCatalog(file, directory);
+    stale[code] = validateTranslationHashes(source, catalog, state.locales[code] ?? {})
+      .map((problem) => problem.slice(0, problem.indexOf(": English source changed")))
+      .sort();
+  }
+  return stale;
+}
+
+/** Records the list the check compares against. Run it after refreshing translations, so the list shrinks. */
+export function recordStaleCatalogs(directory = LOCALES_DIR) {
+  const locales = staleKeysByLocale(directory);
+  const payload = {
+    version: 1,
+    note: "Translations the rebrand left behind the English. The app shows English for every key listed here, "
+      + "and the packs stay in the repo so a later refresh is a translation job rather than a rewrite. "
+      + "Regenerate with node scripts/generate-locale.mjs --stale-list after refreshing a language.",
+    locales,
+  };
+  writeJsonAtomically(join(directory, STALE_FILE), payload);
+  const total = Object.values(locales).reduce((sum, keys) => sum + keys.length, 0);
+  console.error(`recorded ${total} stale translations across ${Object.keys(locales).length} languages in ${STALE_FILE}`);
 }
 
 export function checkCatalogs(directory = LOCALES_DIR) {
@@ -229,6 +278,8 @@ export function checkCatalogs(directory = LOCALES_DIR) {
   const errors = [];
   const sourceKeys = Object.keys(source);
   const files = catalogFiles(directory);
+  const recorded = readStaleCatalogs(directory).locales;
+  let staleTotal = 0;
 
   for (const file of files) {
     const stem = file.slice(0, -".json".length);
@@ -241,9 +292,18 @@ export function checkCatalogs(directory = LOCALES_DIR) {
     if (file === SOURCE_FILE) continue;
     const catalog = readCatalog(file, directory);
     errors.push(...validateTranslationCatalog(source, catalog).map((problem) => `${file}: ${problem}`));
-    errors.push(...validateTranslationHashes(source, catalog, state.locales[stem] ?? {}).map(
-      (problem) => `${file}: ${problem}`,
-    ));
+    // A stale translation is allowed only when this list names it: an English change that nobody recorded still
+    // fails, so the guard keeps its teeth while the fork carries known-stale packs on purpose.
+    const stale = validateTranslationHashes(source, catalog, state.locales[stem] ?? {})
+      .map((problem) => problem.slice(0, problem.indexOf(": English source changed")));
+    const listed = new Set(recorded[stem] ?? []);
+    for (const key of stale) {
+      if (!listed.has(key)) errors.push(`${file}: ${key}: English source changed and it is not on the stale list (refresh the translation, or record it with --stale-list)`);
+    }
+    for (const key of listed) {
+      if (!stale.includes(key)) errors.push(`${file}: ${key}: listed in ${STALE_FILE} as stale, but its translation matches the English again; drop it from the list`);
+    }
+    staleTotal += stale.length;
     const translated = isRecord(catalog)
       ? sourceKeys.filter((key) => Object.hasOwn(catalog, key)).length
       : 0;
@@ -253,6 +313,9 @@ export function checkCatalogs(directory = LOCALES_DIR) {
 
   if (errors.length > 0) throw new Error(errors.join("\n"));
   console.log(`locale catalogs valid (${files.length} languages, ${sourceKeys.length} English strings)`);
+  if (staleTotal > 0) {
+    console.log(`${staleTotal} translations are listed in ${STALE_FILE} as behind the English; the app shows English for them until they are refreshed`);
+  }
 }
 
 const HISTORY_DEPTH = 50;
@@ -514,6 +577,10 @@ export function main(argv = process.argv.slice(2)) {
   }
   if (argv.length === 1 && argv[0] === "--record-hashes") {
     recordSourceHashes();
+    return;
+  }
+  if (argv.length === 1 && argv[0] === "--stale-list") {
+    recordStaleCatalogs();
     return;
   }
 
