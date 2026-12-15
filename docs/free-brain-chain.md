@@ -39,8 +39,12 @@ instances: {
   2. `nvidia` — `NVIDIA_API_KEY` — a Nemotron instruct model, resolved from the
      endpoint's `/models` at boot rather than hard-coded
   3. `groq` — `GROQ_API_KEY` — `llama-3.3-70b-versatile`
-- A hop is skipped, not failed, when its key is absent. A person with one free
-  key still gets a working bot.
+- A hop is skipped, not failed, when its key is absent, and the trace says so
+  ("NIM: no key, skipped"). A person with one free key still gets a working bot.
+- Only Gemini has a key today. NIM and Groq are hops that exist and are off until
+  a key is added, so the UI shows them as "add a key" rather than as a dead
+  option, and adding one switches that hop on without a restart. No key ever goes
+  into the repo, a test, or a message: they arrive through the vault.
 - `config.model` names the model per hop when a person wants a different one;
   the default is the first hop that has a key.
 
