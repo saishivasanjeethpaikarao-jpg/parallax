@@ -121,11 +121,11 @@ async function pairingCode(scopes?: string[]): Promise<{ code: string; credentia
 beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "dusk-remote-test-"));
   const staticDir = join(home, "static");
-  mkdirSync(join(home, ".duskbot"), { recursive: true });
+  mkdirSync(join(home, ".parallax"), { recursive: true });
   mkdirSync(join(staticDir, "assets"), { recursive: true });
   writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Served UI</title>");
   // Avoid probing whatever agent CLIs the test machine has installed.
-  writeFileSync(join(home, ".duskbot", "config.json"), JSON.stringify({
+  writeFileSync(join(home, ".parallax", "config.json"), JSON.stringify({
     instances: { fixture: { driver: "remote-session-test-shadow" } },
     profile: { name: "Security fixture", email: "private@example.invalid" },
     vps: { sshAlias: "fixture-private-host" },
