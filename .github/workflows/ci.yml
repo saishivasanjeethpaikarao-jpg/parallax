@@ -100,11 +100,18 @@ jobs:
           node --test apps/dashboard/src/data/connector-rows.test.ts apps/dashboard/src/data/live.test.ts apps/dashboard/src/data/place.test.ts apps/dashboard/src/data/plan-total.test.ts apps/dashboard/src/data/usage-math.test.ts
       - name: production UI build
         if: steps.scope.outputs.build == 'true'
+        # The bundle needs more heap than Node's default on a runner that reports less memory: without this the
+        # build dies of heap exhaustion and the step reports a bare exit code 1. The packaging workflow has set
+        # this on the same command for that reason.
         run: pnpm exec vite build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       # The phone bundle is its own build: a node-only import reached from src/mobile passes the typecheck and breaks this.
       - name: phone app production build
         if: steps.scope.outputs.build == 'true'
         run: pnpm mobile:build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
   vitest:
     # Admit the expensive runner fan-out only after the quick checks pass.
