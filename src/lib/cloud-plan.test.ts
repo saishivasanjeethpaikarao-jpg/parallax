@@ -72,11 +72,11 @@ describe("a free trial, in one message and at most one next step per state", () 
 describe("the plan line", () => {
   const connected = (extra: Partial<CloudAccountState>): CloudAccountState => ({ status: "connected", account: { id: "a", email: "person@example.test" },
     entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 1 }, ...extra });
-  it("a running trial is a free trial, not an active paid plan; once paid, or ended, it is not", () => {
+  it("names the plan the account is on, and says nothing about a trial in this build", () => {
     for (const state of ["active", "ending", "processing"] as const) {
-      expect(cloudPlanLine(cloudPlanView(connected({ trial: trial(state) })))).toBe("Pro free trial · verified by dusk cloud");
+      expect(cloudPlanLine(cloudPlanView(connected({ trial: trial(state) }))), state).toBe("Pro active");
     }
-    expect(cloudPlanLine(cloudPlanView(connected({})))).toBe("Pro active · verified by dusk cloud");
+    expect(cloudPlanLine(cloudPlanView(connected({})))).toBe("Pro active");
     expect(cloudPlanView(connected({ entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 2 }, machine: { status: "stopped" }, trial: trial("ended") })).kind).toBe("attention");
   });
 
@@ -100,7 +100,7 @@ describe("the plan line", () => {
 
   it("a Personal subscriber's plan is Personal wherever the app names it", () => {
     const personal = { plan: "pro" as const, tier: "personal", expiresAt: ENDS + 3 * DAY, version: 1 };
-    expect(cloudPlanLine(cloudPlanView(connected({ entitlement: { ...personal, status: "active" } })))).toBe("Personal active · verified by dusk cloud");
+    expect(cloudPlanLine(cloudPlanView(connected({ entitlement: { ...personal, status: "active" } })))).toBe("Personal active");
     expect(cloudPlanLine(cloudPlanView(connected({ entitlement: { ...personal, status: "inactive" } })))).toBe("Personal · not active right now");
     expect(cloudPlanLine(cloudPlanView({ status: "unavailable", lastPlan: { tier: "personal", active: true } }))).toBe("Personal · checking with dusk cloud…");
     expect(cloudPlanLine(cloudPlanView({ status: "reauth-required", message: "expired", lastPlan: { tier: "personal", active: true } }))).toBe("Personal plan");

@@ -78,5 +78,9 @@ shows the machine as unreachable rather than hanging on a spinner.
   is at its {count}-bot limit", with one "Got it".
 - The account copy is in: the card is "Your cloud", a signed-out card shows a grey "Not connected" pill and
   "Nothing is connected yet. Add a cloud to use a machine of your own.", and Add a cloud is the way in. No sign-in
-  link, no trial, no price. The plan vocabulary deeper in the card (verified-by lines, trial lines, Manage
-  subscription) and the meter titles still say "plan"; that is the connected-state step.
+  link, no trial, no price.
+- The plan vocabulary is out too: "{plan} active" instead of "verified by dusk cloud", "Manage your cloud" instead
+  of "Manage cloud subscription", "Usage" and "What {plan} includes this month" for the pane, and trial lines do not
+  render at all.
+- Next is the connect flow (step 3): address and key, or a code carrying both, then reachable, key accepted, a bot
+  started there, each reporting what the machine said. Then the machine-side service (step 4).

@@ -68,7 +68,7 @@ it("shows no Add a Cloud offer row either, with or without an offer from the Adm
 
 it("someone with a plan sees that plan and the way to it, never an offer, and Cloud is never asked", async () => {
   for (const [state, text] of [
-    [plan({ entitlement: paid("max") }), "Max active · verified by dusk cloud"],
+    [plan({ entitlement: paid("max") }), "Max active"],
     [plan({ entitlement: paid("pro", "inactive") }), "Pro · not active right now"],
     [plan({ purchase: { state: "confirming", tier: "personal" } }), "Personal · payment received"],
     [{ status: "unavailable", lastPlan: { tier: "personal", active: true } }, "Personal · checking with dusk cloud…"],

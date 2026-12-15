@@ -73,7 +73,7 @@ describe("settings → general", () => {
   };
   it("lists every allowance with its meter and the plan, and offers no bigger plan", () => {
     const { html, tree, onUpgrade } = section(usage({ tier: "starter", upgrades: [{ tier: "max", amount: 9900 }, { tier: "pro", amount: 4900 }] }));
-    for (const text of ["dusk cloud usage", "What your Plus plan includes this month", "285 of 300 hours", "12,000 of 60,000 characters", "41.2 of 100 GB",
+    for (const text of ["Usage", "What Plus includes this month, and how much you&#x27;ve used.", "285 of 300 hours", "12,000 of 60,000 characters", "41.2 of 100 GB",
       "Resets on Nov 1."]) expect(html).toContain(text);
     expect(html.match(/role="progressbar"/g)).toHaveLength(3);
     expect(html).not.toContain("Upgrade to");

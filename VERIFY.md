@@ -402,3 +402,14 @@ The "Parallax packages" workflow triggered on every push to main, and each trigg
 `scripts/ci-workflow.test.ts` pins all of that: no push-to-main trigger, the concurrency group, and each publish step naming the tag rule.
 
 Not proved here: that a build now succeeds end to end, because no build can start until the account's billing is settled. Nothing in this repository is waiting on that; it is the owner's call.
+
+## The plan vocabulary is out of the card
+
+The last of their words in the Cloud account card are gone:
+
+- "Pro active · verified by dusk cloud" is now "Pro active"; the same for every tier, and the trial variant says "{plan} active" too, because nothing here is on trial.
+- "Manage cloud subscription" is "Manage your cloud".
+- The usage pane's title is "Usage", and its line is "What {plan} includes this month, and how much you've used."
+- Trial copy does not render at all: `trialLines` returns nothing under `OWN_CLOUD_ONLY`, the trial action in the connected card is never built, and the plan view's own line says "{plan} active" rather than "{plan} free trial". A trial record on the account changes nothing a person sees.
+
+Tests: the paid-state tests that asserted those strings were rewritten to assert the plan line and the meter stay while the trial words, the charge dates, "Subscribe to keep it" and "Manage subscription" are absent. `cloudPlanLine`'s own test now says a running trial still reads "{plan} active". None deleted or skipped. 108 tests across CloudAccountSettings, CloudUsageMeter, PlanUsage, the usage rows and cloud-plan pass; lint, typecheck, the locale check and the size ratchet are clean. English copy changed in five strings, so the stale list is now 846.

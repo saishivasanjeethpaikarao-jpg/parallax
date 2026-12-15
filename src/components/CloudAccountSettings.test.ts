@@ -71,7 +71,7 @@ it("names the verified tier; no tier is today's Pro, and a tier newer than the a
   await ready(free);
   for (const [tier, text] of [[undefined, "Pro active"], ["personal", "Personal active"], ["pro", "Pro active"], ["max", "Max active"], ["team", "Cloud active"], ["constructor", "Cloud active"]] as const) {
     push({ ...free, entitlement: { plan: "pro", ...(tier ? { tier } : {}), status: "active", expiresAt: 1_900_000_000_000, version: 3 } });
-    expect(render().html).toContain(`${text} · verified by dusk cloud`); expect(render().html).toContain("Manage cloud subscription");
+    expect(render().html).toContain(`${text}`); expect(render().html).toContain("Manage your cloud");
   }
   push({ ...free, entitlement: { plan: "pro", tier: "max", status: "inactive", expiresAt: null, version: 4 } });
   expect(render().html).toContain("Max · not active right now"); expect(render().html).not.toContain("Max active");
@@ -107,13 +107,13 @@ it("a failed re-check keeps the plan, Cloud and Connect, and only says it is che
   const machine = { status: "ready" as const, origin: "https://home-7f3k2.fly.dev" };
   await ready({ ...free, entitlement: { plan: "pro", tier: "max", status: "active", expiresAt: 1_900_000_000_000, version: 3 }, machine, checking: true });
   const { html } = render();
-  all(html, ["Max active · verified by dusk cloud", "Checking with dusk cloud…", "Open the cloud", "Manage cloud subscription"]);
+  all(html, ["Max active", "Checking with dusk cloud…", "Open the cloud", "Manage your cloud"]);
   none(html, [...BUY, ...ALARM]);
 });
 it("dusk cloud out of reach: the plan last verified stays named, calmly, with no offer to buy", async () => {
   await ready({ status: "unavailable", message: "unreachable", account: { id: "fixture", email: "person@example.test" }, lastPlan: { tier: "personal", active: true } });
   let html = render().html;
-  all(html, ["Personal · checking with dusk cloud…", "be reached right now, so this app", "Nothing has changed with your plan", "Manage cloud subscription"]);
+  all(html, ["Personal · checking with dusk cloud…", "be reached right now, so this app", "Nothing has changed with your plan", "Manage your cloud"]);
   none(html, [...BUY, ...ALARM]);
   push({ status: "unavailable", message: "unreachable", account: { id: "fixture", email: "person@example.test" } });
   html = render().html; expect(html).toContain("Open your plan page"); none(html, [...BUY, ...ALARM]);
@@ -145,7 +145,7 @@ it("a sign-in that ended asks to sign in again, keeps the plan, and offers nothi
   await ready({ status: "reauth-required", message: "expired", account: { id: "fixture", email: "person@example.test" }, lastPlan: { tier: "max", active: true } });
   const { html } = render();
   all(html, ["Max plan", "Your sign-in on this computer has ended", "Your plan is not affected", "Sign in again"]);
-  none(html, [...BUY, ...ALARM, "Manage cloud subscription"]);
+  none(html, [...BUY, ...ALARM, "Manage your cloud"]);
   expect(button("Refresh")).toBeUndefined();
   button("Sign in again")!.props.onClick!(); await flush();
   expect(bridge.signInAgain).toHaveBeenCalledExactlyOnceWith(); expect(bridge.signOut).not.toHaveBeenCalled(); expect(bridge.begin).not.toHaveBeenCalled();
@@ -244,7 +244,7 @@ it("on the person's own Cloud, Settings shows the plan read only, with Manage, a
   const view = () => { f.index = 0; f.effects = []; let tree: ReactNode; function Capture() { tree = CloudPlanOnCloud({ bridge: plan }); return tree; }
     return { html: renderToStaticMarkup(createElement(Capture)), nodes: nodes(tree) }; };
   view(); f.effects[0](); await flush();
-  all(view().html, ["Max active · verified by dusk cloud", "Manage in your browser"]); none(view().html, [...BUY, "switch to this computer", "Sign in again"]);
+  all(view().html, ["Max active", "Manage in your browser"]); none(view().html, [...BUY, "switch to this computer", "Sign in again"]);
   view().nodes.find(node => node.type === "button" && node.props.children === "Manage in your browser")!.props.onClick!();
   await flush(); expect(plan.manage).toHaveBeenCalledExactlyOnceWith();
   plan.state.mockResolvedValueOnce({ status: "checking", tier: "pro" }); f.values = []; view(); f.effects[0](); await flush();
@@ -269,7 +269,7 @@ it("on My Cloud once it is home, Settings is that app's own: the plan is managed
   all(view().html, ["Your plan is managed on your plan page.", "Your plan, as dusk cloud verified it.", "Manage in your browser"]);
   none(view().html, ["Parallax app", "On your computer"]);
   plan.state.mockResolvedValueOnce({ status: "paid", tier: "pro", home: true }); f.values = []; view(); f.effects[0](); await flush();
-  all(view().html, ["Pro active · verified by dusk cloud", "Your plan, as dusk cloud verified it."]); none(view().html, ["On your computer"]);
+  all(view().html, ["Pro active", "Your plan, as dusk cloud verified it."]); none(view().html, ["On your computer"]);
   plan.state.mockResolvedValueOnce({ status: "none" }); f.values = []; view(); f.effects[0](); await flush();
   all(view().html, ["Your plan is managed in the Parallax app on your computer.", "verified it for the app on your computer"]);
 });
@@ -511,27 +511,22 @@ it("on a Team Cloud, sends people to the Plan page for its people and plan, neve
 const ENDS = new Date(2026, 9, 15, 12).getTime(), DAY = 86_400_000;
 const onTrial = (state: "active" | "ending" | "processing" | "late" | "ended", extra: object = {}) =>
   ({ state, tier: "pro", endsAt: ENDS, amount: 4900, chargeAt: null, holdUntil: null, deleteAt: null, keep: "none", ...extra }) as NonNullable<CloudAccountState["trial"]>;
-it("a free trial says what happens and when, in the notice's words, with its next step on the browser button", async () => {
+it("says nothing about a trial, a charge date or a subscription, whatever trial the plan carries", async () => {
   const machine = { status: "ready" as const, origin };
-  await ready({ ...pro, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 3 }, machine,
-    trial: onTrial("ending", { deleteAt: ENDS + 3 * DAY, keep: "portal" }) });
-  const html = render().html;
-  all(html, ["Pro free trial · verified by dusk cloud", "Your free trial ends on Oct 15", "Renewal is off, so the cloud stops then and its files are deleted on Oct 18.",
-    'data-cloud-trial="ending"']);
-  none(html, ["Pro active", "Manage cloud subscription", ...BUY]);
-  click("Subscribe to keep it"); await flush(); expect(bridge.openDashboard).toHaveBeenCalledExactlyOnceWith();
-  push({ ...pro, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 4 }, machine, trial: onTrial("active", { chargeAt: ENDS }) });
-  expect(render().html).toContain("To cancel, choose Manage subscription before then."); expect(button("Manage subscription")).toBeTruthy();
-  push({ ...pro, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 5 }, machine, trial: onTrial("processing") });
-  expect(render().html).toContain("Your first payment is processing"); expect(button("Manage cloud subscription")).toBeTruthy();
+  for (const trial of [onTrial("ending", { deleteAt: ENDS + 3 * DAY, keep: "portal" }), onTrial("active", { chargeAt: ENDS }), onTrial("processing")]) {
+    await ready({ ...pro, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 3 }, machine, trial });
+    const html = render().html;
+    expect(html, JSON.stringify(trial.state)).toContain("Pro active");
+    none(html, ["free trial", "Your free trial ends", "Renewal is off", "Subscribe to keep it", "Manage subscription", "first payment is processing", "To cancel", ...BUY]);
+    expect(button("Manage your cloud")).toBeTruthy();
+  }
 });
-it("an ended trial is one message: what happens to the files, and Subscribe to keep it; the stopped Cloud only says it is stopped", async () => {
+it("an ended trial and a stopped cloud are reported as the stopped cloud they are, with nothing to subscribe to", async () => {
   await ready({ ...free, entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 6 }, machine: { status: "stopped", origin },
     trial: onTrial("ended", { deleteAt: ENDS + 3 * DAY, keep: "checkout" }) });
   const html = render().html;
-  all(html, ["Your free trial has ended", "The cloud is stopped. Its files are kept until Oct 18, then deleted.", 'data-cloud-home="stopped"', ">The cloud is stopped.</p>"]);
-  none(html, ["Subscribe again on your plan page", "Your plan is not active right now", ...BUY]);
-  expect(button("Subscribe to keep it")).toBeTruthy();
+  all(html, ['data-cloud-home="stopped"', ">The cloud is stopped.</p>"]);
+  none(html, ["Your free trial has ended", "Subscribe to keep it", "Subscribe again on your plan page", "Your plan is not active right now", ...BUY]);
 });
 it("signed out or with no plan, Add a cloud is offered plainly, with no trial, price or money-back anywhere", async () => {
   const onAddCloud = vi.fn();
@@ -550,17 +545,18 @@ it("signed out or with no plan, Add a cloud is offered plainly, with no trial, p
   offer.mockClear(); push(pro); render({ onAddCloud }); f.effects.at(-1)!(); await flush();
   expect(offer).not.toHaveBeenCalled(); none(render({ onAddCloud }).html, BUY);
 });
-it("on My Cloud, Settings shows the trial, and its button names the trial's next step", async () => {
+it("on My Cloud, Settings names the plan and manages it in the browser, with no trial words at all", async () => {
   const plan = { state: vi.fn().mockResolvedValue({ status: "paid", tier: "pro", trial: onTrial("active", { chargeAt: ENDS }) }),
     manage: vi.fn().mockResolvedValue(undefined) };
   const view = () => { f.index = 0; f.effects = []; let tree: ReactNode; function Capture() { tree = CloudPlanOnCloud({ bridge: plan }); return tree; }
     return { html: renderToStaticMarkup(createElement(Capture)), nodes: nodes(tree) }; };
   view(); f.effects[0](); await flush();
-  all(view().html, ["Pro free trial · verified by dusk cloud", "Your free trial ends on Oct 15", "Then Pro is $49/month plus tax, charged on Oct 15."]);
-  view().nodes.find(node => node.type === "button" && node.props.children === "Manage subscription")!.props.onClick!();
+  all(view().html, ["Pro active", "Manage in your browser"]);
+  none(view().html, ["free trial", "Your free trial ends", "Then Pro is $49", "Subscribe", "Manage subscription"]);
+  view().nodes.find(node => node.type === "button" && node.props.children === "Manage in your browser")!.props.onClick!();
   await flush(); expect(plan.manage).toHaveBeenCalledExactlyOnceWith();
   plan.state.mockResolvedValueOnce({ status: "paid", tier: "pro" }); f.values = []; view(); f.effects[0](); await flush();
-  all(view().html, ["Pro active · verified by dusk cloud", "Manage in your browser"]); none(view().html, ["free trial", "Claude credit"]);
+  all(view().html, ["Pro active", "Manage in your browser"]); none(view().html, ["free trial", "Claude credit"]);
 });
 it("offers no sign-in hand-off at all, and the staging Admin is still marked plainly", async () => {
   const onSignIn = vi.fn();

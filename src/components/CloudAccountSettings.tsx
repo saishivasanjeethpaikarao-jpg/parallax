@@ -34,7 +34,9 @@ const time = (value: number) => new Intl.DateTimeFormat(activeLocale(), { timeSt
 const day = (value: number) => new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium" }).format(new Date(value));
 
 function trialLines(trial: CloudTrial | undefined) {
-  if (!trial) return null;
+  // nothing here is on trial and nothing is for sale: a trial line would name a plan, a charge date and a Subscribe
+  // button, so it does not render at all in this build
+  if (OWN_CLOUD_ONLY || !trial) return null;
   const view = cloudTrialView(trial);
   return <div data-cloud-trial={trial.state} className="flex flex-col gap-1">
     <p className="text-[13px] font-medium text-ink">{view.title}</p>
@@ -124,7 +126,7 @@ function accountMessage(account: CloudAccountState | null, view: CloudPlanView, 
 }
 
 function dashboardLabel(account: CloudAccountState, view: CloudPlanView): string {
-  const trial = account.trial && !account.renewal?.cancelled ? cloudTrialView(account.trial).action : null;
+  const trial = !OWN_CLOUD_ONLY && account.trial && !account.renewal?.cancelled ? cloudTrialView(account.trial).action : null;
   if (trial) return trial.label;
   if (view.kind === "paid" || (view.kind === "unverified" && view.label)) return t("cloudAccount.manage");
   if (account.machine?.status === "payment-problem" && !account.payment) return t("cloudAccount.updatePayment");
@@ -145,7 +147,7 @@ export function CloudPlanOnCloud({ bridge, onConnectPhone }: { bridge: CloudPlan
   }
   const label = cloudPlanLabel(plan?.tier);
   const home = plan?.home === true;
-  const line = plan?.status === "paid" ? t(trialRunning(plan.trial) ? "cloudAccount.trialPlan" : "cloudAccount.pro", { plan: label }) : plan?.status === "attention" ? t("cloudAccount.inactive", { plan: plan.tier ? label : "dusk cloud" })
+  const line = plan?.status === "paid" ? t(!OWN_CLOUD_ONLY && trialRunning(plan.trial) ? "cloudAccount.trialPlan" : "cloudAccount.pro", { plan: label }) : plan?.status === "attention" ? t("cloudAccount.inactive", { plan: plan.tier ? label : "dusk cloud" })
     : plan?.status === "checking" ? t("cloudAccount.lastPlan", { plan: label }) : plan?.status === "signin" ? (plan.tier ? t("cloudAccount.planName", { plan: label }) : null)
       : plan ? t(home ? "cloudAccount.onCloudNoneHome" : "cloudAccount.onCloudNone") : null;
   const act = (action: () => Promise<void>) => { setFailed(false); void action().catch(() => setFailed(true)); };
@@ -156,7 +158,7 @@ export function CloudPlanOnCloud({ bridge, onConnectPhone }: { bridge: CloudPlan
       {trialLines(plan?.trial)}
       <div className="flex flex-wrap gap-2">
         {plan?.status === "signin" && bridge.signIn && <button type="button" className="ui-button ui-button-primary" onClick={() => act(() => bridge.signIn!())}>{t("cloudAccount.signInAgain")}</button>}
-        <button type="button" className="ui-button" onClick={() => act(() => bridge.manage())}>{(plan?.trial && !plan.renewal?.cancelled && cloudTrialView(plan.trial).action?.label) || t("cloudAccount.manageInBrowser")}</button>
+        <button type="button" className="ui-button" onClick={() => act(() => bridge.manage())}>{(!OWN_CLOUD_ONLY && plan?.trial && !plan.renewal?.cancelled && cloudTrialView(plan.trial).action?.label) || t("cloudAccount.manageInBrowser")}</button>
         {plan && onConnectPhone && <button type="button" className="ui-button" onClick={onConnectPhone}>{t("cloudPhone.action")}</button>}
       </div>
       {failed && <p role="alert" className="text-[13px] text-danger">{t("cloudAccount.actionFailed")}</p>}
