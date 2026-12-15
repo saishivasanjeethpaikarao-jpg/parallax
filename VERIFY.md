@@ -425,3 +425,16 @@ Tests: the paid-state tests that asserted those strings were rewritten to assert
 11 tests in `src/lib/cloud-connect.test.ts` cover the code forms, the refusals, the order, the token-not-key rule and the no-bot-yet case. Lint and typecheck clean.
 
 Not done: the screen that uses it. The account card's Add a cloud still opens the old connect sheet, and nothing yet calls `connectToCloud`. That is the next step, and it needs a rendered screen to be called done, which this environment cannot show.
+
+## The machine-side service
+
+`server/parallax-machine.ts` is step 4 of the design note, and it is the half the desktop's connect flow talks to.
+
+- Three routes and nothing else: `GET /parallax/hello` (no key: `{ name, version, bots, awake }`), `POST /parallax/connect` (the key once, in the body, answered with a session token), `GET /parallax/bots` (a session token, never the key). Anything else is a 404.
+- The key is generated on the machine (24 random bytes) or taken from it, kept there, compared in constant time, and never sent in a reply. The session tokens live in memory with a cap, oldest dropped first.
+- It makes no outbound request of any kind: no account, no provider, no analytics. Nothing leaves the machine except the answer to a request that came in.
+- `startParallaxMachine` listens (0 asks the system for a free port) and reports the address to print, taken from this machine's own network interface, or loopback when it has none. `machineAddress` is what the console shows beside the key.
+
+10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
+
+Not done: a command to start it from the app or the CLI, and the screen. Nothing calls `startParallaxMachine` yet outside the tests; that and the connect screen are the next step, and the screen needs a rendered check this environment cannot do.

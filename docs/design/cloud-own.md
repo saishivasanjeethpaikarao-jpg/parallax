@@ -82,5 +82,8 @@ shows the machine as unreachable rather than hanging on a spinner.
 - The plan vocabulary is out too: "{plan} active" instead of "verified by dusk cloud", "Manage your cloud" instead
   of "Manage cloud subscription", "Usage" and "What {plan} includes this month" for the pane, and trial lines do not
   render at all.
-- Next is the connect flow (step 3): address and key, or a code carrying both, then reachable, key accepted, a bot
-  started there, each reporting what the machine said. Then the machine-side service (step 4).
+- The connect flow's engine is in (`src/lib/cloud-connect.ts`): address and key or one code, then reachable, key
+  accepted, a bot started there, each reporting what the machine said. The screen around it is not.
+- The machine-side service is in (`server/parallax-machine.ts`): the three routes, the key shown once and kept on the
+  machine, session tokens in memory, no outbound request at all. The desktop's real connect flow runs against it in
+  the tests. What is missing is a way to start it from the app or the CLI, and the screen.
