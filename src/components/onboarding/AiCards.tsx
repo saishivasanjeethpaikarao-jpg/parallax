@@ -25,6 +25,13 @@ const ready = (instance: InstanceInfo) => engineReady(instance);
 
 function TileMark({ tile, size }: { tile: { id: AiTileId }; size: number }) {
   switch (tile.id) {
+    // the chain has no company mark of its own: two planes out of line, the brand's shape
+    case "free": return (
+      <svg width={size} height={size} viewBox="0 0 24 24" className="fill-[var(--color-ink)]" aria-hidden="true">
+        <rect x="3" y="3" width="10" height="10" rx="1" />
+        <rect x="11" y="11" width="10" height="10" rx="1" />
+      </svg>
+    );
     case "chatgpt": return <ProviderMark driverKind="codex" size={size} />;
     case "claude": return <ProviderMark driverKind="claudeAgent" size={size} />;
     case "grok": return <ProviderMark driverKind="grokAgent" size={size} />;
