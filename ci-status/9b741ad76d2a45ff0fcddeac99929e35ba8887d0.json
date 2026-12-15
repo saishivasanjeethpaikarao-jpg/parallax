@@ -1,0 +1,70 @@
+{
+  "run_id": "49586050632",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49586050632",
+  "commit": "9b741ad76d2a45ff0fcddeac99929e35ba8887d0",
+  "tag": "ci-9b741ad",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-9b741ad",
+  "jobs": {
+    "windows": {
+      "result": "failure"
+    },
+    "linux": {
+      "result": "failure"
+    },
+    "android": {
+      "result": "success"
+    }
+  },
+  "job_details": [
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49586050632/job/152691057159",
+      "name": "Windows installer",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49586050632/job/152691057589",
+      "name": "Linux packages",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49586050632/job/152691057974",
+      "name": "Android APK",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49586050632/job/152695480629",
+      "name": "Report status",
+      "status": "in_progress"
+    }
+  ],
+  "type_diagnostics": {
+    "windows": [
+      "server/update-check.test.ts:10:10:TS2305",
+      "server/update-check.test.ts:11:30:TS7016",
+      "server/update-check.ts:5:10:TS2305",
+      "server/update-check.ts:5:20:TS2305",
+      "server/update-check.ts:7:30:TS7016",
+      "server/update-check.ts:38:10:TS2305"
+    ],
+    "linux": [
+      "server/update-check.test.ts:10:10:TS2305",
+      "server/update-check.test.ts:11:30:TS7016",
+      "server/update-check.ts:5:10:TS2305",
+      "server/update-check.ts:5:20:TS2305",
+      "server/update-check.ts:7:30:TS7016",
+      "server/update-check.ts:38:10:TS2305"
+    ]
+  }
+}
