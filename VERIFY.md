@@ -209,3 +209,13 @@ Which app state produces which face, as built:
 | done | any | happy | upward arcs | wide smile |
 
 Not built, and it needs a signal the app does not publish yet: an annoyed face from a terse message to it, and a tired face from a long day rather than one long turn. Today "annoyed" comes only from a failed turn. 25 focused Node tests pass, including a check that the mapping covers every status `src/ambient/types.ts` can publish. This is still browser-rendered markup: the wiring has not been seen on a real desktop, so nothing here proves the notch actually changes while a bot works.
+
+## What the packaged builds prove, as of 8b3af99
+
+The Parallax packages workflow builds three artifacts on every push and publishes them to a pre-release named `ci-<short sha>`: a Windows NSIS installer, a Debian package and AppImage, and an Android APK.
+
+Android, proved on the emulator rather than assumed: the job installs the APK, starts it with `am start -W` and requires `Status: ok`, waits eight seconds and requires the process to still be alive, then requires Parallax's activity to be the resumed activity on screen. The step is `apps/mobile/scripts/parallax-apk-smoke.sh`; a failure in any of those checks fails the job. The image matters: `target: google_apis` never finished booting on these runners and timed out after fifteen minutes, while a plain AOSP image (`target: default`, API 34, profile pixel_5) boots and the smoke finishes in about seven minutes. The APK is signed with a throwaway test key and is for trying, not for keeping or updating over. The app still identifies itself as `app.parallax.mobile` with its main activity under the old `bot.dusk` package name.
+
+Windows and Linux are built and their packaged browser and server are smoke-tested, but no job opens the desktop UI, so neither installer proves the notch appears. That still needs a real machine.
+
+The repo's own CI gate (`typecheck + lint`, then the vitest matrix) runs on every push. It had been red while the unit tests passed, because `oxlint --deny-warnings` failed on a single unused import; lint is clean again as of 8b3af99. Treat a green vitest summary alone as not proof: the lint and typecheck steps sit in front of it.
