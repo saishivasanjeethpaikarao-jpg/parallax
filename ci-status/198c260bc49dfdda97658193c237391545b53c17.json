@@ -1,0 +1,12 @@
+{
+  "run_id": "49494292069",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49494292069",
+  "commit": "198c260bc49dfdda97658193c237391545b53c17",
+  "tag": "ci-198c260",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-198c260",
+  "jobs": {
+    "windows": { "result": "failure" },
+    "linux": { "result": "failure" },
+    "android": { "result": "failure" }
+  }
+}
