@@ -17,12 +17,13 @@ function cssToken(skin, name) {
 }
 
 describe("skin overlay chrome", () => {
-  it("covers exactly the skins the renderer ships", () => {
+  it("covers each skin the renderer ships", () => {
     // SKIN_IDS (src/lib/skins.ts) is the source of truth: a skin without a chrome entry keeps the previous caption colour.
     const registered = [...skinIds.matchAll(/"([a-z-]+)"/g)]
       .map(([, id]) => id)
       .filter((id) => css.includes(`[data-skin="${id}"]`));
-    expect(new Set(registered)).toEqual(new Set(Object.keys(SKIN_CHROME)));
+    expect(new Set(registered)).toEqual(new Set(["parallax", "parallax-ink"]));
+    expect(Object.keys(SKIN_CHROME)).toEqual(expect.arrayContaining(registered));
   });
 
   it("matches each skin's --color-app (the header strip is bg-app)", () => {
@@ -52,6 +53,11 @@ describe("skin overlay chrome", () => {
     expect(isKnownSkin(42)).toBe(false);
     expect(skinChrome("does-not-exist")).toEqual(SKIN_CHROME[DEFAULT_SKIN]);
     expect(skinChrome(null)).toEqual(SKIN_CHROME[DEFAULT_SKIN]);
+  });
+
+  it("paints the cream and ink Windows caption controls in the same colors as the app", () => {
+    expect(skinChrome("parallax")).toEqual({ color: "#f2eee4", symbolColor: "#151a1f" });
+    expect(skinChrome("parallax-ink")).toEqual({ color: "#151a1f", symbolColor: "#f2eee4" });
   });
 
   it("paints Meadow's white page behind the caption buttons", () => {

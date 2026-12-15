@@ -3,6 +3,8 @@
 "use strict";
 
 const SKIN_CHROME = Object.freeze({
+  parallax: Object.freeze({ color: "#f2eee4", symbolColor: "#151a1f" }),
+  "parallax-ink": Object.freeze({ color: "#151a1f", symbolColor: "#f2eee4" }),
   midnight: Object.freeze({ color: "#121212", symbolColor: "#b5b5b5" }),
   atelier: Object.freeze({ color: "#f5f1eb", symbolColor: "#6b6559" }),
   foundry: Object.freeze({ color: "#100e0b", symbolColor: "#b0a696" }),
@@ -18,7 +20,7 @@ const SKIN_CHROME = Object.freeze({
   halloween: Object.freeze({ color: "#110d16", symbolColor: "#c2b3cc" }),
 });
 
-const DEFAULT_SKIN = "midnight";
+const DEFAULT_SKIN = "parallax";
 
 function skinChrome(skin) {
   return Object.hasOwn(SKIN_CHROME, skin) ? SKIN_CHROME[skin] : SKIN_CHROME[DEFAULT_SKIN];

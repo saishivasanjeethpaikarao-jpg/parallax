@@ -4,7 +4,7 @@ export const TALK_PANEL = Object.freeze({ width: 400, margin: 24, minHeight: 56,
 const MASCOT_PX = 28;
 /** Lines of 13 px text at 1.4 that fit the tallest box with its label and padding. */
 const TEXT_LINES = 10;
-const LIGHT = "color-scheme:light;--panel:#f7f7f7f5;--border:#0000001a;--ink:#0d0d0d;--ink2:#444444;--accent:#0b62c4;--warning:#8a5a00;--danger:#c02b3a;--hover:#0000000d";
+const LIGHT = "color-scheme:light;--panel:#f2eee4f5;--border:#151a1f1a;--ink:#151a1f;--ink2:#4a4f54;--accent:#0e6e74;--warning:#9c461e;--danger:#b03a1c;--hover:#151a1f0d";
 
 export const TALK_LABELS = Object.freeze({
   listening: "Listening…",
@@ -54,7 +54,7 @@ export function talkPanelHtml(iconBase64) {
   const labels = JSON.stringify(TALK_LABELS);
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Parallax</title><style>
 :root{color-scheme:dark light}
-body{color-scheme:dark;--panel:#111111f5;--border:#ffffff16;--ink:#fcfcfc;--ink2:#fcfcfcbf;--accent:#1084fe;--warning:#ff9800;--danger:#ff5667;--hover:#ffffff14}
+body{color-scheme:dark;--panel:#151a1ff5;--border:#f2eee416;--ink:#f2eee4;--ink2:#f2eee4bf;--accent:#4fb3a9;--warning:#e8b44a;--danger:#e2705a;--hover:#f2eee414}
 body.light{${LIGHT}}
 @media (prefers-color-scheme: light){body:not(.dark){${LIGHT}}}
 *{box-sizing:border-box}html,body{margin:0;background:transparent;overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
