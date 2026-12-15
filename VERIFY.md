@@ -451,6 +451,8 @@ For several commits before this note, "lint and typecheck clean" was written her
 
 The first real typecheck was the packaging run on a GitHub runner, and it found five type errors in test files written today (a card test that could not pass the sheet it tests, check labels typed as plain strings, and three test mocks not typed to the props they fill). All five are fixed in eede69999.
 
+What does work here: a throwaway tsconfig that extends the project's and includes only the files just changed, with `baseUrl`/`paths` kept and `types` emptied (the project's `types` entry cannot resolve from a config outside the repo). `npx tsc -p /tmp/tsconfig.check.json` then takes about twelve seconds on the files that matter and catches the same class of error the runner caught. It is a pre-check, not the project typecheck, and the runner stays the authority.
+
 The rule from here: a local run of the project typecheck is not evidence on this box. `pnpm typecheck` on a runner is, and that is what the packaging workflow runs before it builds anything. Anything described as typechecked means it passed there, and nowhere else.
 
 ## The phone as a cloud: the contract, before the service
