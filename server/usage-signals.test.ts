@@ -223,7 +223,9 @@ describe("anonymous notes", () => {
     expect(note).toContain("the user wanted the bot to post a message in slack");
     expect(note).toContain("could not open the browser or the chat");
     expect(leaks(note)).toEqual([]);
-    expect(scrubSummary("The bot in Parallax could not reach LinkedIn from the Browser.", SESSION_NOTE_MAX)).toBe("the bot in Parallax could not reach linkedin from the browser.");
+    // a note is lowercase prose by design (the writer is asked for lowercase sentences), so the product's own name
+    // survives the scrubber as a word rather than as a capital: what the test holds is that it is not blanked out
+    expect(scrubSummary("The bot in Parallax could not reach LinkedIn from the Browser.", SESSION_NOTE_MAX)).toBe("the bot in parallax could not reach linkedin from the browser.");
   });
   it("drops a writer that repeats its own instruction, and keeps the bot as the subject when its name is taken out", () => {
     expect(scrubSummary("user wants a compact digest in at most 90 words of lowercase prose about their recent chats.", 600)).toBeNull();

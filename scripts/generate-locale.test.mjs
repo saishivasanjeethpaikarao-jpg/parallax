@@ -213,8 +213,10 @@ describe("locale catalogs on disk", () => {
       catalogs: { de: { first: "Eins" } },
       hashes: { de: { first: sourceHash("One") } },
     });
+    // the fork keeps known-stale packs on purpose (src/locales/stale-catalogs.json), so an unrecorded English change
+    // is the thing that fails, and the message says how to record it
     expect(() => quietly(() => checkCatalogs(directory))).toThrow(
-      "de.json: first: English source changed; refresh the translation or remove it for English fallback",
+      "de.json: first: English source changed and it is not on the stale list (refresh the translation, or record it with --stale-list)",
     );
   });
 
@@ -314,7 +316,7 @@ describe("--record-hashes in a git checkout", () => {
     expect(hashesOf(directory, "de")).toEqual({ kept: sourceHash("Kept"), reworded: sourceHash("Old wording") });
     expect(lines).toContain("de.json: reworded: translated before its English changed; refresh it (pnpm i18n:check fails until then)");
     expect(check(directory)).toBe(
-      "de.json: reworded: English source changed; refresh the translation or remove it for English fallback",
+      "de.json: reworded: English source changed and it is not on the stale list (refresh the translation, or record it with --stale-list)",
     );
   });
 

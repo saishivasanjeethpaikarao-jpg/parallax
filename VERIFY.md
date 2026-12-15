@@ -655,3 +655,32 @@ and the first failure hid the rest. Once the first was fixed (a docs index line 
 
 Run here after the fixes: the four guard suites, 69 tests with CloudAccountSettings, all pass. The node tests for
 `electron/own-cloud.mjs` still pass (10). None of this is in the release above; it is in 63b63a7cd.
+
+## Three real failures the rebrand left in the server, found by CI's shards
+
+The `CI` workflow's first step (typecheck + lint) now passes on the runner, so the shards ran for the first time in a
+while. Three of their failures were real behaviour, not environment:
+
+- `server/peer-provenance.ts`: the harness opens its own notes `[Parallax …]`, and the comment beside `HEADER_WORDS`
+  already said so, but the set still held only the old names. A forged note written under the new product name was
+  therefore not defused. "parallax" is in the set now; 87 tests in `server/peer-provenance.test.ts` pass.
+- `shared/usage-signals.ts`: `NOTE_WORDS` kept "dusk" but not "parallax", so an anonymous usage note that named the
+  product had the name blanked out as if it were a person's. "parallax" is in the list now.
+- `server/usage-signals.test.ts` also expected the product's name to keep its capital in a note ("the bot in Parallax").
+  A note is lowercase prose by design, and the writer is asked for lowercase sentences, so the assertion was the thing
+  that was wrong: it now holds that the name survives the scrubber as a word, in the note's lowercase. 47 tests pass.
+- `scripts/generate-locale.test.mjs` pinned the old message for an English change. The fork's `--stale-list` is
+  deliberate (it carries known-stale packs), so the two expectations now match what the script says, with the reason
+  written beside them. 22 tests pass.
+
+What is still red in the shards, and why it is not a bug to fix here: `server/cloud-*.e2e.test.ts`,
+`server/parallel-threads.e2e.test.ts`, `server/live-call.e2e.test.ts`, `server/place-inbox.e2e.test.ts`,
+`server/live-azure-access.e2e.test.ts` and `server/opencode-provider-keys.e2e.test.ts` start a real server and wait for
+a turn to start, which needs a model this machine and the runner do not have ("timed out waiting for a turn to start",
+"could not refresh the model list from dusk.bot (HTTP 503)"). They are upstream's cloud and provider suites, and they
+cannot pass in a fork with no provider key.
+
+`scripts/testing/android-themed-launcher-icon.test.ts` fails for a real reason of its own: there is no
+`ic_launcher_monochrome` drawable at all, and neither adaptive-icon XML wires `<monochrome>`, so Android 13's themed
+icons fall back to a plain icon. The test also builds its expected path from `build/logo.mjs`'s old brand glyph, which
+this fork does not use. Left alone for now, and next.

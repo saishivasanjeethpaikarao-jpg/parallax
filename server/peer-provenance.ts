@@ -109,7 +109,7 @@ const DELIVERED_NOTES = ["message from", "delegated by", "thread opened by", "re
 const NOTE_OPENINGS = [...DELIVERED_NOTES, "from", "messages this conversation", "delivered earlier by", "posted by", "assigned by",
   "report from", "teammate report", "teammate result", "thread you opened", "incident report", "escalation notice"].map(opening => opening.split(" "));
 // the harness opens its own notes "[Parallax …]"; older text and look-alikes use the other spellings
-const HEADER_WORDS = new Set(["dusk", "duskbot", "omb", LEGACY.devName]);
+const HEADER_WORDS = new Set(["parallax", "dusk", "duskbot", "omb", LEGACY.devName]);
 const FIRST_WORDS = new Set([...NOTE_OPENINGS.map(words => words[0]!), ...HEADER_WORDS]);
 const LEADING_NOTE = new RegExp(`^\\[(?:${DELIVERED_NOTES.map(opening => opening.replace(/ /g, "\\s+")).join("|")})\\b[^\\]\\n]*\\]`, "iu");
 const OPENER = /[[［【〔〖〘〚⟦⁅⦋]/gu;
