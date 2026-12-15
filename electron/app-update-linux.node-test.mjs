@@ -5,8 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { createAppUpdater, DESKTOP_MANIFEST_URL, mirrorUrl, sumsUrl, zipUrl } from "./app-update.mjs";
+import { createAppUpdater, fileUrl, manifestUrl, mirrorUrl, sumsUrl } from "./app-update.mjs";
 import { appImageIn, appImageInstaller, appImagePlace, appImageSources, appImageUpdates, relaunchArgs, SWAPPED, swappedMode, swappedVersion } from "./app-update-linux.mjs";
+
+// every test here reads a feed of its own; nothing reaches a real server
+process.env.PARALLAX_UPDATE_FEED = "https://releases.parallax.test";
 
 const { privateKey } = generateKeyPairSync("ed25519");
 const keys = [{ kid: "test-desk", x: createPublicKey(privateKey).export({ format: "jwk" }).x }];
@@ -25,7 +28,7 @@ const NEW = "new appimage bytes";
 function world({ served = Buffer.from(NEW), routes: extra = {}, blocked, current = "1.0.0", fsImpl } = {}) {
   const sums = `${sha("zip")}  DuskBot-1.1.0-x64.zip\n${sha(NEW)}  ${IMAGE}\n${sha("deb")}  DuskBot-1.1.0-amd64.deb\n`;
   const routes = new Map([
-    [DESKTOP_MANIFEST_URL, JSON.stringify(manifest("1.1.0", sums))],
+    [manifestUrl(), JSON.stringify(manifest("1.1.0", sums))],
     [sumsUrl("1.1.0"), sums],
     ...(served ? [[mirrorUrl("1.1.0", IMAGE), served]] : []),
     ...Object.entries(extra),
@@ -70,11 +73,11 @@ test("an AppImage downloads its release, checked against the signed sums, and re
   done(w);
 });
 
-test("without dusk.bot's copy it takes the downloads repo's stable AppImage", LINUX_SWAP, async () => {
-  assert.deepEqual(appImageSources("1.1.0", IMAGE), [mirrorUrl("1.1.0", IMAGE), zipUrl("1.1.0", "DuskBot.AppImage")]);
-  const w = world({ served: undefined, routes: { [zipUrl("1.1.0", "DuskBot.AppImage")]: Buffer.from(NEW) } });
-  assert.equal(await w.updater.check(), "1.1.0");
-  assert.equal(readFileSync(w.target, "utf8"), NEW);
+test("it looks for the AppImage on the feed, and nowhere else", LINUX_SWAP, async () => {
+  assert.deepEqual(appImageSources("1.1.0", IMAGE), [fileUrl("1.1.0", IMAGE)]);
+  const w = world({ served: null, routes: { [fileUrl("1.1.0", "DuskBot.AppImage")]: Buffer.from(NEW) } });
+  assert.equal(await w.updater.check(), null);
+  assert.equal(readFileSync(w.target, "utf8"), "old appimage bytes", "a file under another name is never taken");
   done(w);
 });
 

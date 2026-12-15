@@ -272,7 +272,7 @@ it("the SSH way shows the tunnel command with the server's own login and address
     steps: VPS_STEP_IDS.map((id, index) => ({ id, status: index < 9 ? "done" : "waiting" })), ask: { kind: "ssh", user: "ubuntu", host: "203.0.113.7", state: "done" } });
   await link.emit({ ...EMPTY_VIEW, stage: "linked", server: SERVER, mode: "relay", via: "ssh", steps: VPS_STEP_IDS.map((id) => ({ id, status: "done" })) });
   const commands = [...document.querySelectorAll("[data-setup-command]")].map((node) => node.textContent);
-  expect(commands).toContain("ssh -N -L 8790:127.0.0.1:8799 ubuntu@203.0.113.7");
+  expect(commands).toContain("ssh -N -L 8790:127.0.0.1:18799 ubuntu@203.0.113.7");
 });
 
 it("a Parallax already running is connected by its address and code, and what was typed is checked", async () => {

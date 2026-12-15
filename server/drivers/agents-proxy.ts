@@ -1,6 +1,6 @@
 // The "agents" MCP server inside a bot's agent process: stdio JSON-RPC 2.0 (no MCP SDK), every tool
 // routed through the harness. Env, set by the harness:
-//   DUSK_HARNESS_URL  base URL of the harness (http://127.0.0.1:8799)
+//   DUSK_HARNESS_URL  base URL of the harness (http://127.0.0.1:18799)
 //   DUSK_BOT_ID  the calling bot's id
 //   DUSK_COMMS_TOKEN  shared secret for the localhost-only internal endpoints
 //   DUSK_TURN_DEPTH  this turn's comms depth (the harness refuses recursion)

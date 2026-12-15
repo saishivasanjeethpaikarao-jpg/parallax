@@ -4,6 +4,7 @@ import { closeSync, existsSync, fchmodSync, fstatSync, openSync, writeSync } fro
 import { isatty } from "node:tty";
 
 import { EXIT, flag, HeadlessError, usageError } from "./args.ts";
+import { DEFAULT_SERVER_PORT } from "../default-port.ts";
 import { loadMcp, namedServer } from "./client.ts";
 import type { VerbContext, VerbOutcome } from "./context.ts";
 
@@ -38,7 +39,7 @@ export async function connectVerb(ctx: VerbContext): Promise<VerbOutcome> {
   const out = flag(ctx.flags, "out")?.trim();
   if (!out) throw usageError("--out FILE is required: where to keep the token");
   const mcp = await loadMcp();
-  const named = ctx.positionals[0]?.trim() ? { url: ctx.positionals[0]!.trim() } : namedServer(ctx.flags, ctx.env) ?? { port: "8799" };
+  const named = ctx.positionals[0]?.trim() ? { url: ctx.positionals[0]!.trim() } : namedServer(ctx.flags, ctx.env) ?? { port: String(DEFAULT_SERVER_PORT) };
   let origin: string;
   try {
     origin = "url" in named ? mcp.validateBaseUrl(named.url) : mcp.validateBaseUrl(`http://127.0.0.1:${named.port}`);

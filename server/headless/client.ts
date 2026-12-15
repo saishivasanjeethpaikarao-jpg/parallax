@@ -2,6 +2,7 @@
 // is being looked for; it comes from DUSK_TOKEN or --token-file only (a command line leaks).
 import { readFileSync } from "node:fs";
 
+import { DEFAULT_SERVER_PORT } from "../default-port.ts";
 import { EXIT, flag, HeadlessError, usageError, type Flags } from "./args.ts";
 
 type McpModule = typeof import("../../scripts/mcp-server.ts");
@@ -17,7 +18,7 @@ export interface ClientDeps {
   request?: Requester;
 }
 
-const DISCOVERY_PORTS = [8799, 18799, 28799];
+const DISCOVERY_PORTS = [DEFAULT_SERVER_PORT, 28799, 38799];
 
 let mcpModule: Promise<McpModule> | undefined;
 

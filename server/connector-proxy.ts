@@ -17,6 +17,7 @@ import { annotateFailedCall } from "./connector-scope-hint.ts";
 import { CONNECTOR_ACCOUNTS_ENV, parseConnectorAccountsEnv, withChosenAccounts } from "./connector-account-pick.ts";
 import { withSignedOutHint } from "./connector-signed-out-hint.ts";
 import { withNextStepFrame } from "./tool-next-step.ts";
+import { DEFAULT_SERVER_PORT } from "./default-port.ts";
 import { AUTH_CONFIG_ID } from "../shared/connector-availability.ts";
 import { fitToolListResult } from "./mcp-tool-schema.ts";
 import { toolSchemaProfileFromEnv } from "./tool-schema-profile.ts";
@@ -25,7 +26,7 @@ import { capToolListResult, toolLimitFromEnv } from "./tool-count-limit.ts";
 type Json = Record<string, unknown>;
 
 const UPSTREAM = process.env.DUSK_CONNECTOR_UPSTREAM_URL ?? "";
-const HARNESS = process.env.DUSK_HARNESS_URL ?? "http://127.0.0.1:8799";
+const HARNESS = process.env.DUSK_HARNESS_URL ?? `http://127.0.0.1:${DEFAULT_SERVER_PORT}`;
 const BOT_ID = process.env.DUSK_BOT_ID ?? "";
 const THREAD_ID = process.env.DUSK_THREAD_ID ?? "";
 const TOKEN = process.env.DUSK_CONNECTOR_TOKEN ?? process.env.DUSK_COMMS_TOKEN ?? "";

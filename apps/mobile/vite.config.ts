@@ -12,7 +12,7 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const modules = fileURLToPath(new URL("../../node_modules", import.meta.url));
 const allow = existsSync(modules) ? [repoRoot, realpathSync(modules)] : [repoRoot];
 const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
-const target = `http://127.0.0.1:${process.env.DUSK_PORT || 8799}`;
+const target = `http://127.0.0.1:${process.env.DUSK_PORT || 18799}`;
 
 export default defineConfig({
   root,

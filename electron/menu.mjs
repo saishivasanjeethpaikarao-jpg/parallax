@@ -1,5 +1,6 @@
 // Electron has no role for the macOS Settings… item, so it is built explicitly.
 import { Menu, app, shell } from "electron";
+import { DOCS_URL, ISSUES_URL, RELEASES_URL, REPO_URL } from "./parallax-links.mjs";
 
 /** A local environment has a folder and no address. */
 const whereItLives = (environment) => (environment.kind === "local" ? environment.dataDir : new URL(environment.origin).host);
@@ -29,7 +30,7 @@ export function aboutPanelOptions(version) {
     applicationVersion: version,
     credits: "Your own team of AI bots, in a chat app",
     copyright: `© ${new Date().getFullYear()} Parallax`,
-    website: "https://dusk.bot",
+    website: REPO_URL,
   };
 }
 
@@ -95,10 +96,10 @@ export function buildApplicationMenu({ environments, activeId, onSwitch, onAddFr
     ] },
     { role: "windowMenu" },
     { role: "help", submenu: [
-      { label: "Parallax help", click: () => void shell.openExternal("https://dusk.bot/docs") },
-      { label: "What's new", click: () => void shell.openExternal("https://dusk.bot/changelog") },
+      { label: "Parallax help", click: () => void shell.openExternal(DOCS_URL) },
+      { label: "What's new", click: () => void shell.openExternal(RELEASES_URL) },
       { type: "separator" },
-      { label: "Contact support", click: () => void shell.openExternal("mailto:hello@dusk.bot") },
+      { label: "Report a problem", click: () => void shell.openExternal(ISSUES_URL) },
       ...(onExportUsageLog ? [{ label: "Export usage log…", click: () => onExportUsageLog() }] : []),
     ] },
   ];

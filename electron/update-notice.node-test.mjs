@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { createHash, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import test from "node:test";
 
-import { createPolicyGuard, POLICY_SOURCES } from "./app-update.mjs";
+import { createPolicyGuard, policySourceList } from "./app-update.mjs";
 import { createUpdateNotice } from "./update-notice.mjs";
+
+// every test here reads a feed of its own; nothing reaches a real server
+process.env.PARALLAX_UPDATE_FEED = "https://releases.parallax.test";
 
 function setup(answer, extra = {}) {
   const notes = [], opened = [];
@@ -56,7 +59,7 @@ test("a failing server is logged, never thrown", async () => {
 });
 
 test("a release the signed policy holds back from this install is not told, and is told once the rollout reaches it", async () => {
-  const routes = new Map([[POLICY_SOURCES[1], policyDoc({ serial: 1, floor: null, blocked: [], rollout: { "0.1.150": 20 } })]]);
+  const routes = new Map([[policySourceList()[0], policyDoc({ serial: 1, floor: null, blocked: [], rollout: { "0.1.150": 20 } })]]);
   const fetchImpl = async url => routes.has(url) ? new Response(routes.get(url), { status: 200 }) : new Response("no", { status: 404 });
   const answer = { current: "0.1.141", install: "desktop", available: true, latest: "0.1.150", releaseUrl: "https://dusk.bot/download" };
   const lines = [];
@@ -68,7 +71,7 @@ test("a release the signed policy holds back from this install is not told, and 
   assert.deepEqual(lines, ["update notice: 0.1.150 is held back (rollout)"]);
   const inside = setup(answer, { held: createPolicyGuard({ fetchImpl, keys, bucket: () => 5 }).held });
   assert.equal(await inside.notice.check(), "0.1.150");
-  routes.set(POLICY_SOURCES[1], policyDoc({ serial: 2, floor: null, blocked: [] }));
+  routes.set(policySourceList()[0], policyDoc({ serial: 2, floor: null, blocked: [] }));
   assert.equal(await outside.notice.check(), "0.1.150");
   assert.equal(outside.notes.length, 1);
 });
@@ -76,7 +79,7 @@ test("a release the signed policy holds back from this install is not told, and 
 test("a paused or blocked release is not told, and a policy no source gives holds nothing back", async () => {
   const answer = { current: "0.1.141", install: "desktop", available: true, latest: "0.1.150", releaseUrl: "https://dusk.bot/download" };
   for (const policy of [{ serial: 3, floor: null, blocked: [], paused: true }, { serial: 3, floor: null, blocked: ["0.1.150"] }]) {
-    const fetchImpl = async url => url === POLICY_SOURCES[0] ? new Response(policyDoc(policy), { status: 200 }) : new Response("no", { status: 404 });
+    const fetchImpl = async url => url === policySourceList()[0] ? new Response(policyDoc(policy), { status: 200 }) : new Response("no", { status: 404 });
     const { notice, notes } = setup(answer, { held: createPolicyGuard({ fetchImpl, keys, bucket: () => 0 }).held });
     assert.equal(await notice.check(), null);
     assert.equal(notes.length, 0);

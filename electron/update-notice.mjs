@@ -1,8 +1,11 @@
-// the desktop app's own update notice. its server answers GET /api/updates/check from dusk.bot's signed release manifest
+// the desktop app's own update notice. its server answers GET /api/updates/check from this build's own signed release manifest
 // (server/update-check.ts); a newer release gets one notification per version, which opens the download page. nothing is
 // downloaded or installed for the person. `held(version)` is the app updater's policy check (electron/app-update.mjs
 // createPolicyGuard): a version the signed policy holds back from this install (paused, blocked, below the floor, outside
 // its staged rollout share) is not told, and is told once the policy lets it through.
+import { feedBase } from "./app-update.mjs";
+import { RELEASES_URL } from "./parallax-links.mjs";
+
 const DAY_MS = 24 * 60 * 60_000;
 
 export function createUpdateNotice({ request, notify, open, memory, held = async () => null, log = () => {}, firstDelayMs = 2 * 60_000, intervalMs = DAY_MS, timers = globalThis }) {
@@ -13,7 +16,7 @@ export function createUpdateNotice({ request, notify, open, memory, held = async
       if (!response.ok) return null;
       const answer = await response.json();
       if (answer?.install !== "desktop" || answer.available !== true || typeof answer.latest !== "string" || typeof answer.releaseUrl !== "string") return null;
-      if (!answer.releaseUrl.startsWith("https://dusk.bot/")) return null;
+      if (!answer.releaseUrl.startsWith(RELEASES_URL) && !answer.releaseUrl.startsWith(feedBase())) return null;
       let told = null;
       try { told = memory.read()?.told ?? null; } catch {}
       if (told === answer.latest) return null;
@@ -23,7 +26,7 @@ export function createUpdateNotice({ request, notify, open, memory, held = async
         return null;
       }
       memory.write({ told: answer.latest });
-      notify({ title: `Parallax ${answer.latest} is available`, body: "Click to download it from dusk.bot.", click: () => open(answer.releaseUrl) });
+      notify({ title: `Parallax ${answer.latest} is available`, body: "Click to download it.", click: () => open(answer.releaseUrl) });
       return answer.latest;
     } catch (error) {
       log(`update notice: check failed (${error instanceof Error ? error.message : String(error)})`);

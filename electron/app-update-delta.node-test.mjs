@@ -9,6 +9,9 @@ import { blockMap, blocksOf, chunker, MAP_LIMIT, parseMap } from "./app-update-b
 import { deltaDownload, NoDelta, updateDownload } from "./app-update-delta.mjs";
 import { blocksSources, deltaBase } from "./app-update.mjs";
 
+// every test here reads a feed of its own; nothing reaches a real server
+process.env.PARALLAX_UPDATE_FEED = "https://releases.parallax.test";
+
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 const noWait = { wait: async () => {} };
 const MB = 1024 * 1024;
@@ -243,7 +246,6 @@ test("the base is the newest other version of the asset in the folder, else a fi
   assert.equal(deltaBase(dir, "DuskBot-0.2.12-x86_64.AppImage", "0.2.12", ["/nowhere", join(dir, "running.AppImage")]), join(dir, "running.AppImage"));
   assert.equal(deltaBase(join(dir, "missing"), "DuskBot-0.2.12-setup.exe", "0.2.12"), null);
   assert.deepEqual(blocksSources("0.2.12", "DuskBot-0.2.12-setup.exe.blocks"), [
-    "https://dusk.bot/releases/0.2.12/DuskBot-0.2.12-setup.exe.blocks",
-    "https://github.com/DuskBotAI/duskbot-releases/releases/download/v0.2.12/DuskBot-0.2.12-setup.exe.blocks",
-  ]);
+    "https://releases.parallax.test/0.2.12/DuskBot-0.2.12-setup.exe.blocks",
+  ], "the block map sits beside its file on the one feed");
 });

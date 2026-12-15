@@ -5,7 +5,7 @@ Mac mini in a closet) and pair browsers, the desktop app, or phones with it.
 The npm CLI supports a managed public tunnel, Tailscale, or your own proxy.
 
 > **Security first:** by default a self-hosted server trusts loopback as its
-> owner — any process that can reach `127.0.0.1:8799` has full control,
+> owner — any process that can reach `127.0.0.1:18799` has full control,
 > including the shell your bots can use. A browser is the exception: even on
 > this machine it signs in once (see [A browser signs in](#a-browser-signs-in)).
 > **Never expose that port directly and never bind it to a public interface.** Reach it through an SSH tunnel, a
@@ -50,7 +50,7 @@ The longer form an older app shows still works the same way:
 | `--cloudflare` | nothing | Installs `cloudflared` from Cloudflare's apt repository and runs a quick tunnel (`*.trycloudflare.com`, no account or sign-in) as `duskbot-cloudflared.service`. Its name changes when the tunnel restarts; the link agent tells the app the new one inside the sealed tunnel and the app follows it. When the link service hands the server a tunnel of its own, that one runs instead. |
 | relay (no option) | nothing | Links through the private relay. Nothing inbound is opened. |
 | `--tailscale` | Tailscale on the computer you use | Installs Tailscale if missing, prints the sign-in link (also shown in the app), then runs `tailscale serve` for HTTPS; if HTTPS is off for the tailnet it prints the one admin link that turns it on, and carries on by itself once it is on. Without `/dev/net/tun` it uses Tailscale's userspace networking. `--tailscale-key KEY` (or `DUSK_TAILSCALE_KEY`) signs in with an auth key instead. |
-| `--ssh` | SSH on port 22 | Links through the relay; the app then talks over the server's own sshd with a restricted key, the relay only as a backup. It also prints `ssh -N -L 8790:127.0.0.1:8799 <user>@<ip>` for opening dusk bot in a browser on your computer. |
+| `--ssh` | SSH on port 22 | Links through the relay; the app then talks over the server's own sshd with a restricted key, the relay only as a backup. It also prints `ssh -N -L 8790:127.0.0.1:18799 <user>@<ip>` for opening dusk bot in a browser on your computer. |
 
 The line no longer takes `--domain`, `--direct` or `--cloudflare-token`: an old
 line with one of them prints a short note and sets up a Cloudflare tunnel
@@ -296,7 +296,7 @@ git clone https://github.com/DuskBotAI/duskbot && cd duskbot
 pnpm install
 
 # choose where data lives and start the server
-DUSK_DATA_DIR="$HOME/.duskbot" DUSK_PORT=8799 \
+DUSK_DATA_DIR="$HOME/.parallax" DUSK_PORT=18799 \
   node --experimental-strip-types server/index.ts
 ```
 
@@ -499,11 +499,11 @@ An SSH tunnel still works, and is the right answer when the server has no
 address of its own:
 
 ```sh
-ssh -N -L 8790:127.0.0.1:8799 you@your-server
+ssh -N -L 8790:127.0.0.1:18799 you@your-server
 # then run `duskbot pair` on the server and type its code at http://127.0.0.1:8790/pair
 ```
 
-Port 8790 on this side keeps clear of the desktop app's own server on 8799.
+Port 8790 on this side keeps clear of the desktop app's own server on 18799.
 The "this computer:" link `pair` prints names the server's own port, so type
 the code rather than opening that link. In the desktop app, choose **SSH
 tunnel** when adding a server: the address is filled in and only the code is
@@ -524,7 +524,7 @@ machine, it shows the sign-in page. `duskbot serve` and `duskbot pair`
 print a link for it:
 
 ```
-this computer: http://127.0.0.1:8799/pair#code=XXXX-XXXX-XXXX
+this computer: http://127.0.0.1:18799/pair#code=XXXX-XXXX-XXXX
 ```
 
 Open it and choose **Connect** (or type the code on the sign-in page); the browser
@@ -1155,7 +1155,7 @@ The runtime runs the bundled MCP bridge from the source checkout with the same
 bot, thread and token (replace the port with your server's actual address):
 
 ```sh
-DUSK_HARNESS_URL=http://127.0.0.1:8799 DUSK_BOT_ID=$BOT_ID DUSK_THREAD_ID=$THREAD_ID \
+DUSK_HARNESS_URL=http://127.0.0.1:18799 DUSK_BOT_ID=$BOT_ID DUSK_THREAD_ID=$THREAD_ID \
   DUSK_COMMS_TOKEN=$TOKEN DUSK_EXTERNAL_RUNTIME=1 \
   node --experimental-strip-types server/drivers/agents-proxy.ts
 ```

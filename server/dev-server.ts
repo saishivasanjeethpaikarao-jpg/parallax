@@ -5,6 +5,7 @@ import "../electron/legacy-names.mjs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { DESKTOP_COMPUTER_GRANT, desktopComputer } from "./desktop-computer.ts";
+import { harnessPort } from "./harness-port.ts";
 
 process.env.DUSK_DEV_TRUST_LOCAL_BROWSER ??= "1";
 // one-click sign-ins to Parallax's own OAuth apps, with the clients a release would bake in (names only in the log)
@@ -28,7 +29,7 @@ const nodeEnv = process.versions.electron ? { ...process.env, ELECTRON_RUN_AS_NO
 
 // a fresh checkout starts with test bots to work with, once per workspace; DUSK_NO_TEST_BOTS=1 skips it
 if (process.env.DUSK_NO_TEST_BOTS !== "1") {
-  const url = `http://127.0.0.1:${Number(process.env.DUSK_PORT || 8799)}`;
+  const url = `http://127.0.0.1:${harnessPort()}`;
   const script = fileURLToPath(new URL("../scripts/demo/test-bots.mjs", import.meta.url));
   const seedOnce = async () => {
     for (let attempt = 0; attempt < 60; attempt += 1) {

@@ -82,7 +82,7 @@ Electron relay 127.0.0.1:8798 (fallbacks: 18798, 28798)
 host companion :8810
       │ authentication + route allowlist + response scrubbing
       ▼
-host harness 127.0.0.1:8799
+host harness 127.0.0.1:18799
 ```
 
 While client mode is active, Electron does not start its local harness, companion sidecar, computer-use daemon, or browser engine host. The renderer still uses ordinary same-origin API calls and `EventSource`, so the existing UI and streaming store do not learn or handle a second transport.

@@ -195,9 +195,9 @@ export default defineConfig({
     // the harness server owns every provider process; the app only ever
     // talks to /api — clients hold no transports
     proxy: {
-      "/api": devApiProxy(process.env.DUSK_PORT || 8799),
+      "/api": devApiProxy(process.env.DUSK_PORT || 18799),
       "/.well-known/duskbot/environment": {
-        target: `http://127.0.0.1:${process.env.DUSK_PORT || 8799}`,
+        target: `http://127.0.0.1:${process.env.DUSK_PORT || 18799}`,
       },
     },
   },

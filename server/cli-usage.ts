@@ -24,7 +24,7 @@ export const USAGE = `duskbot: your team of AI bots, ready in a few steps
   duskbot                         set up once, then open your workspace
   duskbot setup [--data-dir DIR]
   duskbot start [the same options as serve]
-  duskbot serve [--port 8799] [--data-dir DIR] [--label NAME]
+  duskbot serve [--port 18799] [--data-dir DIR] [--label NAME]
                     [--public-url https://host] [--tailscale | --tunnel | --domain HOST] [--no-pair]
   duskbot pair  [--label NAME] [--client] [--phone ios|android]
                     [--public-url https://host]

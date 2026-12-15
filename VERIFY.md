@@ -321,3 +321,24 @@ Proved by `electron/independence.node-test.mjs`, four tests, all passing: two di
 Not done, and honest about it: the desktop app never binds 8799 because it picks from its own range, but the headless server still defaults to 8799 when someone runs `duskbot serve` by hand (`server/cli.ts`, `server/dev-server.ts`, `server/harness-port.ts`, `vite.config.ts`). On a machine running the original app that start fails with the clear "port already in use, set DUSK_PORT" message rather than colliding silently, but it should default to our own port. That is its own piece: 363 test references spell out 8799 and each needs to be read, not renamed.
 
 Also pre-existing and not caused by this work: 33 of 74 tests in `electron/app-update*.node-test.mjs` and `electron/update-notice.node-test.mjs` still describe downloading updates from dusk.bot, the feed this fork no longer uses. Checked by stashing this work and re-running: they fail the same way without it. They need to be rewritten against the fork's own release source in the same commit that removed the feed.
+
+## The server's own port, and the app's own release source
+
+The headless server defaulted to 8799, the original app's port, in `server/cli.ts`, `dev-server.ts`, `harness-port.ts`, the headless client's discovery list, the connector proxy's harness URL and both Vite proxies. It now defaults to 18799 everywhere, through one constant, `server/default-port.ts`, and `electron/environment-switch.mjs` keeps the same number for the desktop side. `server/default-port.test.ts` fails if the two drift, if the number becomes 8799 again, or if it stops being the first port the desktop app tries. The "port in use, set DUSK_PORT" message is unchanged. The VPS-link screen's tunnel command (`src/components/PlaceSetup.tsx`) and the docs that quote the port moved with it.
+
+The update machinery pointed at dusk.bot for its manifest, sums, files, policy and download page. That feed no longer exists for this build, and the failing tests were the ones that still described it. What replaced it:
+
+- One feed base, `PARALLAX_UPDATE_FEED`, holding `latest.json`, `<version>/SHA256SUMS`, `<version>/<file>` and `policy.json`. Every URL the updater builds comes from it (`manifestUrl`, `sumsUrl`, `fileUrl`, `manifestSources`, `sumsSources`, `zipSources`, `blocksSources`, `setupSources`, `policySourceList`).
+- With no feed set, the app checks nothing and asks nobody: `manifestSources()` is empty, the server's update check answers "nothing available" without a request, and the changelog reader stays quiet. A URL that could not answer would be a lie to the person waiting for an update, which is why there is no placeholder.
+- Where a person is sent is this fork's releases page (`electron/parallax-links.mjs`), and the update notice says "Click to download it" rather than naming another company.
+- The Help menu, the About panel's website and the crash page's issue link now point at this repository. "Contact support" was a mailto to their address; it is now "Report a problem" at this repository's issues.
+
+Tests: 74 in the five update suites pass, 26 in `server/update-check.test.ts`, 458 in the Electron suite, 82 node tests, typecheck and lint clean, the file-size ratchet passes, and the locale check is unchanged. Every one of those tests reads a feed of its own (`https://releases.parallax.test`); none reaches a real server.
+
+Still pointing at their hosts, each its own piece, not fixed here:
+- `electron/cloud-account.mjs` (`CLOUD_ORIGIN`, `STAGING_CLOUD_ORIGIN`) and `electron/cloud-home.mjs`: the hosted account and plan service. This is the own-cloud rebuild, steps 2 to 5 of `docs/design/cloud-own.md`.
+- `electron/phone-relay.mjs` (`PHONE_RELAY_BASE`) and `electron/companion-account-service.mjs`: their relay and control plane for a phone away from home. Local pairing works without them; the away-from-home path needs a machine of Sai's own.
+- `electron/desktop-companion-client.mjs`: managed companion hostnames under their domain.
+- `electron/artifacts-window.mjs`, `electron/account-fetch.mjs`: comments and a cookie partition named for their artifact site.
+- `shared/release-notes.ts` `CHANGELOG_URL`: still their changelog URL as the renderer's fallback; the server side now prefers the feed.
+- `deploy/docker-compose.yml` and `server/cloud-home-start.ts`: their container image and internal 8799. Nothing in this fork starts them, and the compose file publishes no host port for it.

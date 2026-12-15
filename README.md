@@ -226,7 +226,7 @@ the link     1. direct: same machine, ssh, https, tailscale
              3. the dusk bot relay
              end to end encrypted
                │
-bot computer dusk bot server on 127.0.0.1:8799
+bot computer dusk bot server on 127.0.0.1:18799
              engines: Claude Code, Codex, Gemini, Grok, ...
              tools:   browser, desktop, files, shell, apps
              data:    ~/.duskbot
@@ -271,7 +271,7 @@ curl -fsSL https://dusk.bot/s/<code>/tailscale | sh    # your tailnet
 curl -fsSL https://dusk.bot/s/<code>/ssh | sh          # over your SSH port
 ```
 
-It installs dusk bot as `duskbot.service`, links it to your app and sets up the way you picked. The line works once and expires after 30 minutes, and puts `duskbot` on the server's PATH for every login: `duskbot pair --label desktop` there links another computer. By hand, on any machine with Node 24+: `npm install --global --prefix "$HOME/.local" https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/duskbot.tgz`, then `duskbot serve` and `duskbot pair` (the package is on GitHub releases, not the npm registry). Docker Compose lives in [deploy/](deploy/). Never expose port 8799 directly; read [self-hosting](docs/self-hosting.md) first.
+It installs dusk bot as `duskbot.service`, links it to your app and sets up the way you picked. The line works once and expires after 30 minutes, and puts `duskbot` on the server's PATH for every login: `duskbot pair --label desktop` there links another computer. By hand, on any machine with Node 24+: `npm install --global --prefix "$HOME/.local" https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/duskbot.tgz`, then `duskbot serve` and `duskbot pair` (the package is on GitHub releases, not the npm registry). Docker Compose lives in [deploy/](deploy/). Never expose port 18799 directly; read [self-hosting](docs/self-hosting.md) first.
 
 ## Configuration
 
@@ -280,7 +280,7 @@ Most settings live in the app. These matter when you run the server yourself:
 | Variable | What it does |
 | --- | --- |
 | `DUSK_DATA_DIR` | The data folder. Default `~/.duskbot` |
-| `DUSK_PORT` | The server port. Default `8799` |
+| `DUSK_PORT` | The server port. Default `18799` |
 | `DUSK_WEBHOOK_PORT` | The webhook listener. Default the server port plus one |
 | `DUSK_PUBLIC_URL` | The public address in pairing links |
 | `DUSK_WEBHOOK_PUBLIC_URL` | The public address in webhook URLs |
@@ -302,7 +302,7 @@ pnpm dev:app          # the desktop app, with the server as its child
 ```
 
 ```sh
-pnpm dev:server       # just the server, on 127.0.0.1:8799
+pnpm dev:server       # just the server, on 127.0.0.1:18799
 pnpm dev              # the app in a browser, on 127.0.0.1:5199
 pnpm dev:desktop      # the Electron shell against a running server and Vite
 pnpm demo             # a separate demo workspace with sample bots, on 127.0.0.1:5299

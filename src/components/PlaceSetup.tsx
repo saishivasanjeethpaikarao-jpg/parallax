@@ -380,7 +380,7 @@ function AskPanel({ ask }: { ask: VpsLinkAsk }) {
     </>}
     {ask.kind === "ssh" && <>
       {head(t("placeSetup.ask.ssh"), t("placeSetup.ask.sshBody"))}
-      <CopyLine text={`ssh -N -L 8790:127.0.0.1:8799 ${ask.user}@${ask.host}`} label={t("vpsLink.copyAria")} />
+      <CopyLine text={`ssh -N -L 8790:127.0.0.1:18799 ${ask.user}@${ask.host}`} label={t("vpsLink.copyAria")} />
     </>}
     {status && <p data-ask-status="" className={cn("text-[13px] leading-[18px]", ask.state === "found" ? "text-ink" : "text-ink-secondary motion-safe:animate-pulse")}>{status}</p>}
   </div>;

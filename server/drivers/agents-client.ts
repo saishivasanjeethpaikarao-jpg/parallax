@@ -2,6 +2,7 @@
 // the harness authenticates and scopes every call.
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
+import { DEFAULT_SERVER_PORT } from "../default-port.ts";
 
 export type Json = Record<string, unknown>;
 
@@ -53,8 +54,8 @@ export function createHarnessClient(baseUrl: string, token: string, stop?: Abort
 }
 
 /** The client a spawned proxy was given:
- *   DUSK_HARNESS_URL  base URL of the harness (http://127.0.0.1:8799)
+ *   DUSK_HARNESS_URL  base URL of the harness (http://127.0.0.1:18799)
  *   DUSK_COMMS_TOKEN  the capability token for the internal endpoints */
 export function harnessClientFromEnv(env: NodeJS.ProcessEnv, stop?: AbortSignal): HarnessClient {
-  return createHarnessClient(env.DUSK_HARNESS_URL ?? "http://127.0.0.1:8799", env.DUSK_COMMS_TOKEN ?? "", stop);
+  return createHarnessClient(env.DUSK_HARNESS_URL ?? `http://127.0.0.1:${DEFAULT_SERVER_PORT}`, env.DUSK_COMMS_TOKEN ?? "", stop);
 }

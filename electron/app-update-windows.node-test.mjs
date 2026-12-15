@@ -5,8 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { createAppUpdater, DESKTOP_MANIFEST_URL, mirrorUrl, setupIn, setupSources, sumsUrl, zipUrl } from "./app-update.mjs";
+import { createAppUpdater, manifestUrl, mirrorUrl, setupIn, setupSources, sumsUrl } from "./app-update.mjs";
 import { isPidAlive, nsisInstaller, packagedResourcesReady, setupArgs, startAfterWindowsInstall, TRIED, waitForWindowsInstall, windowsPlace } from "./app-update-windows.mjs";
+
+// every test here reads a feed of its own; nothing reaches a real server
+process.env.PARALLAX_UPDATE_FEED = "https://releases.parallax.test";
 
 const { privateKey } = generateKeyPairSync("ed25519");
 const keys = [{ kid: "test-desk", x: createPublicKey(privateKey).export({ format: "jwk" }).x }];
@@ -21,7 +24,7 @@ const SETUP = "DuskBot-1.1.0-setup.exe";
 function world({ exe = Buffer.from("setup bytes"), routes: extra = {}, installer = null, blocked = null } = {}) {
   const sums = `${sha("zip")}  DuskBot-1.1.0-x64.zip\n${sha(Buffer.from("setup bytes"))}  ${SETUP}\n${sha("win zip")}  DuskBot-1.1.0-win-x64.zip\n`;
   const routes = new Map([
-    [DESKTOP_MANIFEST_URL, JSON.stringify(manifest("1.1.0", sums))],
+    [manifestUrl(), JSON.stringify(manifest("1.1.0", sums))],
     [sumsUrl("1.1.0"), sums],
     ...(exe ? [[mirrorUrl("1.1.0", SETUP), exe]] : []),
     ...Object.entries(extra),
@@ -54,14 +57,14 @@ test("windows downloads the release's installer from dusk.bot, checked against t
   done(w);
 });
 
-test("without dusk.bot's copy it takes the downloads repo's stable installer, and a changed one installs nothing", async () => {
-  const repo = world({ exe: undefined, routes: { [zipUrl("1.1.0", "DuskBot-setup.exe")]: Buffer.from("setup bytes") } });
-  assert.deepEqual(setupSources("1.1.0", SETUP), [mirrorUrl("1.1.0", SETUP), zipUrl("1.1.0", "DuskBot-setup.exe")]);
-  assert.equal(await repo.updater.check(), "1.1.0");
-  assert.equal(repo.prepared[0].bytes, "setup bytes");
-  done(repo);
+test("the feed is the only place it looks, and a changed installer installs nothing", async () => {
+  const one = world({ exe: Buffer.from("setup bytes") });
+  assert.deepEqual(setupSources("1.1.0", SETUP), [mirrorUrl("1.1.0", SETUP)], "one feed, the file the sums name");
+  assert.equal(await one.updater.check(), "1.1.0");
+  assert.equal(one.prepared[0].bytes, "setup bytes");
+  done(one);
 
-  const tampered = world({ exe: Buffer.from("evil bytes"), routes: { [zipUrl("1.1.0", "DuskBot-setup.exe")]: Buffer.from("evil bytes") } });
+  const tampered = world({ exe: Buffer.from("evil bytes") });
   assert.equal(await tampered.updater.check(), null);
   assert.equal(tampered.prepared.length, 0);
   assert.equal(tampered.failures.at(-1).stage, "checksum");

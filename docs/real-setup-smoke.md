@@ -31,7 +31,7 @@ node scripts/smoke/real-setup.mjs [--root DIR] [--out DIR] [--fresh-sign-in] [--
 This is the checkout's own desktop app, isolated: its own Vite port and
 `cacheDir`, its own harness port, `HOME`, user data and data folder (all in
 `~/.cache/dusk-smoke/profile`), and a mock keychain. It never uses the owner's
-ports (5199, 8799, 5299, 8899, 9335).
+ports (5199, 18799, 5299, 8899, 9335).
 
 It is never visible. `scripts/smoke/electron-smoke-shim.cjs` makes every window
 and view render offscreen with `show: false`, and turns show and focus into

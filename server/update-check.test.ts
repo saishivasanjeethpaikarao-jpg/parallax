@@ -7,7 +7,9 @@ import { tmpdir } from "node:os";
 
 import { PINNED_RELEASE_KEYS, signRelease } from "../apps/cloud-service/src/release-signing.ts";
 import { releaseManifest, sha256sums } from "../scripts/release-manifest.ts";
-import { createChangelogReader, createUpdateChecker, DESKTOP_DOWNLOAD_URL, DESKTOP_MANIFEST_URL, DESKTOP_RELEASE_KEYS, installKind, LATEST_RELEASE_URL, newerVersion,
+import { manifestUrl as feedManifestUrl } from "../electron/app-update.mjs";
+import { RELEASES_URL } from "../electron/parallax-links.mjs";
+import { createChangelogReader, createUpdateChecker, DESKTOP_DOWNLOAD_URL, DESKTOP_RELEASE_KEYS, installKind, LATEST_RELEASE_URL, newerVersion,
   resetDesktopUpdateCacheForTests, verifiedDesktopVersion, type InstallKind } from "./update-check.ts";
 
 afterEach(() => { vi.unstubAllGlobals(); resetDesktopUpdateCacheForTests(); });
@@ -15,6 +17,9 @@ afterEach(() => { vi.unstubAllGlobals(); resetDesktopUpdateCacheForTests(); });
 const pair = generateKeyPairSync("ed25519");
 const testKey = { kid: "rel-test", x: pair.publicKey.export({ format: "jwk" }).x! };
 const signingKey = `rel-test:${pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64url")}`;
+// the desktop check reads this build's own feed, and nothing else
+process.env.PARALLAX_UPDATE_FEED = "https://releases.parallax.test";
+
 const sign = (version: string, kind: "desktop" | "home-package" = "desktop") =>
   ({ v: 1, signature: signRelease({ kind, name: "Parallax", version, sha256: "a".repeat(64), signedAt: 1 }, signingKey) });
 
@@ -35,12 +40,12 @@ describe("server update check", () => {
   });
 
   it("identifies only this fork as its release repository", () => {
-    expect(LATEST_RELEASE_URL).toBe("https://api.github.com/repos/DuskBotAI/duskbot/releases/latest");
+    expect(LATEST_RELEASE_URL).toBe("https://api.github.com/repos/saishivasanjeethpaikarao-jpg/parallax/releases/latest");
   });
 
   it("never checks public feeds or suggests upstream install commands for installs without an official Compose image", async () => {
     const fetchRelease = vi.fn(async () => new Response(JSON.stringify({
-      tag_name: "v999.0.0", html_url: "https://github.com/DuskBotAI/duskbot/releases/tag/v999.0.0",
+      tag_name: "v999.0.0", html_url: `${RELEASES_URL}/tag/v999.0.0`,
     })));
     vi.stubGlobal("fetch", fetchRelease);
     const installs: InstallKind[] = ["managed", "docker", "podman", "git", "unknown"];
@@ -58,7 +63,7 @@ describe("server update check", () => {
     const fetch = vi.fn(async () => Response.json({ ...release, html_url: "https://elsewhere.invalid" }));
     const check = createUpdateChecker({ current: "0.2.22", install: "docker", composeImage, fetch });
     const [result] = await Promise.all([check(), check()]);
-    expect(result).toMatchObject({ available: true, latest: "0.2.23", releaseUrl: "https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.23" });
+    expect(result).toMatchObject({ available: true, latest: "0.2.23", releaseUrl: `${RELEASES_URL}/tag/v0.2.23` });
     expect(fetch).toHaveBeenCalledExactlyOnceWith(LATEST_RELEASE_URL, expect.objectContaining({ redirect: "error" }));
     for (const current of ["0.2.23", "0.2.24"]) {
       expect(await createUpdateChecker({ current, install: "docker", composeImage, fetch })()).toMatchObject({ available: false, latest: "0.2.23" });
@@ -81,7 +86,7 @@ describe("server update check", () => {
     expect(result).toMatchObject({ pinned, available: true });
     expect(result).not.toHaveProperty("command");
     expect(await createUpdateChecker({ current: "0.2.22", install: "docker", releaseImage: "ghcr.io/duskbotai/duskbot", fetch })())
-      .toEqual({ current: "0.2.22", install: "docker", latest: "0.2.23", available: true, releaseUrl: "https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.23" });
+      .toEqual({ current: "0.2.22", install: "docker", latest: "0.2.23", available: true, releaseUrl: `${RELEASES_URL}/tag/v0.2.23` });
     for (const [install, image] of [["managed", composeImage], ["docker", "custom/server:latest"]] as const) {
       expect(await createUpdateChecker({ current: "0.2.22", install, composeImage: image, fetch })()).toEqual({ current: "0.2.22", install, available: false });
     }
@@ -106,7 +111,7 @@ describe("desktop update check", () => {
     const fetchManifest = vi.fn(async () => new Response(JSON.stringify(sign("0.1.150"))));
     const check = createUpdateChecker({ current: "0.1.141", install: "desktop", fetch: fetchManifest, keys: [testKey] });
     expect(await check()).toEqual({ current: "0.1.141", install: "desktop", available: true, latest: "0.1.150", releaseUrl: DESKTOP_DOWNLOAD_URL });
-    expect(fetchManifest).toHaveBeenCalledWith(DESKTOP_MANIFEST_URL, expect.objectContaining({ redirect: "error" }));
+    expect(fetchManifest).toHaveBeenCalledWith(feedManifestUrl(), expect.objectContaining({ redirect: "error" }));
     expect(await check()).toMatchObject({ available: true });
     expect(fetchManifest).toHaveBeenCalledTimes(1);
   });
@@ -133,9 +138,9 @@ describe("desktop update check", () => {
     const fetchManifest = vi.fn(async () => new Response(JSON.stringify(sign("0.2.33"))));
     expect(await createUpdateChecker({ current: "0.2.31", install: "npm", fetch: fetchManifest, keys: [testKey] })()).toEqual({
       current: "0.2.31", install: "npm", latest: "0.2.33", available: true,
-      releaseUrl: "https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.33", command: "duskbot update", restart: true,
+      releaseUrl: `${RELEASES_URL}/tag/v0.2.33`, command: "duskbot update", restart: true,
     });
-    expect(fetchManifest).toHaveBeenCalledWith(DESKTOP_MANIFEST_URL, expect.objectContaining({ redirect: "error" }));
+    expect(fetchManifest).toHaveBeenCalledWith(feedManifestUrl(), expect.objectContaining({ redirect: "error" }));
     // a linked server installs it itself, with its own restart
     expect(await createUpdateChecker({ current: "0.2.31", install: "npm", fetch: fetchManifest, keys: [testKey], linked: true })())
       .toMatchObject({ available: true, command: "duskbot update", restart: false });
@@ -182,7 +187,7 @@ describe("changelog reader", () => {
     expect(await read()).toEqual([]);
     expect(await read()).toEqual([]);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect(fetchImpl.mock.calls[0]![0]).toBe("https://dusk.bot/releases/changelog.json");
+    expect(fetchImpl.mock.calls[0]![0]).toBe("https://releases.parallax.test/changelog.json");
     at = 61 * 60_000;
     fetchImpl.mockImplementation(async (_url: string) => answer(200, list));
     expect((await read()).map((release) => release.version)).toEqual(["0.2.32"]);

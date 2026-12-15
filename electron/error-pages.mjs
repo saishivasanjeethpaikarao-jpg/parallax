@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { handoffPage } from "./pixel-page.mjs";
 import { exitCodeText } from "./process-exit.mjs";
+import { ISSUES_URL } from "./parallax-links.mjs";
 
 const dataUrl = (html) => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 
@@ -53,7 +54,7 @@ export function serverProblemReportUrl({ reason, version, platform, arch, exit =
     ...(stoppedItself ? [`- Exit: ${exitCodeText(exit.code, platform)}${exit.problem ? `: ${exit.problem}` : ""}`] : []), "",
     "Attach server.log from the folder the page names if you can.",
   ].join("\n");
-  const url = new URL("https://github.com/DuskBotAI/duskbot/issues/new");
+  const url = new URL(ISSUES_URL);
   url.searchParams.set("title", "Parallax couldn't start");
   url.searchParams.set("body", body);
   return url.toString();

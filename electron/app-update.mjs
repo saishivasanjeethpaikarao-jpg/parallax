@@ -8,7 +8,7 @@
 // and an AppImage by replacing its own file (app-update-linux.mjs); a .deb is shown a link to its own installer.
 // a downloaded update installs when the app quits, or at a quiet moment (locked, or no window focused and nobody touched
 // the mac for QUIET_IDLE_MS, with no turn, call or dictation running), and the app shows "restart to update" while it waits.
-// the signed update policy (POLICY_SOURCES) may hold a version back: paused, blocked, below the floor, or outside its staged
+// the signed update policy (policySourceList) may hold a version back: paused, blocked, below the floor, or outside its staged
 // rollout share for this install's fixed bucket; a version held back is neither downloaded nor restarted into.
 import { execFile } from "node:child_process";
 import { createHash, createPublicKey, randomBytes, verify } from "node:crypto";
@@ -18,19 +18,31 @@ import { dirname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
 import { blocksName } from "./app-update-blocks.mjs";
+import { RELEASES_URL } from "./parallax-links.mjs";
 import { updateDownload } from "./app-update-delta.mjs";
 import { failReason, UpdateError } from "./app-update-download.mjs";
 
-export const DESKTOP_MANIFEST_URL = "https://dusk.bot/releases/latest.json";
-export const sumsUrl = (version) => `https://dusk.bot/releases/${version}/SHA256SUMS`;
-export const zipUrl = (version, name) => `https://github.com/DuskBotAI/duskbot-releases/releases/download/v${version}/${name}`;
-/** where a signed latest.json can come from: dusk.bot, and the downloads repo's latest release
- * (scripts/publish-downloads.sh uploads the same signed file there). the newer one a pinned key signed is used */
-// Parallax has no release channel of its own yet. An empty list means the app checks nothing: it must never pull
-// the upstream fork's build over this one, and a placeholder would be a lie to the person waiting for an update.
-export const MANIFEST_SOURCES = Object.freeze([]);
-/** where a release's SHA256SUMS can come from; either copy must hash to the signed manifest's sha256 */
-export const sumsSources = (version) => [sumsUrl(version), zipUrl(version, "SHA256SUMS")];
+/**
+ * Where this build's releases live, set by whoever builds it: `PARALLAX_UPDATE_FEED`, one base URL that holds
+ * `latest.json`, `<version>/SHA256SUMS` and that release's files. A build with no feed checks nothing: this fork has
+ * no public release channel, it must never pull another build over this one, and a URL that cannot answer would be a
+ * lie to the person waiting for an update. The app then says plainly that updates are installed by hand.
+ */
+export function feedBase(env = process.env) {
+  return String(env.PARALLAX_UPDATE_FEED ?? "").trim().replace(/\/+$/, "");
+}
+export const manifestUrl = (base = feedBase()) => `${base}/latest.json`;
+export const sumsUrl = (version, base = feedBase()) => `${base}/${version}/SHA256SUMS`;
+export const fileUrl = (version, name, base = feedBase()) => `${base}/${version}/${name}`;
+/** one feed serves every file now; these two names stay because the platform modules build their lists with them */
+export const zipUrl = (version, name, base = feedBase()) => fileUrl(version, name, base);
+export const mirrorUrl = (version, name, base = feedBase()) => fileUrl(version, name, base);
+/** where a signed latest.json can come from: the feed, and nowhere else */
+export function manifestSources(base = feedBase()) {
+  return base ? [manifestUrl(base)] : [];
+}
+/** where a release's SHA256SUMS comes from; it must hash to the signed manifest's sha256 */
+export const sumsSources = (version, base = feedBase()) => [sumsUrl(version, base)];
 /** a lookup tries every source once per round, waiting this long before each next round */
 export const LOOKUP_BACKOFF_MS = Object.freeze([3_000, 15_000]);
 // failure codes that mean this computer reached no server at all (offline, DNS down, a dropped wifi)
@@ -47,8 +59,11 @@ export const RELEASE_KEYS = Object.freeze([{ kid: "rel-2026-11", x: "wtwZypDwVPB
 const CHECK_EVERY_MS = 30 * 60_000;
 /** each check lands somewhere in this much more, so every app does not ask dusk.bot in the same minute */
 const JITTER_MS = 10 * 60_000;
-/** the signed update policy (shared/update-guard.ts), first answer that verifies wins: the account service, then dusk.bot's copy */
-export const POLICY_SOURCES = Object.freeze([]);
+/** the signed update policy (shared/update-guard.ts) comes from the feed beside the manifest; a build with no feed
+ * has no policy either, and a version is then held back only by the floor in this app */
+export function policySourceList(base = feedBase()) {
+  return base ? [`${base}/policy.json`] : [];
+}
 const SEMVER = /^\d+\.\d+\.\d+$/;
 
 /** `{ serial, floor, blocked, paused, rollout }` from a `{ body, signature }` policy a pinned key signed, or null */
@@ -94,7 +109,7 @@ export function storedBucket(file, random = Math.random) {
 }
 /** the signed policy as the updater reads it, for anything else that would tell of a release (electron/update-notice.mjs):
  * `held(version)` reads the newest policy and says why it holds that version back from this install, or null */
-export function createPolicyGuard({ fetchImpl = fetch, keys = RELEASE_KEYS, sources = POLICY_SOURCES, bucket, serverRuns = () => null }) {
+export function createPolicyGuard({ fetchImpl = fetch, keys = RELEASE_KEYS, sources = policySourceList(), bucket, serverRuns = () => null }) {
   let policy = null, mine = null;
   /** the newest signed policy any source gives; one that fails or is older than the one held changes nothing */
   async function refresh() {
@@ -301,13 +316,12 @@ export function justUpdated(memory, current, installedHere = () => false) {
   return typeof before === "string" ? newer(current, before) : installedHere();
 }
 
-export const DOWNLOAD_PAGE = "https://dusk.bot/download";
-/** dusk.bot's own copy of a release file, next to its SHA256SUMS (scripts/mirror-release.sh puts it there) */
-export const mirrorUrl = (version, name) => `https://dusk.bot/releases/${version}/${name}`;
-/** where a release's update zip can come from, in the order they are tried */
-export const zipSources = (version, name) => [zipUrl(version, name), mirrorUrl(version, name)];
-/** where a release file's block map can come from: dusk.bot's copy, then the downloads repo's */
-export const blocksSources = (version, name) => [mirrorUrl(version, name), zipUrl(version, name)];
+/** where a person without an automatic update is sent: this fork's own releases page, not anyone else's download page */
+export const DOWNLOAD_PAGE = RELEASES_URL;
+/** where a release's update zip can come from: the feed */
+export const zipSources = (version, name, base = feedBase()) => [zipUrl(version, name, base)];
+/** where a release file's block map comes from: the feed, beside the file it belongs to */
+export const blocksSources = (version, name, base = feedBase()) => [mirrorUrl(version, name, base)];
 
 /**
  * the file a delta update of `name` (`version`'s asset) starts from: the newest other version of the same asset left in
@@ -330,12 +344,8 @@ export function deltaBase(dir, name, version, others = [], list = readdirSync) {
 }
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** where a release's windows installer can come from: dusk.bot's copy, then the downloads repo's stable name (the same
- * bytes, checked against the same sha256) */
-export const setupSources = (version, name) => [mirrorUrl(version, name), zipUrl(version, "DuskBot-setup.exe")];
-
-// the downloads repo keeps the installers under the stable names dusk.bot/download links to
-const STABLE = { "setup.exe": "DuskBot-setup.exe", "x86_64.AppImage": "DuskBot.AppImage", "amd64.deb": "DuskBot-amd64.deb" };
+/** where a release's windows installer can come from: the feed, named as SHA256SUMS names it */
+export const setupSources = (version, name, base = feedBase()) => [mirrorUrl(version, name, base)];
 
 /** the installer someone on `platform` runs by hand, named as SHA256SUMS names it, or null */
 export function installerIn(sums, version, platform, { appImage = false } = {}) {
@@ -345,15 +355,16 @@ export function installerIn(sums, version, platform, { appImage = false } = {}) 
   return String(sums).split("\n").some((line) => /^[0-9a-f]{64} {2}/.test(line.trim()) && line.trim().slice(66) === name) ? name : null;
 }
 
-/** a link that downloads `name` itself: dusk.bot's copy when it has one, else the downloads repo's, else the download page */
+/** a link that downloads `name` itself from the feed, else the releases page where a person can pick it by hand */
 export async function installerUrl(version, name, fetchImpl = fetch) {
   if (!name) return DOWNLOAD_PAGE;
+  const url = mirrorUrl(version, name);
+  if (!url) return DOWNLOAD_PAGE;
   try {
-    const answer = await fetchImpl(mirrorUrl(version, name), { method: "HEAD", signal: AbortSignal.timeout(15_000) });
-    if (answer.ok) return mirrorUrl(version, name);
-  } catch { /* the downloads repo then */ }
-  const stable = STABLE[name.slice(`DuskBot-${version}-`.length)];
-  return stable ? zipUrl(version, stable) : DOWNLOAD_PAGE;
+    const answer = await fetchImpl(url, { method: "HEAD", signal: AbortSignal.timeout(15_000) });
+    if (answer.ok) return url;
+  } catch { /* the releases page then */ }
+  return DOWNLOAD_PAGE;
 }
 
 /**
@@ -370,7 +381,8 @@ export async function installerUrl(version, name, fetchImpl = fetch) {
  */
 export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys = RELEASE_KEYS, installs = true, platform = "darwin", appImage = false, signed, blocked = async () => null,
   asset = (sums, version) => zipIn(sums, version, arch), sources = zipSources, keep = [], bases = () => [], installer, quiet, fallback, onState = () => {}, onFailed = () => {}, log = () => {}, firstDelayMs = 20_000, intervalMs = CHECK_EVERY_MS, jitterMs = JITTER_MS, random = Math.random,
-  quietEveryMs = 60_000, timers = globalThis, download = {}, awake = () => () => {}, policySources = POLICY_SOURCES, bucket = () => storedBucket(join(dirname(dir), "update-bucket.json")), serverRuns = () => null }) {
+  quietEveryMs = 60_000, timers = globalThis, download = {}, awake = () => () => {}, policySources = policySourceList(), bucket = () => storedBucket(join(dirname(dir), "update-bucket.json")), serverRuns = () => null }) {
+  const feed = feedBase();
   let ready = null, available = null, progress = null, timer = null, quietTimer = null, checking = null, installing = false, failed = false, retrying = false, stuck = null, manual = null, kick = null, again = false;
   const toldBlocked = new Set();
   const state = () => ({ ready, available, progress, checking: checking !== null, failed, retrying, blocked: stuck, manual });
@@ -448,9 +460,9 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
 
   /** the newest signed release when it is newer than this app: `{ version, sums }` (the verified SHA256SUMS text) */
   async function lookup() {
-    const release = await newestRelease(MANIFEST_SOURCES, 64 * 1024);
+    const release = await newestRelease(manifestSources(feed), 64 * 1024);
     if (!release || !newer(release.version, current)) return null;
-    const sums = await firstOf(sumsSources(release.version), 64 * 1024, matchingSums(release));
+    const sums = await firstOf(sumsSources(release.version, feed), 64 * 1024, matchingSums(release));
     return { version: release.version, sums };
   }
 

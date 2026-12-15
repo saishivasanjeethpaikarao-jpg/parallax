@@ -2,7 +2,9 @@ import { createPublicKey, verify } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join, sep } from "node:path";
 
+import { feedBase, manifestUrl as feedManifestUrl } from "../electron/app-update.mjs";
 import { CHANGELOG_URL, parseChangelog, type Release } from "../shared/release-notes.ts";
+import { RELEASES_URL } from "../electron/parallax-links.mjs";
 import type { InstallKind, UpdateCheck } from "../shared/server-update.ts";
 export type { InstallKind, UpdateCheck } from "../shared/server-update.ts";
 
@@ -14,7 +16,7 @@ export function tracksOfficialLatest(image: string | undefined): boolean {
 /** written by apps/link-service/install.sh once a server is linked; its duskbot-server-update.timer installs new builds */
 export const LINKED_MARKER = "/var/lib/duskbot-link/linked";
 
-export const LATEST_RELEASE_URL = "https://api.github.com/repos/DuskBotAI/duskbot/releases/latest";
+export const LATEST_RELEASE_URL = "https://api.github.com/repos/saishivasanjeethpaikarao-jpg/parallax/releases/latest";
 
 export function installKind(input: {
   desktopManaged: boolean;
@@ -33,8 +35,8 @@ export function installKind(input: {
 }
 
 /** the signed desktop release manifest: `{ v: 1, signature: "r1.<kid>.<manifest>.<sig>" }`, written by scripts/release-manifest.ts */
-export const DESKTOP_MANIFEST_URL = "https://dusk.bot/releases/latest.json";
-export const DESKTOP_DOWNLOAD_URL = "https://dusk.bot/download";
+export { manifestUrl as desktopManifestUrl } from "../electron/app-update.mjs";
+export const DESKTOP_DOWNLOAD_URL = RELEASES_URL;
 
 /** CI's release keys (apps/cloud-service/src/release-signing.ts pins the same ones; a test keeps them equal) */
 export const DESKTOP_RELEASE_KEYS: readonly { kid: string; x: string }[] = [
@@ -112,15 +114,18 @@ export function createUpdateChecker(options: {
     if (options.install === "docker" && official) {
       const latest = await stableRelease();
       const result = { ...base, latest, available: newerVersion(latest, options.current),
-        releaseUrl: `https://github.com/DuskBotAI/duskbot/releases/tag/v${latest}` };
+        releaseUrl: `${RELEASES_URL}/tag/v${latest}` };
       if (!image) return result;
       return tracksOfficialLatest(image)
         ? { ...result, command: "docker compose pull dusk && docker compose up -d" }
         : { ...result, pinned: image };
     }
     if (options.install !== "desktop" && options.install !== "npm") return base;
+    const manifest = options.manifestUrl ?? feedManifestUrl();
+    // a build with no release feed of its own has nothing to check, and asks nobody else's server
+    if (!manifest) return base;
     if (!desktopCache || now() - desktopCache.at >= RELEASE_CHECK_TTL_MS) {
-      const response = await (options.fetch ?? fetch)(options.manifestUrl ?? DESKTOP_MANIFEST_URL, { redirect: "error", signal: AbortSignal.timeout(10_000), headers: { accept: "application/json" } });
+      const response = await (options.fetch ?? fetch)(manifest, { redirect: "error", signal: AbortSignal.timeout(10_000), headers: { accept: "application/json" } });
       if (response.status === 404) desktopCache = { at: now(), latest: null };
       else if (!response.ok) throw new Error(`the release manifest answered ${response.status}`);
       else desktopCache = { at: now(), latest: verifiedDesktopVersion(await response.json().catch(() => null), options.keys) };
@@ -130,7 +135,7 @@ export function createUpdateChecker(options: {
     if (options.install === "npm") {
       if (!latest) return base;
       return newerVersion(latest, options.current)
-        ? { ...base, latest, available: true, releaseUrl: `https://github.com/DuskBotAI/duskbot/releases/tag/v${latest}`, command: "duskbot update", restart: !options.linked }
+        ? { ...base, latest, available: true, releaseUrl: `${RELEASES_URL}/tag/v${latest}`, command: "duskbot update", restart: !options.linked }
         : { ...base, latest };
     }
     return latest && newerVersion(latest, options.current) ? { ...base, latest, available: true, releaseUrl: DESKTOP_DOWNLOAD_URL } : base;
@@ -147,7 +152,8 @@ export function createChangelogReader(options: { fetch?: typeof fetch; now?: () 
   let reading: Promise<Release[]> | null = null;
   return function releases(): Promise<Release[]> {
     if (cached && now() - cached.at < RELEASE_CHECK_TTL_MS) return Promise.resolve(cached.releases);
-    reading ??= (options.fetch ?? fetch)(options.url ?? CHANGELOG_URL, { redirect: "error", signal: AbortSignal.timeout(10_000), headers: { accept: "application/json" } })
+    const url = options.url ?? (feedBase() ? `${feedBase()}/changelog.json` : CHANGELOG_URL);
+    reading ??= (options.fetch ?? fetch)(url, { redirect: "error", signal: AbortSignal.timeout(10_000), headers: { accept: "application/json" } })
       .then(async (response) => {
         if (response.status === 404) return [];
         if (!response.ok) throw new Error(`the changelog answered ${response.status}`);

@@ -12,9 +12,9 @@ import {
   companionOriginHealth,
   createCompanionOriginEndpoint,
 } from "./companion-origin-gateway.mjs";
-import { companionFolder, companionLaunchPorts, companionPorts } from "./desktop-ports.mjs";
+import { companionFolder, companionLaunchPorts, companionPorts, DESKTOP_PORTS } from "./desktop-ports.mjs";
 
-let ports = companionPorts(8799);
+let ports = companionPorts(DESKTOP_PORTS[0]);
 
 let proc = null;
 // New for each sidecar launch and held only by main and the sidecar, so a page served from the control port cannot drive it.
