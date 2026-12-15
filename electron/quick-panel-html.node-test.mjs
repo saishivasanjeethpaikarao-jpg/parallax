@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { QUICK_EYES, QUICK_MOODS, eyesOnly, quickDockHtml, quickPanelHtml } from "./quick-panel-html.mjs";
+import { QUICK_EYES, QUICK_MOODS, QUICK_MOUTHS, eyesOnly, faceOnly, quickDockHtml, quickPanelHtml } from "./quick-panel-html.mjs";
 
 const read = name => readFileSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), "utf8");
 
@@ -26,10 +26,17 @@ test("the mood eyes match the app's mood shapes", () => {
   assert.match(eyes, /<g data-mood="waiting"><g fill="currentColor"><circle cx="37" cy="49" r="4\.6"/);
   assert.match(eyes, /<g data-mood="happy">.*M33 50 Q37 45 41 50/);
   assert.match(eyes, /<g data-mood="idle"><g fill="currentColor"><circle cx="37" cy="49" r="3\.5"/);
-  assert.deepEqual(QUICK_MOODS, ["idle", "working", "waiting", "happy"]);
+  assert.deepEqual(QUICK_MOODS, ["idle", "working", "waiting", "happy", "tired", "annoyed", "asleep"]);
+  for (const mood of QUICK_MOODS) {
+    assert.ok(QUICK_MOUTHS[mood], `${mood} has a mouth`);
+    assert.match(eyesOnly("sprout"), new RegExp(`<g data-mood="${mood}">`), `${mood} has eyes`);
+    assert.match(faceOnly("sprout"), new RegExp(`<g data-mood="${mood}">.*?<path d="${QUICK_MOUTHS[mood].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `${mood} draws its own mouth`);
+  }
   assert.equal(/fill="#151a1f"/.test(eyes), false, "eyes take their color from the surface they sit on");
   assert.match(quickDockHtml({}), /svg \[data-mood\]\{display:none\}/, "the stylesheet hides the moods that are not current");
+  for (const mood of QUICK_MOODS) assert.match(quickDockHtml({}), new RegExp(`svg\\[data-mood="${mood}"\\] \\[data-mood="${mood}"\\]`), `${mood} can be shown`);
   assert.match(quickPanelHtml({}), /svg \[data-mood\]\{display:none\}/);
+  assert.match(quickPanelHtml({}), /id="eyes">.*<path d="M44 61/, "the panel face carries a mouth");
 });
 
 test("the dock is one control with no remote resource and no background sheet", () => {

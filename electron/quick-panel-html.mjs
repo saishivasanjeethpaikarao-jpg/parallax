@@ -14,12 +14,13 @@ export const QUICK_EYES = Object.freeze({
   ear: Object.freeze([[37, 49], [64, 49]]),
 });
 
-export const QUICK_MOODS = Object.freeze(["idle", "working", "waiting", "happy"]);
-
 const INK = "#151a1f";
 const CREAM = "#f2eee4";
 const TEAL = "#4fb3a9";
 const TEAL_DARK = "#0e6e74";
+
+/** The moods the face can wear. The eyes and the mouth both read from this one list. */
+export const QUICK_MOODS = Object.freeze(["idle", "working", "waiting", "happy", "tired", "annoyed", "asleep"]);
 
 /** Eyes only, cropped to the eye band so the notch is a shallow strip rather than a squashed face. Every mood is drawn
  * and the page shows the one on the svg's own data-mood, so a state change is one attribute, not a new document. */
@@ -27,19 +28,45 @@ export function eyesOnly(faceId, { accent = TEAL } = {}) {
   const dots = QUICK_EYES[faceId] ?? QUICK_EYES.sprout;
   const [left, right] = dots;
   const group = (mood, body) => `<g data-mood="${mood}">${body}</g>`;
-  const resting = `<circle cx="${left[0]}" cy="${left[1]}" r="3.5"/><circle cx="${right[0]}" cy="${right[1]}" r="3.5"/>`;
+  const lx = left[0], ly = left[1], rx = right[0], ry = right[1];
   const shapes = [
-    group("idle", `<g fill="currentColor">${resting}</g>`),
+    group("idle", `<g fill="currentColor"><circle cx="${lx}" cy="${ly}" r="3.5"/><circle cx="${rx}" cy="${ry}" r="3.5"/></g>`),
     group("working", `<g fill="currentColor"><rect x="33" y="46" width="8" height="7" rx="2.5"/><rect x="60" y="46" width="8" height="7" rx="2.5"/></g>`),
-    group("waiting", `<g fill="currentColor"><circle cx="${left[0]}" cy="${left[1]}" r="4.6"/><circle cx="${right[0]}" cy="${right[1]}" r="4.6"/></g>`),
+    group("waiting", `<g fill="currentColor"><circle cx="${lx}" cy="${ly}" r="4.6"/><circle cx="${rx}" cy="${ry}" r="4.6"/></g>`),
     group("happy", `<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M33 50 Q37 45 41 50"/><path d="M60 50 Q64 45 68 50"/></g>`),
+    // half-shut: the same dots with the top cut away, so a long day reads without a second drawing
+    group("tired", `<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M33 50 Q37 53 41 50"/><path d="M60 50 Q64 53 68 50"/></g>`),
+    // narrowed: a flat lid over the same dot
+    group("annoyed", `<g fill="currentColor"><circle cx="${lx}" cy="${ly}" r="3.5"/><circle cx="${rx}" cy="${ry}" r="3.5"/></g><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M32 ${ly - 5} L42 ${ly - 5}"/><path d="M59 ${ry - 5} L69 ${ry - 5}"/></g>`),
+    group("asleep", `<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M33 ${ly} L41 ${ly}"/><path d="M60 ${ry} L68 ${ry}"/></g>`),
   ].join("");
-  const accents = `<g fill="${accent}"><circle cx="30" cy="${left[1]}" r="1.7"/><circle cx="71" cy="${right[1]}" r="1.7"/></g>`;
+  const accents = `<g fill="${accent}"><circle cx="30" cy="${ly}" r="1.7"/><circle cx="71" cy="${ry}" r="1.7"/></g>`;
   return `<svg viewBox="25 40 50 18" data-mood="idle" aria-hidden="true" focusable="false">${accents}${shapes}</svg>`;
 }
 
+/** The mouth per mood, on the app's 100 × 100 face grid, next to the eyes' own coordinates. */
+export const QUICK_MOUTHS = Object.freeze({
+  idle: "M44 61 Q50 66 56 61",
+  working: "M45 62 L55 62",
+  waiting: "M46 60 Q50 64 54 60",
+  happy: "M43 60 Q50 69 57 60",
+  tired: "M44 64 Q50 60 56 64",
+  annoyed: "M44 63 L56 63",
+  asleep: "M46 62 Q50 65 54 62",
+});
+
+/** Eyes and mouth together, for the panel, which has room for a whole face. */
+export function faceOnly(faceId) {
+  const dots = QUICK_EYES[faceId] ?? QUICK_EYES.sprout;
+  const [left, right] = dots;
+  const group = (mood) => `<g data-mood="${mood}">${eyesOnly(faceId).match(new RegExp(`<g data-mood="${mood}">([\\s\\S]*?)</g>(?=<g data-mood=|$)`, "u"))?.[1] ?? ""}<path d="${QUICK_MOUTHS[mood]}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></g>`;
+  const shapes = QUICK_MOODS.map(group).join("");
+  const accents = `<g fill="${TEAL}"><circle cx="${left[0] - 7}" cy="${left[1]}" r="1.7"/><circle cx="${right[0] + 7}" cy="${right[1]}" r="1.7"/></g>`;
+  return `<svg viewBox="22 36 56 34" data-mood="idle" aria-hidden="true" focusable="false">${accents}${shapes}</svg>`;
+}
+
 /** Only the group matching the svg's mood is drawn. */
-const MOOD_CSS = `svg [data-mood]{display:none}svg[data-mood="idle"] [data-mood="idle"],svg[data-mood="working"] [data-mood="working"],svg[data-mood="waiting"] [data-mood="waiting"],svg[data-mood="happy"] [data-mood="happy"]{display:block}`;
+const MOOD_CSS = `svg [data-mood]{display:none}${QUICK_MOODS.map(mood => `svg[data-mood="${mood}"] [data-mood="${mood}"]`).join(",")}{display:block}`;
 
 const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 
@@ -65,9 +92,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 .icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 .icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .icon[aria-pressed="true"]{border-color:var(--active);color:var(--active)}
-main{overflow:auto;scrollbar-width:thin;display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:16px;align-content:start;padding:18px 18px 10px}
-.eyes{margin-top:22px;display:grid;place-items:center;width:66px;height:34px;border-radius:17px;background:${CREAM};border:1px solid #151a1f33;color:${INK}}
-.eyes svg{width:58px;height:22px}
+main{overflow:auto;scrollbar-width:thin;display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px;align-content:start;padding:18px 18px 10px}
+.eyes{margin-top:18px;display:grid;place-items:center;width:58px;height:42px;border-radius:21px;background:${CREAM};border:1px solid #151a1f33;color:${INK}}
+.eyes svg{width:46px;height:28px}
 .eyes[data-theme="light"]{background:#fff}
 .answer{font-size:19px;line-height:1.3;margin:0 0 10px;font-weight:500}
 .receipt{display:flex;gap:7px;align-items:baseline;margin:0 0 10px;font-size:12px;color:var(--quiet)}
@@ -105,7 +132,7 @@ export function quickPanelHtml({ faceId = "sprout", greeting = "Hi. What can I d
 <button class="icon" id="theme" type="button" aria-label="Switch to light" aria-pressed="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.6 4.6l1.4 1.4M14 14l1.4 1.4M15.4 4.6 14 6M6 14l-1.4 1.4"/></svg></button>
 <button class="icon" id="close" type="button" aria-label="Close and return to the notch"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
 </div></header>
-<main><div class="eyes" id="eyes">${eyesOnly(faceId)}</div><div id="lane"><p class="answer" id="answer"></p><div id="receipts"></div><div id="chips"></div></div></main>
+<main><div class="eyes" id="eyes">${faceOnly(faceId)}</div><div id="lane"><p class="answer" id="answer"></p><div id="receipts"></div><div id="chips"></div></div></main>
 <footer><div class="dots" id="dots" aria-hidden="true"><i data-on="true"></i><i></i><i></i></div><form id="ask"><input id="text" type="text" autocomplete="off" spellcheck="false" aria-label="Ask Parallax" placeholder="Ask Parallax…"><button id="send" type="submit" aria-label="Send"><svg viewBox="0 0 20 20"><path d="M10 15V5M6 9l4-4 4 4"/></svg></button></form><p id="state" role="status"></p></footer>
 <script>
 const GREETING=${JSON.stringify(greeting)}, STANDBY=${JSON.stringify(standby)};

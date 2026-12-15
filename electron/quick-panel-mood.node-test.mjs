@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { AMBIENT_ONLY_STATUSES, HAPPY_STATUSES, MOODS, WAITING_STATUSES, WORKING_STATUSES, activityWord, moodForAmbientStatus, quickPanelMood } from "./quick-panel-mood.mjs";
+import { AMBIENT_ONLY_STATUSES, ASLEEP_AFTER_MS, HAPPY_STATUSES, MOODS, TIRED_AFTER_MS, WAITING_STATUSES, WORKING_STATUSES, activityWord, moodForAmbientStatus, moodForBot, quickPanelMood } from "./quick-panel-mood.mjs";
 
 const read = name => readFileSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), "utf8");
 
@@ -25,6 +25,26 @@ test("every ambient status maps to one of the four faces, and only work reads as
   assert.equal(moodForAmbientStatus("idle"), "idle");
   assert.equal(moodForAmbientStatus("something-new"), "idle");
   assert.equal(moodForAmbientStatus(undefined), "idle");
+});
+
+test("a long turn reads as tired, a long idle as asleep, and a failure as annoyed", () => {
+  const now = 1_000_000_000_000;
+  assert.equal(moodForBot({ status: "working", since: now - 60_000 }, { now }), "working");
+  assert.equal(moodForBot({ status: "working", since: now - TIRED_AFTER_MS - 1 }, { now }), "tired");
+  assert.equal(moodForBot({ status: "thinking", since: now - TIRED_AFTER_MS - 1 }, { now }), "tired");
+  assert.equal(moodForBot({ status: "idle" }, { now, idleForMs: ASLEEP_AFTER_MS - 1 }), "idle");
+  assert.equal(moodForBot({ status: "idle" }, { now, idleForMs: ASLEEP_AFTER_MS }), "asleep");
+  assert.equal(moodForBot({ status: "error" }, { now }), "annoyed");
+  assert.equal(moodForBot({ status: "needs-you" }, { now }), "waiting");
+  assert.equal(moodForBot({ status: "done" }, { now }), "happy");
+  assert.equal(moodForBot({ status: "idle" }, { now, idleForMs: ASLEEP_AFTER_MS }), "asleep", "sleep outranks a fresh failure only when nothing failed");
+  assert.equal(moodForBot({ status: "error" }, { now, idleForMs: ASLEEP_AFTER_MS }), "annoyed", "a failure is not sleep");
+  assert.equal(moodForBot({ status: "working", since: now }, { now }), "working", "a turn with no start time is not tired");
+});
+
+test("the notch sleeps on its own when nothing is published for a long time", () => {
+  assert.equal(quickPanelMood(null, { idleForMs: ASLEEP_AFTER_MS }).mood, "asleep");
+  assert.equal(quickPanelMood(null, { idleForMs: 0 }).mood, "idle");
 });
 
 test("the word beside the eyes is one short word or nothing", () => {

@@ -18,7 +18,7 @@ import { installVoiceInput } from "./voice-input-main.mjs";
 import { installAmbient, isAmbientWindow } from "./ambient-main.mjs";
 import { createQuickPanelWindows, isQuickPanelWindow } from "./quick-panel-window.mjs";
 import { quickDockHtml, quickPanelHtml } from "./quick-panel-html.mjs";
-import { quickPanelMood } from "./quick-panel-mood.mjs";
+import { ASLEEP_AFTER_MS, quickPanelMood } from "./quick-panel-mood.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 import { linuxDisablesGpu } from "./linux-gpu.mjs"; import { installGpuCrashFallback } from "./gpu-crash-fallback.mjs";
 import { pasteMenuItem } from "./paste-menu-item.mjs";
@@ -2801,6 +2801,27 @@ function quickPanelStatus(error) {
   if (code === "lost" || code === "refused") return "That ask didn't finish. Try again.";
   return "That ask didn't finish. Try again.";
 }
+// The notch goes to sleep on its own when nothing is happening, so the idle clock is kept here rather than in the page.
+let quickIdleSince = Date.now();
+let quickSleepTimer = null;
+function showQuickMood(view) {
+  const status = Array.isArray(view?.bots) ? view.bots[0]?.status : undefined;
+  const resting = !status || status === "idle";
+  const now = Date.now();
+  if (!resting) quickIdleSince = now;
+  clearTimeout(quickSleepTimer);
+  quickSleepTimer = null;
+  if (resting) {
+    const left = Math.max(0, ASLEEP_AFTER_MS - (now - quickIdleSince));
+    quickSleepTimer = setTimeout(() => showQuickMood(view), left + 50);
+    quickSleepTimer.unref?.();
+  }
+  const { mood, activity } = quickPanelMood(view, { now, idleForMs: resting ? now - quickIdleSince : 0 });
+  if (mood === quickView.mood && activity === quickView.activity) return;
+  quickView.mood = mood;
+  quickView.activity = activity;
+  quickPanel?.send(quickPanelView());
+}
 async function quickPanelAction(action, value) {
   if (!quickPanel) return;
   if (action === "stop") {
@@ -2864,13 +2885,7 @@ installVoiceInput({ ipcMain, localOnly, placePage: event => homeWindow.homePage(
 const ambientSurfaces = installAmbient({ ipcMain, BrowserWindow, page: () => mainWindow?.webContents ?? null, origin: confirmedRendererOrigin, file: jsonFile(path.join(app.getPath("userData"), "ambient-prefs.json")),
   openChat: (botId, threadId, origin) => origin && desktopNotifications.openAt(origin, { botId, threadId }), reveal: revealForLink, log: slog,
   activity: { app, powerMonitor, focused: () => Boolean(BrowserWindow.getFocusedWindow()) },
-  onBots: view => {
-    const { mood, activity } = quickPanelMood(view);
-    if (mood === quickView.mood && activity === quickView.activity) return;
-    quickView.mood = mood;
-    quickView.activity = activity;
-    quickPanel?.send(quickPanelView());
-  } });
+  onBots: view => showQuickMood(view) });
 // ⌘Q waits for a hold while this computer's bots work, and the menu's Stop commands (desktop-bots.mjs)
 installReloadKeys({ app, fromContents: contents => BrowserWindow.fromWebContents(contents) });
 const desktopBots = installDesktopBots({ ipcMain, app, window: () => mainWindow, isLocal: contents => senderIsLocal({ sender: contents }) });

@@ -194,4 +194,18 @@ The initial package logs exposed two compile blockers: an unused skin test impor
 
 The quick panel's window, bounds and HTML modules exist with 19 focused Node tests, and its rendered dock, ready card and conversation were checked as pixels in both themes. `electron/main.mjs` now creates the dock at startup on this computer and opens one panel from it, and a typed ask goes through the same Quick asks conversation the voice box uses (`talk.askTyped`), with Stop aborting it. **None of that has been launched on a desktop yet**: there is no display in this environment, so always-on-top placement, click-through behaviour around the notch, focus, Escape, reopen, the typed round trip and the real receipt wiring are unverified. Windows and Linux smoke checks of summon, focus, reopen and Stop are the next gate, and the microphone, wake phrase and computer-action receipt are still absent by design.
 
-The notch and panel eyes now follow the bot's published state. `electron/quick-panel-mood.mjs` maps the ambient summary's seven statuses (idle, thinking, working, talking, needs-you, done, error) to the four face moods and one activity word, and `installAmbient` hands its one snapshot to the panel, so both read the same state rather than asking twice. Four browser fixtures show the dock's eyes changing between resting dots, working squares, wider waiting dots and the happy arcs, and the panel showing the working and needs-you states with their word. 25 focused Node tests pass, including a check that the mapping covers every status `src/ambient/types.ts` can publish. This is still browser-rendered markup: the wiring has not been seen on a real desktop, so nothing here proves the notch actually changes while a bot works.
+The notch and panel eyes now follow the bot's published state. `electron/quick-panel-mood.mjs` maps the ambient summary's seven statuses (idle, thinking, working, talking, needs-you, done, error) to the four face moods and one activity word, and `installAmbient` hands its one snapshot to the panel, so both read the same state rather than asking twice. The notch and the panel draw one face per state, and the panel's face carries a mouth that moves with the eyes. Browser fixtures show each state as pixels: resting dots, working squares, wider waiting dots, happy arcs, half-shut tired arcs, narrowed annoyed eyes with flat lids, and closed asleep lines; the panel shows the tired face with its frown.
+
+Which app state produces which face, as built:
+
+| app state (ambient summary) | how long it has held | face | eyes | mouth |
+| --- | --- | --- | --- | --- |
+| idle, or nothing published | under 10 minutes | idle | resting dots | soft smile |
+| idle, or nothing published | 10 minutes or more | asleep | two closed lines | small closed mouth |
+| thinking, talking, working | under 45 minutes | working | rounded squares | flat line |
+| thinking, talking, working | 45 minutes or more | tired | half-shut arcs | frown |
+| needs-you | any | waiting | wider dots | small open mouth |
+| error | any | annoyed | dots under flat lids | flat line |
+| done | any | happy | upward arcs | wide smile |
+
+Not built, and it needs a signal the app does not publish yet: an annoyed face from a terse message to it, and a tired face from a long day rather than one long turn. Today "annoyed" comes only from a failed turn. 25 focused Node tests pass, including a check that the mapping covers every status `src/ambient/types.ts` can publish. This is still browser-rendered markup: the wiring has not been seen on a real desktop, so nothing here proves the notch actually changes while a bot works.
