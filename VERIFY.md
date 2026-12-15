@@ -112,6 +112,11 @@ three-size preview are not built.
 
 ## The motion system: the timings are in, the rest is not (this run)
 
+Every hardcoded `duration-*` and `ease-*` in the interface now reads the motion tokens (105 components). One file was
+left alone on purpose: `src/components/SidebarSectionHeader.tsx` keeps its `duration-[120ms] ease-out`, because its two
+tests pin the exact class strings and moving them to the token form made them fail on parts of the markup the change did
+not touch. Sort that component and its tests together before sweeping it.
+
 `styles.css` now declares one set of timings and one family of curves (--motion-fast 120ms, --motion-base 180ms,
 --motion-slow 240ms, --motion-settle 320ms; --ease-standard, --ease-exit, --ease-inout) and the app's existing
 entrances read from them: workspace-in, pop-in, pop-out, msg-in, rise, fade-in, spot-in and the transcript's
