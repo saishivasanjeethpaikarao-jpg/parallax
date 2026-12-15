@@ -3364,6 +3364,10 @@ app.whenReady().then(async () => {
   });
   // the splash is a data: page and paints on its own, so nothing waits for it
   void startupScreen?.ready.then(() => startupTrace.mark("splash"));
+  // The window is made here, behind the splash, before the keychain is read, before a previous server is settled and
+  // before the Windows update check: Chromium's own start then runs beside them instead of after them, and none of the
+  // three is needed to make a window. It stays hidden and is navigated once the server answers.
+  if (app.isPackaged && !desktopRemoteAccess) prepareMainWindow();
   if (process.platform === "win32" && app.isPackaged && !await startAfterWindowsInstall({ dir: path.join(app.getPath("userData"), "app-update"), resourcesPath: process.resourcesPath,
     current: app.getVersion(), screen: startupScreen, Notification, isQuitting: () => desktopShutdownStarted, log: slog })) return void app.quit();
   secureCredentials = (await Promise.all([evictStartupCacheOnce({ userData: app.getPath("userData"), currentVersion: app.getVersion(), clearCache: () => session.defaultSession.clearCache(), log: slog }), credentialFile.load()]))[1];
