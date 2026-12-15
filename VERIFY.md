@@ -437,6 +437,21 @@ Not done: the screen that uses it. The account card's Add a cloud still opens th
 
 10 tests in `server/parallax-machine.test.ts`, and the last two are the point: the desktop's real `connectToCloud` runs against the real service over HTTP on a loopback port and gets reachable, key accepted and a bot by name; a wrong key stops at the key step with the machine's own words, and a machine with no bot says so. Also covered: the key never appears in a hello or a connect reply, the key cannot be used as a bearer, the session cap drops the oldest, and the address and key formats.
 
+## Running this computer as a cloud, from the app's own server
+
+`server/machine-host.ts` and `server/routes/machine.ts` are the app-side half of `parallax machine`: the same service, started and stopped from inside Parallax instead of a terminal, so there is one implementation of the three routes, the key and the sessions.
+
+- `GET /api/machine` says whether it is running, and the address and name if it is. It never carries the key.
+- `POST /api/machine/start` starts it (or answers with the running one) and returns the address, the name and the key once, for the screen to show.
+- `POST /api/machine/stop` stops it and drops its sessions, so a desktop that connected needs the key again.
+- Only the owner may call any of the three: a paired phone gets 403. The machine service accepts a key from anybody who has it, so handing one out is the owner's action, never a device's.
+
+The key lives in the server process's memory and nowhere else: no file, no log, no settings record, and no reply after the start that made it.
+
+8 tests: `server/machine-host.test.ts` starts the service on a free port and runs the desktop's real `connectToCloud` against it (reachable, key accepted, a bot by name), then checks a second start is the same one, that stopping really stops it and the next start has a new key, and the naming rules; `server/routes/machine.test.ts` runs the routes over HTTP as an owner and as a paired phone.
+
+Not done: nothing in the app's own screens calls these routes yet. The card still only offers "Add a cloud" (connecting to a machine), with no action to run this computer as one, and none of this has been seen on a screen, which this box cannot show.
+
 ## The brand mark is not a provider logo
 
 Shard 14: 789 tests, one failure in `src/components/provider-marks.test.ts`. That rule sweeps every `*Mark.tsx` for fills a light skin cannot show, and it caught `ParallaxMark.tsx`, whose face is filled with the page cream `#F2EEE4` on purpose: the mark is the owner's drawing, cut so it reads on the cream page and on ink alike. It is not a provider logo and does not follow `--color-ink`, so it is out of that loop and has its own check instead: the only pale fill in the mark is the page cream.
