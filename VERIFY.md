@@ -428,7 +428,11 @@ Tests: the paid-state tests that asserted those strings were rewritten to assert
 
 The card's own way in is wired now: `CloudAccountSettings` takes an optional `connectSheet`, and with it the "Add a cloud" action opens the sheet in place under the button (`aria-expanded` says which state it is in) instead of needing a caller to pass `onAddCloud`. `SettingsModal` passes the sheet, so the "Your cloud" card in settings reaches a machine of the person's own with no plan sheet or checkout in between. A caller that still passes its own `onAddCloud` keeps it.
 
-Still open: the other two places that offer a cloud, `AddPlaceSettings` and the cloud notice in `AppNotices`, still dispatch `openCloudAdd` and land in the old plan-and-checkout dialog. They need the same sheet hosted there before the own-cloud path is off the paid dialog everywhere. And none of this can be called done on a screen here: there is no display, so the card with the sheet open has never been looked at.
+The paid dialog is out of the way for every route. Every surface that offers a cloud dispatches the same `openCloudAdd` action, and `App.tsx` now answers it with `src/components/OwnCloudDialog.tsx` when `OWN_CLOUD_ONLY` is set (it is, in this build): the address-and-key sheet in a plain sheet with a Close button, and no plan, price, trial, upgrade or checkout in it. That covers the card, the buy button in `AddPlaceSettings`, the cloud notices in `AppNotices`, the how-to sheet, the upsell and onboarding, all at once, because the decision lives in one place. `CloudAddDialog` stays in the tree for a build that sells something and is now only reachable in one of those.
+
+3 tests in `src/components/OwnCloudDialog.test.ts`: the sheet opens on the address and key fields with none of the selling words in it, it closes on its own button and on the backdrop, and the app really does route every add-a-cloud here in this build (a source check on the one line in `App.tsx` plus `OWN_CLOUD_ONLY`). `lazy-screens.test.ts` learned about the new screen: 13 lazy screens now, and it is one of the ones that only opens from an action, never preloaded.
+
+Still not proved: none of this has been seen on a screen. There is no display here, so the sheet's layout, its focus behaviour and how it reads at a glance are unverified.
 
 ## The machine-side service
 

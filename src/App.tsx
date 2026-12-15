@@ -29,12 +29,13 @@ import { ArtifactPanel } from "@/components/artifacts/ArtifactPanel";
 import { useArtifactPanel } from "@/components/artifacts/panel-state";
 import { GroupView } from "@/components/GroupView";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
+import { OWN_CLOUD_ONLY } from "@/lib/cloud-plan";
 import { useEdgeSwipeOpen } from "@/components/SidebarDrawer";
 import { usePhoneViewport } from "@/lib/phone-viewport";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { ConnectAppsHost, connectAppsPageFor, openConnectApps } from "@/components/connect-apps";
 import {
-  BotSettingsDialog, CloudAddDialog, InboxPanel, KeyboardShortcutsModal,
+  BotSettingsDialog, CloudAddDialog, InboxPanel, KeyboardShortcutsModal, OwnCloudDialog,
   preloadScreens, RemoteAgentSettingsPanel, RoomPanel, SettingsModal,
 } from "@/components/lazy-screens";
 import { useRoomPanelShown } from "@/lib/room-panel";
@@ -398,7 +399,9 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       </div>
       </div>
       <AnimatePresence>{state.appSettingsOpen && <SettingsModal key="settings" />}</AnimatePresence>
-      {cloudAddOpened.current && <CloudAddDialog />}
+      {/* Every "add a cloud" in this build leads to a machine of the person's own: the plan-and-checkout sheet is only
+          for a build that sells something, and this one does not (OWN_CLOUD_ONLY, src/lib/cloud-plan.ts). */}
+      {cloudAddOpened.current && (OWN_CLOUD_ONLY ? <OwnCloudDialog /> : <CloudAddDialog />)}
       <BootCover busy={loading.busy && !bot && !group && !firstRun && !noEngines && !(returning && coverGraceOver)} hold={welcomeIncoming} first={loading.text === "app.loading.updating" ? t(loading.text) : undefined} say={wakingLine && t(wakingLine)} />
       <CloudHowTo />
       <CloudSetup viewer={viewer} welcomeShown={welcomeOnScreen} />
