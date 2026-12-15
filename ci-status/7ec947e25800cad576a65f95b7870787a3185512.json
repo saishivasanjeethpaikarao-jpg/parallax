@@ -1,0 +1,84 @@
+{
+  "run_id": "49583591242",
+  "run_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49583591242",
+  "commit": "7ec947e25800cad576a65f95b7870787a3185512",
+  "tag": "ci-7ec947e",
+  "release_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/releases/tag/ci-7ec947e",
+  "jobs": {
+    "windows": {
+      "result": "failure"
+    },
+    "linux": {
+      "result": "failure"
+    },
+    "android": {
+      "result": "success"
+    }
+  },
+  "job_details": [
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49583591242/job/152681364050",
+      "name": "Windows installer",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49583591242/job/152681364631",
+      "name": "Android APK",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "failed_steps": [
+        "Typecheck desktop and server source"
+      ],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49583591242/job/152681364864",
+      "name": "Linux packages",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "failed_steps": [],
+      "html_url": "https://github.com/saishivasanjeethpaikarao-jpg/parallax/actions/runs/49583591242/job/152685643982",
+      "name": "Report status",
+      "status": "in_progress"
+    }
+  ],
+  "type_diagnostics": {
+    "windows": [
+      "src/components/CloudAccountSettings.test.ts:55:27:TS2353",
+      "src/components/CloudAccountSettings.test.ts:59:10:TS7053",
+      "src/components/CloudAccountSettings.test.ts:61:25:TS2353",
+      "src/components/ConnectOwnCloudSheet.test.ts:22:69:TS2769",
+      "src/components/ConnectOwnCloudSheet.tsx:66:46:TS2345",
+      "src/components/RunAsCloudPanel.test.ts:26:5:TS2769",
+      "src/lib/machine-cloud.test.ts:12:38:TS2493",
+      "src/lib/machine-cloud.test.ts:13:38:TS2493",
+      "src/lib/machine-cloud.test.ts:25:56:TS2493",
+      "src/lib/machine-cloud.test.ts:25:60:TS2339",
+      "src/lib/machine-cloud.test.ts:31:56:TS2493",
+      "src/lib/machine-cloud.test.ts:31:60:TS2339",
+      "src/lib/machine-cloud.test.ts:46:36:TS2493"
+    ],
+    "linux": [
+      "src/components/CloudAccountSettings.test.ts:55:27:TS2353",
+      "src/components/CloudAccountSettings.test.ts:59:10:TS7053",
+      "src/components/CloudAccountSettings.test.ts:61:25:TS2353",
+      "src/components/ConnectOwnCloudSheet.test.ts:22:69:TS2769",
+      "src/components/ConnectOwnCloudSheet.tsx:66:46:TS2345",
+      "src/components/RunAsCloudPanel.test.ts:26:5:TS2769",
+      "src/lib/machine-cloud.test.ts:12:38:TS2493",
+      "src/lib/machine-cloud.test.ts:13:38:TS2493",
+      "src/lib/machine-cloud.test.ts:25:56:TS2493",
+      "src/lib/machine-cloud.test.ts:25:60:TS2339",
+      "src/lib/machine-cloud.test.ts:31:56:TS2493",
+      "src/lib/machine-cloud.test.ts:31:60:TS2339",
+      "src/lib/machine-cloud.test.ts:46:36:TS2493"
+    ]
+  }
+}
